@@ -1,0 +1,53 @@
+Applications Memory Usage (in Kilobytes):
+Uptime: 7724164 Realtime: 7724164
+
+** MEMINFO in pid 13598 [dev.apexradio.apex_radio] **
+                   Pss  Private  Private  SwapPss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------
+  Native Heap    28811    28664        0        0    51200    43351     7848
+  Dalvik Heap     5097     4876        0        0     7836     4702     3134
+ Dalvik Other     1329     1324        0        0                           
+        Stack      548      548        0        0                           
+       Ashmem        2        0        0        0                           
+    Other dev        4        0        4        0                           
+     .so mmap     1777      112      392        0                           
+    .apk mmap    12685      596    11324        0                           
+    .ttf mmap     1630        0     1528        0                           
+    .dex mmap     5316        4     5312        0                           
+    .oat mmap     2265        0      452        0                           
+    .art mmap     1327      484       88        0                           
+   Other mmap    81135        4    81108        0                           
+      Unknown   126725   126704        0        0                           
+        TOTAL   268651   163316   100208        0    59036    48053    10982
+ 
+ App Summary
+                       Pss(KB)
+                        ------
+           Java Heap:     5448
+         Native Heap:    28664
+                Code:    19720
+               Stack:      548
+            Graphics:        0
+       Private Other:   209144
+              System:     5127
+ 
+               TOTAL:   268651       TOTAL SWAP PSS:        0
+ 
+ Objects
+               Views:        8         ViewRootImpl:        1
+         AppContexts:        3           Activities:        1
+              Assets:        2        AssetManagers:        2
+       Local Binders:       14        Proxy Binders:       17
+       Parcel memory:        6         Parcel count:       25
+    Death Recipients:        0      OpenSSL Sockets:        0
+            WebViews:        0
+ 
+ SQL
+         MEMORY_USED:     8136
+  PAGECACHE_OVERFLOW:     7866          MALLOC_SIZE:      255
+ 
+ DATABASES
+      pgsz     dbsz   Lookaside(b)          cache  Dbname
+         4    72496             67         9/19/9  /data/user/0/dev.apexradio.apex_radio/databases/f1db-v2026.22.0.db
+         1                                  0/0/0    (attached) temp

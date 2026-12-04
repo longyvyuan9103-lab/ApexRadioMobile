@@ -1,0 +1,2473 @@
+{
+  "database": "D:\\ApexRadio\\poc\\f1db\\f1db.db",
+  "sqlite_version": "3.54.1",
+  "integrity_check": [
+    [
+      "ok"
+    ]
+  ],
+  "tables": {
+    "chassis": [
+      {
+        "name": "id",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 1
+      },
+      {
+        "name": "constructor_id",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "name",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "full_name",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 0
+      }
+    ],
+    "circuit": [
+      {
+        "name": "id",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 1
+      },
+      {
+        "name": "name",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "full_name",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "previous_names",
+        "type": "VARCHAR(255)",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "type",
+        "type": "VARCHAR(6)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "direction",
+        "type": "VARCHAR(14)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "place_name",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "country_id",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "latitude",
+        "type": "DECIMAL(10,6)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "longitude",
+        "type": "DECIMAL(10,6)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "length",
+        "type": "DECIMAL(6,3)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "turns",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_races_held",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      }
+    ],
+    "circuit_layout": [
+      {
+        "name": "id",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 1
+      },
+      {
+        "name": "circuit_id",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "effective",
+        "type": "BOOLEAN",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "length",
+        "type": "DECIMAL(6,3)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "turns",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      }
+    ],
+    "constructor": [
+      {
+        "name": "id",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 1
+      },
+      {
+        "name": "name",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "full_name",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "country_id",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "best_championship_position",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "best_starting_grid_position",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "best_race_result",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "best_sprint_race_result",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_championship_wins",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_race_entries",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_race_starts",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_race_wins",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_1_and_2_finishes",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_race_laps",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_podiums",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_podium_races",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_points",
+        "type": "DECIMAL(8,2)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_championship_points",
+        "type": "DECIMAL(8,2)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_pole_positions",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_fastest_laps",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_sprint_race_starts",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_sprint_race_wins",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      }
+    ],
+    "constructor_chronology": [
+      {
+        "name": "constructor_id",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 1
+      },
+      {
+        "name": "position_display_order",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 2
+      },
+      {
+        "name": "other_constructor_id",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "year_from",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "year_to",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      }
+    ],
+    "continent": [
+      {
+        "name": "id",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 1
+      },
+      {
+        "name": "code",
+        "type": "VARCHAR(2)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "name",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "demonym",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 0
+      }
+    ],
+    "country": [
+      {
+        "name": "id",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 1
+      },
+      {
+        "name": "alpha2_code",
+        "type": "VARCHAR(2)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "alpha3_code",
+        "type": "VARCHAR(3)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "ioc_code",
+        "type": "VARCHAR(3)",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "name",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "demonym",
+        "type": "VARCHAR(100)",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "continent_id",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 0
+      }
+    ],
+    "driver": [
+      {
+        "name": "id",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 1
+      },
+      {
+        "name": "name",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "first_name",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "last_name",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "full_name",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "abbreviation",
+        "type": "VARCHAR(3)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "permanent_number",
+        "type": "VARCHAR(2)",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "gender",
+        "type": "VARCHAR(6)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "date_of_birth",
+        "type": "DATE",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "date_of_death",
+        "type": "DATE",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "place_of_birth",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "country_of_birth_country_id",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "nationality_country_id",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "second_nationality_country_id",
+        "type": "VARCHAR(100)",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "best_championship_position",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "best_starting_grid_position",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "best_race_result",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "best_sprint_race_result",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_championship_wins",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_race_entries",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_race_starts",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_race_wins",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_race_laps",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_podiums",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_points",
+        "type": "DECIMAL(8,2)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_championship_points",
+        "type": "DECIMAL(8,2)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_pole_positions",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_fastest_laps",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_sprint_race_starts",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_sprint_race_wins",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_driver_of_the_day",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_grand_slams",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      }
+    ],
+    "driver_family_relationship": [
+      {
+        "name": "driver_id",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 1
+      },
+      {
+        "name": "position_display_order",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 2
+      },
+      {
+        "name": "other_driver_id",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "type",
+        "type": "VARCHAR(50)",
+        "not_null": true,
+        "primary_key_position": 0
+      }
+    ],
+    "engine": [
+      {
+        "name": "id",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 1
+      },
+      {
+        "name": "engine_manufacturer_id",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "name",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "full_name",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "capacity",
+        "type": "DECIMAL(2,1)",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "configuration",
+        "type": "VARCHAR(100)",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "aspiration",
+        "type": "VARCHAR(100)",
+        "not_null": false,
+        "primary_key_position": 0
+      }
+    ],
+    "engine_manufacturer": [
+      {
+        "name": "id",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 1
+      },
+      {
+        "name": "name",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "country_id",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "best_championship_position",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "best_starting_grid_position",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "best_race_result",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "best_sprint_race_result",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_championship_wins",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_race_entries",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_race_starts",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_race_wins",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_race_laps",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_podiums",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_podium_races",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_points",
+        "type": "DECIMAL(8,2)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_championship_points",
+        "type": "DECIMAL(8,2)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_pole_positions",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_fastest_laps",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_sprint_race_starts",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_sprint_race_wins",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      }
+    ],
+    "entrant": [
+      {
+        "name": "id",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 1
+      },
+      {
+        "name": "name",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 0
+      }
+    ],
+    "grand_prix": [
+      {
+        "name": "id",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 1
+      },
+      {
+        "name": "name",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "full_name",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "short_name",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "abbreviation",
+        "type": "VARCHAR(3)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "country_id",
+        "type": "VARCHAR(100)",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_races_held",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      }
+    ],
+    "race": [
+      {
+        "name": "id",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 1
+      },
+      {
+        "name": "year",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "date",
+        "type": "DATE",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "time",
+        "type": "VARCHAR(5)",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "grand_prix_id",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "official_name",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "qualifying_format",
+        "type": "VARCHAR(20)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "sprint_qualifying_format",
+        "type": "VARCHAR(20)",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "circuit_id",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "circuit_layout_id",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "circuit_type",
+        "type": "VARCHAR(6)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "direction",
+        "type": "VARCHAR(14)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "course_length",
+        "type": "DECIMAL(6,3)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "turns",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "laps",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "distance",
+        "type": "DECIMAL(6,3)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "scheduled_laps",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "scheduled_distance",
+        "type": "DECIMAL(6,3)",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "drivers_championship_decider",
+        "type": "BOOLEAN",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "constructors_championship_decider",
+        "type": "BOOLEAN",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "pre_qualifying_date",
+        "type": "DATE",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "pre_qualifying_time",
+        "type": "VARCHAR(5)",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "free_practice_1_date",
+        "type": "DATE",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "free_practice_1_time",
+        "type": "VARCHAR(5)",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "free_practice_2_date",
+        "type": "DATE",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "free_practice_2_time",
+        "type": "VARCHAR(5)",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "free_practice_3_date",
+        "type": "DATE",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "free_practice_3_time",
+        "type": "VARCHAR(5)",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "free_practice_4_date",
+        "type": "DATE",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "free_practice_4_time",
+        "type": "VARCHAR(5)",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "qualifying_1_date",
+        "type": "DATE",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "qualifying_1_time",
+        "type": "VARCHAR(5)",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "qualifying_2_date",
+        "type": "DATE",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "qualifying_2_time",
+        "type": "VARCHAR(5)",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "qualifying_date",
+        "type": "DATE",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "qualifying_time",
+        "type": "VARCHAR(5)",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "sprint_qualifying_date",
+        "type": "DATE",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "sprint_qualifying_time",
+        "type": "VARCHAR(5)",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "sprint_race_date",
+        "type": "DATE",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "sprint_race_time",
+        "type": "VARCHAR(5)",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "sprint_race_laps",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "sprint_race_distance",
+        "type": "DECIMAL(6,3)",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "sprint_race_scheduled_laps",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "sprint_race_scheduled_distance",
+        "type": "DECIMAL(6,3)",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "warming_up_date",
+        "type": "DATE",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "warming_up_time",
+        "type": "VARCHAR(5)",
+        "not_null": false,
+        "primary_key_position": 0
+      }
+    ],
+    "race_constructor_standing": [
+      {
+        "name": "race_id",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 1
+      },
+      {
+        "name": "position_display_order",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 2
+      },
+      {
+        "name": "position_number",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "position_text",
+        "type": "VARCHAR(4)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "constructor_id",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "engine_manufacturer_id",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "points",
+        "type": "DECIMAL(8,2)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "positions_gained",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "championship_won",
+        "type": "BOOLEAN",
+        "not_null": true,
+        "primary_key_position": 0
+      }
+    ],
+    "race_data": [
+      {
+        "name": "race_id",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 1
+      },
+      {
+        "name": "type",
+        "type": "VARCHAR(50)",
+        "not_null": true,
+        "primary_key_position": 2
+      },
+      {
+        "name": "position_display_order",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 3
+      },
+      {
+        "name": "position_number",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "position_text",
+        "type": "VARCHAR(4)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "driver_number",
+        "type": "VARCHAR(3)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "driver_id",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "constructor_id",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "engine_manufacturer_id",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "tyre_manufacturer_id",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "practice_time",
+        "type": "VARCHAR(20)",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "practice_time_millis",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "practice_gap",
+        "type": "VARCHAR(20)",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "practice_gap_millis",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "practice_interval",
+        "type": "VARCHAR(20)",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "practice_interval_millis",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "practice_laps",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "qualifying_time",
+        "type": "VARCHAR(20)",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "qualifying_time_millis",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "qualifying_q1",
+        "type": "VARCHAR(20)",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "qualifying_q1_millis",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "qualifying_q2",
+        "type": "VARCHAR(20)",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "qualifying_q2_millis",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "qualifying_q3",
+        "type": "VARCHAR(20)",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "qualifying_q3_millis",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "qualifying_gap",
+        "type": "VARCHAR(20)",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "qualifying_gap_millis",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "qualifying_interval",
+        "type": "VARCHAR(20)",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "qualifying_interval_millis",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "qualifying_laps",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "starting_grid_position_qualification_position_number",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "starting_grid_position_qualification_position_text",
+        "type": "VARCHAR(4)",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "starting_grid_position_grid_penalty",
+        "type": "VARCHAR(20)",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "starting_grid_position_grid_penalty_positions",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "starting_grid_position_time",
+        "type": "VARCHAR(20)",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "starting_grid_position_time_millis",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "race_shared_car",
+        "type": "BOOLEAN",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "race_laps",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "race_time",
+        "type": "VARCHAR(20)",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "race_time_millis",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "race_time_penalty",
+        "type": "VARCHAR(20)",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "race_time_penalty_millis",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "race_gap",
+        "type": "VARCHAR(20)",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "race_gap_millis",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "race_gap_laps",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "race_interval",
+        "type": "VARCHAR(20)",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "race_interval_millis",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "race_reason_retired",
+        "type": "VARCHAR(100)",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "race_points",
+        "type": "DECIMAL(8,2)",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "race_pole_position",
+        "type": "BOOLEAN",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "race_qualification_position_number",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "race_qualification_position_text",
+        "type": "VARCHAR(4)",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "race_grid_position_number",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "race_grid_position_text",
+        "type": "VARCHAR(2)",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "race_positions_gained",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "race_pit_stops",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "race_fastest_lap",
+        "type": "BOOLEAN",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "race_driver_of_the_day",
+        "type": "BOOLEAN",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "race_grand_slam",
+        "type": "BOOLEAN",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "fastest_lap_lap",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "fastest_lap_time",
+        "type": "VARCHAR(20)",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "fastest_lap_time_millis",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "fastest_lap_gap",
+        "type": "VARCHAR(20)",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "fastest_lap_gap_millis",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "fastest_lap_interval",
+        "type": "VARCHAR(20)",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "fastest_lap_interval_millis",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "pit_stop_stop",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "pit_stop_lap",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "pit_stop_time",
+        "type": "VARCHAR(20)",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "pit_stop_time_millis",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "driver_of_the_day_percentage",
+        "type": "DECIMAL(5,2)",
+        "not_null": false,
+        "primary_key_position": 0
+      }
+    ],
+    "race_driver_standing": [
+      {
+        "name": "race_id",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 1
+      },
+      {
+        "name": "position_display_order",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 2
+      },
+      {
+        "name": "position_number",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "position_text",
+        "type": "VARCHAR(4)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "driver_id",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "points",
+        "type": "DECIMAL(8,2)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "positions_gained",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "championship_won",
+        "type": "BOOLEAN",
+        "not_null": true,
+        "primary_key_position": 0
+      }
+    ],
+    "season": [
+      {
+        "name": "year",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 1
+      }
+    ],
+    "season_constructor": [
+      {
+        "name": "year",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 1
+      },
+      {
+        "name": "constructor_id",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 2
+      },
+      {
+        "name": "position_number",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "position_text",
+        "type": "VARCHAR(4)",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "best_starting_grid_position",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "best_race_result",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "best_sprint_race_result",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_race_entries",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_race_starts",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_race_wins",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_1_and_2_finishes",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_race_laps",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_podiums",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_podium_races",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_points",
+        "type": "DECIMAL(8,2)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_pole_positions",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_fastest_laps",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_sprint_race_starts",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_sprint_race_wins",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      }
+    ],
+    "season_constructor_standing": [
+      {
+        "name": "year",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 1
+      },
+      {
+        "name": "position_display_order",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 2
+      },
+      {
+        "name": "position_number",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "position_text",
+        "type": "VARCHAR(4)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "constructor_id",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "engine_manufacturer_id",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "points",
+        "type": "DECIMAL(8,2)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "championship_won",
+        "type": "BOOLEAN",
+        "not_null": true,
+        "primary_key_position": 0
+      }
+    ],
+    "season_driver": [
+      {
+        "name": "year",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 1
+      },
+      {
+        "name": "driver_id",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 2
+      },
+      {
+        "name": "position_number",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "position_text",
+        "type": "VARCHAR(4)",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "best_starting_grid_position",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "best_race_result",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "best_sprint_race_result",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_race_entries",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_race_starts",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_race_wins",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_race_laps",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_podiums",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_points",
+        "type": "DECIMAL(8,2)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_pole_positions",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_fastest_laps",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_sprint_race_starts",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_sprint_race_wins",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_driver_of_the_day",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_grand_slams",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      }
+    ],
+    "season_driver_standing": [
+      {
+        "name": "year",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 1
+      },
+      {
+        "name": "position_display_order",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 2
+      },
+      {
+        "name": "position_number",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "position_text",
+        "type": "VARCHAR(4)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "driver_id",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "points",
+        "type": "DECIMAL(8,2)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "championship_won",
+        "type": "BOOLEAN",
+        "not_null": true,
+        "primary_key_position": 0
+      }
+    ],
+    "season_engine_manufacturer": [
+      {
+        "name": "year",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 1
+      },
+      {
+        "name": "engine_manufacturer_id",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 2
+      },
+      {
+        "name": "position_number",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "position_text",
+        "type": "VARCHAR(4)",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "best_starting_grid_position",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "best_race_result",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "best_sprint_race_result",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_race_entries",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_race_starts",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_race_wins",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_race_laps",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_podiums",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_podium_races",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_points",
+        "type": "DECIMAL(8,2)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_pole_positions",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_fastest_laps",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_sprint_race_starts",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_sprint_race_wins",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      }
+    ],
+    "season_entrant": [
+      {
+        "name": "year",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 1
+      },
+      {
+        "name": "entrant_id",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 2
+      },
+      {
+        "name": "country_id",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 0
+      }
+    ],
+    "season_entrant_chassis": [
+      {
+        "name": "year",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 1
+      },
+      {
+        "name": "entrant_id",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 2
+      },
+      {
+        "name": "constructor_id",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 3
+      },
+      {
+        "name": "engine_manufacturer_id",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 4
+      },
+      {
+        "name": "chassis_id",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 5
+      }
+    ],
+    "season_entrant_constructor": [
+      {
+        "name": "year",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 1
+      },
+      {
+        "name": "entrant_id",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 2
+      },
+      {
+        "name": "constructor_id",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 3
+      },
+      {
+        "name": "engine_manufacturer_id",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 4
+      }
+    ],
+    "season_entrant_driver": [
+      {
+        "name": "year",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 1
+      },
+      {
+        "name": "entrant_id",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 2
+      },
+      {
+        "name": "constructor_id",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 3
+      },
+      {
+        "name": "engine_manufacturer_id",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 4
+      },
+      {
+        "name": "driver_id",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 5
+      },
+      {
+        "name": "rounds",
+        "type": "VARCHAR(100)",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "rounds_text",
+        "type": "VARCHAR(100)",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "test_driver",
+        "type": "BOOLEAN",
+        "not_null": true,
+        "primary_key_position": 0
+      }
+    ],
+    "season_entrant_engine": [
+      {
+        "name": "year",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 1
+      },
+      {
+        "name": "entrant_id",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 2
+      },
+      {
+        "name": "constructor_id",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 3
+      },
+      {
+        "name": "engine_manufacturer_id",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 4
+      },
+      {
+        "name": "engine_id",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 5
+      }
+    ],
+    "season_entrant_tyre_manufacturer": [
+      {
+        "name": "year",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 1
+      },
+      {
+        "name": "entrant_id",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 2
+      },
+      {
+        "name": "constructor_id",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 3
+      },
+      {
+        "name": "engine_manufacturer_id",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 4
+      },
+      {
+        "name": "tyre_manufacturer_id",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 5
+      }
+    ],
+    "season_tyre_manufacturer": [
+      {
+        "name": "year",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 1
+      },
+      {
+        "name": "tyre_manufacturer_id",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 2
+      },
+      {
+        "name": "best_starting_grid_position",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "best_race_result",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "best_sprint_race_result",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_race_entries",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_race_starts",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_race_wins",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_race_laps",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_podiums",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_podium_races",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_pole_positions",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_fastest_laps",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_sprint_race_starts",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_sprint_race_wins",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      }
+    ],
+    "tyre_manufacturer": [
+      {
+        "name": "id",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 1
+      },
+      {
+        "name": "name",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "country_id",
+        "type": "VARCHAR(100)",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "best_starting_grid_position",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "best_race_result",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "best_sprint_race_result",
+        "type": "INTEGER",
+        "not_null": false,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_race_entries",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_race_starts",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_race_wins",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_race_laps",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_podiums",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_podium_races",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_pole_positions",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_fastest_laps",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_sprint_race_starts",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      },
+      {
+        "name": "total_sprint_race_wins",
+        "type": "INTEGER",
+        "not_null": true,
+        "primary_key_position": 0
+      }
+    ]
+  }
+}

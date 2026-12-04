@@ -1,0 +1,49 @@
+Applications Memory Usage (in Kilobytes):
+Uptime: 9699201 Realtime: 9699201
+
+** MEMINFO in pid 14703 [dev.apexradio.apex_radio] **
+                   Pss  Private  Private  SwapPss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------
+  Native Heap    23674    23528        0        0    53248    38223    15024
+  Dalvik Heap     2264     2048        0        0     7806     4684     3122
+ Dalvik Other     1108     1104        0        0                           
+        Stack      464      464        0        0                           
+       Ashmem        2        0        0        0                           
+    Other dev        4        0        4        0                           
+     .so mmap     1595      112      300        0                           
+    .apk mmap    13706      596    12276        0                           
+    .ttf mmap     1634        0     1512        0                           
+    .dex mmap     5308        4     5304        0                           
+    .oat mmap     2315        0      480        0                           
+    .art mmap     1746      520      404        0                           
+   Other mmap    81327        4    81300        0                           
+      Unknown   137549   137528        0        0                           
+        TOTAL   272696   165908   101580        0    61054    42907    18146
+ 
+ App Summary
+                       Pss(KB)
+                        ------
+           Java Heap:     2972
+         Native Heap:    23528
+                Code:    20584
+               Stack:      464
+            Graphics:        0
+       Private Other:   219940
+              System:     5208
+ 
+               TOTAL:   272696       TOTAL SWAP PSS:        0
+ 
+ Objects
+               Views:        8         ViewRootImpl:        1
+         AppContexts:        3           Activities:        1
+              Assets:        2        AssetManagers:        2
+       Local Binders:       15        Proxy Binders:       19
+       Parcel memory:        5         Parcel count:       23
+    Death Recipients:        0      OpenSSL Sockets:        0
+            WebViews:        0
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+ 

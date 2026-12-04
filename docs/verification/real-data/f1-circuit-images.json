@@ -1,0 +1,211 @@
+{
+  "records": [
+    {
+      "circuitId": "albert_park",
+      "officialUrl": "https://www.formula1.com/en/racing/2026/australia",
+      "status": "ok",
+      "images": [
+        "https://media.formula1.com/image/upload/c_fit,h_704/q_auto/v1740000001/common/f1/2026/track/2026trackmelbournedetailed.webp",
+        "https://media.formula1.com/image/upload/f_auto/q_auto/v1751632426/common/f1/2026/track/2026trackmelbournedetailed.png"
+      ]
+    },
+    {
+      "circuitId": "shanghai",
+      "officialUrl": "https://www.formula1.com/en/racing/2026/china",
+      "status": "ok",
+      "images": [
+        "https://media.formula1.com/image/upload/c_fit,h_704/q_auto/v1740000001/common/f1/2026/track/2026trackshanghaidetailed.webp",
+        "https://media.formula1.com/image/upload/f_auto/q_auto/v1751632455/common/f1/2026/track/2026trackshanghaidetailed.png"
+      ]
+    },
+    {
+      "circuitId": "suzuka",
+      "officialUrl": "https://www.formula1.com/en/racing/2026/japan",
+      "status": "ok",
+      "images": [
+        "https://media.formula1.com/image/upload/c_fit,h_704/q_auto/v1740000001/common/f1/2026/track/2026tracksuzukadetailed.webp",
+        "https://media.formula1.com/image/upload/f_auto/q_auto/v1751632474/common/f1/2026/track/2026tracksuzukadetailed.png"
+      ]
+    },
+    {
+      "circuitId": "miami",
+      "officialUrl": "https://www.formula1.com/en/racing/2026/miami",
+      "status": "ok",
+      "images": [
+        "https://media.formula1.com/image/upload/c_fit,h_704/q_auto/v1740000001/common/f1/2026/track/2026trackmiamidetailed.webp",
+        "https://media.formula1.com/image/upload/f_auto/q_auto/v1751632433/common/f1/2026/track/2026trackmiamidetailed.png"
+      ]
+    },
+    {
+      "circuitId": "villeneuve",
+      "officialUrl": "https://www.formula1.com/en/racing/2026/canada",
+      "status": "ok",
+      "images": [
+        "https://media.formula1.com/image/upload/c_fit,h_704/q_auto/v1740000001/common/f1/2026/track/2026trackmontrealdetailed.webp",
+        "https://media.formula1.com/image/upload/f_auto/q_auto/v1751632441/common/f1/2026/track/2026trackmontrealdetailed.png"
+      ]
+    },
+    {
+      "circuitId": "monaco",
+      "officialUrl": "https://www.formula1.com/en/racing/2026/monaco",
+      "status": "ok",
+      "images": [
+        "https://media.formula1.com/image/upload/c_fit,h_704/q_auto/v1740000001/common/f1/2026/track/2026trackmontecarlodetailed.webp",
+        "https://media.formula1.com/image/upload/f_auto/q_auto/v1751632437/common/f1/2026/track/2026trackmontecarlodetailed.png"
+      ]
+    },
+    {
+      "circuitId": "catalunya",
+      "officialUrl": "https://www.formula1.com/en/racing/2026/barcelona-catalunya",
+      "status": "ok",
+      "images": [
+        "https://media.formula1.com/image/upload/c_fit,h_704/q_auto/v1740000001/common/f1/2026/track/2026trackcatalunyadetailed.webp",
+        "https://media.formula1.com/image/upload/f_auto/q_auto/v1751632398/common/f1/2026/track/2026trackcatalunyadetailed.png"
+      ]
+    },
+    {
+      "circuitId": "red_bull_ring",
+      "officialUrl": "https://www.formula1.com/en/racing/2026/austria",
+      "status": "ok",
+      "images": [
+        "https://media.formula1.com/image/upload/c_fit,h_704/q_auto/v1740000001/common/f1/2026/track/2026trackspielbergdetailed.webp",
+        "https://media.formula1.com/image/upload/f_auto/q_auto/v1751632470/common/f1/2026/track/2026trackspielbergdetailed.png"
+      ]
+    },
+    {
+      "circuitId": "silverstone",
+      "officialUrl": "https://www.formula1.com/en/racing/2026/great-britain",
+      "status": "ok",
+      "images": [
+        "https://media.formula1.com/image/upload/c_fit,h_704/q_auto/v1740000001/common/f1/2026/track/2026tracksilverstonedetailed.webp",
+        "https://media.formula1.com/image/upload/f_auto/q_auto/v1751632458/common/f1/2026/track/2026tracksilverstonedetailed.png"
+      ]
+    },
+    {
+      "circuitId": "spa",
+      "officialUrl": "https://www.formula1.com/en/racing/2026/belgium",
+      "status": "ok",
+      "images": [
+        "https://media.formula1.com/image/upload/c_fit,h_704/q_auto/v1740000001/common/f1/2026/track/2026trackspafrancorchampsdetailed.webp",
+        "https://media.formula1.com/image/upload/f_auto/q_auto/v1751632465/common/f1/2026/track/2026trackspafrancorchampsdetailed.png"
+      ]
+    },
+    {
+      "circuitId": "hungaroring",
+      "officialUrl": "https://www.formula1.com/en/racing/2026/hungary",
+      "status": "ok",
+      "images": [
+        "https://media.formula1.com/image/upload/c_fit,h_704/q_auto/v1740000001/common/f1/2026/track/2026trackhungaroringdetailed.webp",
+        "https://media.formula1.com/image/upload/f_auto/q_auto/v1751632402/common/f1/2026/track/2026trackhungaroringdetailed.png"
+      ]
+    },
+    {
+      "circuitId": "zandvoort",
+      "officialUrl": "https://www.formula1.com/en/racing/2026/netherlands",
+      "status": "ok",
+      "images": [
+        "https://media.formula1.com/image/upload/c_fit,h_704/q_auto/v1740000001/common/f1/2026/track/2026trackzandvoortdetailed.webp",
+        "https://media.formula1.com/image/upload/f_auto/q_auto/v1751632488/common/f1/2026/track/2026trackzandvoortdetailed.png"
+      ]
+    },
+    {
+      "circuitId": "monza",
+      "officialUrl": "https://www.formula1.com/en/racing/2026/italy",
+      "status": "ok",
+      "images": [
+        "https://media.formula1.com/image/upload/c_fit,h_704/q_auto/v1740000001/common/f1/2026/track/2026trackmonzadetailed.webp",
+        "https://media.formula1.com/image/upload/f_auto/q_auto/v1751632445/common/f1/2026/track/2026trackmonzadetailed.png"
+      ]
+    },
+    {
+      "circuitId": "madring",
+      "officialUrl": "https://www.formula1.com/en/racing/2026/spain",
+      "status": "ok",
+      "images": [
+        "https://media.formula1.com/image/upload/c_fit,h_704/q_auto/v1740000001/common/f1/2026/track/2026trackmadringdetailed.webp",
+        "https://media.formula1.com/image/upload/f_auto/q_auto/v1756285390/common/f1/2026/track/2026trackmadringdetailed.png"
+      ]
+    },
+    {
+      "circuitId": "baku",
+      "officialUrl": "https://www.formula1.com/en/racing/2026/azerbaijan",
+      "status": "ok",
+      "images": [
+        "https://media.formula1.com/image/upload/c_fit,h_704/q_auto/v1740000001/common/f1/2026/track/2026trackbakudetailed.webp",
+        "https://media.formula1.com/image/upload/f_auto/q_auto/v1751632392/common/f1/2026/track/2026trackbakudetailed.png"
+      ]
+    },
+    {
+      "circuitId": "sepang",
+      "officialUrl": "https://www.formula1.com/en/racing/2026/bahrain",
+      "status": "ok",
+      "images": [
+        "https://media.formula1.com/image/upload/c_fit,h_704/q_auto/v1740000001/common/f1/2026/track/2026trackkualalumpurdetailed.webp",
+        "https://media.formula1.com/image/upload/f_auto/q_auto/v1785158493/common/f1/2026/track/2026trackkualalumpurdetailed.png"
+      ]
+    },
+    {
+      "circuitId": "marina_bay",
+      "officialUrl": "https://www.formula1.com/en/racing/2026/singapore",
+      "status": "ok",
+      "images": [
+        "https://media.formula1.com/image/upload/c_fit,h_704/q_auto/v1740000001/common/f1/2026/track/2026tracksingaporedetailed.webp",
+        "https://media.formula1.com/image/upload/f_auto/q_auto/v1751632462/common/f1/2026/track/2026tracksingaporedetailed.png"
+      ]
+    },
+    {
+      "circuitId": "americas",
+      "officialUrl": "https://www.formula1.com/en/racing/2026/united-states",
+      "status": "ok",
+      "images": [
+        "https://media.formula1.com/image/upload/c_fit,h_704/q_auto/v1740000001/common/f1/2026/track/2026trackaustindetailed.webp",
+        "https://media.formula1.com/image/upload/f_auto/q_auto/v1751632388/common/f1/2026/track/2026trackaustindetailed.png"
+      ]
+    },
+    {
+      "circuitId": "rodriguez",
+      "officialUrl": "https://www.formula1.com/en/racing/2026/mexico",
+      "status": "ok",
+      "images": [
+        "https://media.formula1.com/image/upload/c_fit,h_704/q_auto/v1740000001/common/f1/2026/track/2026trackmexicocitydetailed.webp",
+        "https://media.formula1.com/image/upload/f_auto/q_auto/v1751632430/common/f1/2026/track/2026trackmexicocitydetailed.png"
+      ]
+    },
+    {
+      "circuitId": "interlagos",
+      "officialUrl": "https://www.formula1.com/en/racing/2026/brazil",
+      "status": "ok",
+      "images": [
+        "https://media.formula1.com/image/upload/c_fit,h_704/q_auto/v1740000001/common/f1/2026/track/2026trackinterlagosdetailed.webp",
+        "https://media.formula1.com/image/upload/f_auto/q_auto/v1751632409/common/f1/2026/track/2026trackinterlagosdetailed.png"
+      ]
+    },
+    {
+      "circuitId": "vegas",
+      "officialUrl": "https://www.formula1.com/en/racing/2026/las-vegas",
+      "status": "ok",
+      "images": [
+        "https://media.formula1.com/image/upload/c_fit,h_704/q_auto/v1740000001/common/f1/2026/track/2026tracklasvegasdetailed.webp",
+        "https://media.formula1.com/image/upload/f_auto/q_auto/v1751632417/common/f1/2026/track/2026tracklasvegasdetailed.png"
+      ]
+    },
+    {
+      "circuitId": "losail",
+      "officialUrl": "https://www.formula1.com/en/racing/2026/qatar",
+      "status": "ok",
+      "images": [
+        "https://media.formula1.com/image/upload/c_fit,h_704/q_auto/v1740000001/common/f1/2026/track/2026tracklusaildetailed.webp",
+        "https://media.formula1.com/image/upload/f_auto/q_auto/v1751632421/common/f1/2026/track/2026tracklusaildetailed.png"
+      ]
+    },
+    {
+      "circuitId": "yas_marina",
+      "officialUrl": "https://www.formula1.com/en/racing/2026/united-arab-emirates",
+      "status": "ok",
+      "images": [
+        "https://media.formula1.com/image/upload/c_fit,h_704/q_auto/v1740000001/common/f1/2026/track/2026trackyasmarinacircuitdetailed.webp",
+        "https://media.formula1.com/image/upload/f_auto/q_auto/v1751632483/common/f1/2026/track/2026trackyasmarinacircuitdetailed.png"
+      ]
+    }
+  ]
+}

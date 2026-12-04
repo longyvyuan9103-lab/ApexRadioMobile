@@ -1,0 +1,112 @@
+{
+  "status": "ANDROID_SQLITE_POC_PASSED",
+  "date": "2026-12-03",
+  "scope": "Pinned full F1DB temporary Asset copied and queried through sqflite on API 25 x86_64 emulator; not production historical UI or distribution validation",
+  "device": {
+    "avd": "ApexRadio_API_25_x64",
+    "serial": "emulator-5554",
+    "android": "7.1.1",
+    "api": 25,
+    "abi": "x86_64",
+    "sqlite_version": "3.9.2"
+  },
+  "artifact": {
+    "release": "v2026.22.0",
+    "commit": "4e06358bab6493eec219e9479283cced5f40c8e3",
+    "database_bytes": 74235904,
+    "database_sha256": "1703ff219124a07b440112df211c00b2b1d86a72e5a2de181eb608c347f8fcfc",
+    "zip_sha256": "63baf8bf3c21743f940b8640e14aecc80fe3f4227e9f47b4343571b249e77bf7",
+    "asset_unmodified": true
+  },
+  "package": {
+    "baseline_apk_bytes": 231597170,
+    "baseline_apk_sha256": "3ce9a17d7b4e3869e8e16c8525e0a62771353655f34eb81ee2e0575d3d5c395d",
+    "poc_apk_bytes": 245754042,
+    "poc_apk_sha256": "ca149de0aab1fc8c3467c4dca2032e697584ee3d1826b44e74cb29555418b414",
+    "delta_bytes": 14156872,
+    "delta_limit_bytes": 80000000,
+    "within_limit": true
+  },
+  "first_launch": {
+    "copied": true,
+    "copy_elapsed_ms": 2434,
+    "available_bytes_before": 8453148672,
+    "pss_before_copy_kb": 238843,
+    "pss_after_asset_load_kb": 328843,
+    "pss_after_temp_write_kb": 400850,
+    "sampled_pss_delta_kb": 162007,
+    "sampled_pss_delta_limit_kb": 300000,
+    "integrity_check": "ok",
+    "integrity_ms": 1056,
+    "representative_query_ms": 71,
+    "dumpsys_total_pss_after_queries_kb": 268651,
+    "log": "docs/verification/f1db/android-first-launch.log",
+    "screenshot": "docs/verification/f1db/android-first-launch.png",
+    "meminfo": "docs/verification/f1db/android-first-meminfo.txt"
+  },
+  "second_launch": {
+    "process_force_stopped_before_launch": true,
+    "copied": false,
+    "reuse_validation_elapsed_ms": 1214,
+    "available_bytes_before": 8378847232,
+    "pss_before_reuse_kb": 238066,
+    "pss_after_reuse_validation_kb": 240681,
+    "integrity_check": "ok",
+    "integrity_ms": 1039,
+    "representative_query_ms": 21,
+    "dumpsys_total_pss_after_queries_kb": 264831,
+    "log": "docs/verification/f1db/android-second-launch.log",
+    "screenshot": "docs/verification/f1db/android-second-launch.png",
+    "bottom_screenshot": "docs/verification/f1db/android-second-bottom.png",
+    "meminfo": "docs/verification/f1db/android-second-meminfo.txt"
+  },
+  "representative_results": {
+    "query_only": 1,
+    "first_year": 1950,
+    "last_year": 2026,
+    "season_count": 77,
+    "races_2024": 24,
+    "driver_champion": "Max Emilian Verstappen",
+    "driver_champion_points": 437,
+    "constructor_champion": "McLaren Racing",
+    "constructor_champion_points": 666,
+    "circuit": "Yas Marina Circuit",
+    "course_length_km": 5.281,
+    "laps": 58,
+    "distance_km": 306.183,
+    "podium": [
+      {"position": 1, "driver": "Lando Norris", "time": "1:26:33.291", "gap": null},
+      {"position": 2, "driver": "Carlos Sainz Vázquez de Castro", "time": "1:26:39.123", "gap": "+5.832"},
+      {"position": 3, "driver": "Charles Marc Hervé Perceval Leclerc", "time": "1:27:05.219", "gap": "+31.928"}
+    ],
+    "mclaren_2024_formal_drivers": ["Lando Norris", "Oscar Jack Piastri"]
+  },
+  "read_only": {
+    "create_table_rejected": true,
+    "android_error": "attempt to write a readonly database",
+    "forbidden_table_count": 0,
+    "database_unchanged_after_queries": true
+  },
+  "automated_tests": {
+    "analyze": "No issues found",
+    "tests_passed": 81,
+    "installer_and_page_tests": 10,
+    "fault_paths_tested_with_small_fixtures": [
+      "corrupt temporary file",
+      "temporary hash mismatch",
+      "interrupted copy",
+      "insufficient space",
+      "valid copy reuse with insufficient additional space",
+      "invalid target backup",
+      "asset length mismatch",
+      "page dispose"
+    ]
+  },
+  "limitations": [
+    "PSS samples are not a continuous peak profiler.",
+    "Failure-path tests use small host fixtures; they are not destructive Android full-database tests.",
+    "Only API 25 x86_64 emulator was tested; no physical phone, modern Android matrix or Release build was verified.",
+    "The full Asset remains a temporary POC carrier and is not a frozen production distribution decision.",
+    "No historical UI, production downloader, migration, Domain mapping or full-database accuracy audit was implemented."
+  ]
+}

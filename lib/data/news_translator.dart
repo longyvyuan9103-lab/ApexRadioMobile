@@ -1,0 +1,146 @@
+import 'package:google_mlkit_translation/google_mlkit_translation.dart';
+
+import 'driver_catalog.dart';
+import 'f1_media_catalog.dart';
+
+abstract class NewsTranslator {
+  Future<String> translate(String text);
+
+  void close() {}
+}
+
+/// On-device English-to-Chinese translation. ML Kit downloads language models
+/// when needed; failures are surfaced to the UI and never replaced with canned
+/// Chinese text. The original English paragraph always remains visible.
+class MlKitNewsTranslator implements NewsTranslator {
+  MlKitNewsTranslator()
+    : _translator = OnDeviceTranslator(
+        sourceLanguage: TranslateLanguage.english,
+        targetLanguage: TranslateLanguage.chinese,
+      );
+
+  final OnDeviceTranslator _translator;
+
+  @override
+  Future<String> translate(String text) => _translator.translateText(text);
+
+  @override
+  void close() {
+    _translator.close();
+  }
+}
+
+/// Applies a reviewed F1 glossary around the real translation engine. This
+/// protects names and recurring racing terms; it does not claim to turn the
+/// on-device model into a human-quality contextual translator.
+class F1NewsTranslator implements NewsTranslator {
+  F1NewsTranslator({NewsTranslator? delegate})
+    : _delegate = delegate ?? MlKitNewsTranslator();
+
+  final NewsTranslator _delegate;
+
+  @override
+  Future<String> translate(String text) async {
+    final source = text.trim();
+    if (source.isEmpty) return '';
+    // Keep the engine input monolingual. Inserting Chinese terminology before
+    // translation caused ML Kit to drop names and duplicate surrounding words.
+    final raw = (await _delegate.translate(source)).trim();
+    if (raw == source && RegExp(r'[A-Za-z]{2,}').hasMatch(source)) {
+      throw StateError('Translation engine returned the source text.');
+    }
+    return F1Terminology.postprocess(raw);
+  }
+
+  @override
+  void close() => _delegate.close();
+}
+
+abstract final class F1Terminology {
+  static final _terms = <String, String>{
+    ..._racingTerms,
+    for (final entry in F1MediaCatalog.driverNameEntries.entries)
+      entry.value: driverChineseName(entry.key),
+    for (final entry in F1MediaCatalog.driverNameEntries.entries)
+      if (entry.value.contains(' '))
+        entry.value.split(' ').last: driverChineseName(entry.key)
+            .split('·')
+            .last,
+  };
+
+  static final _orderedTerms = _terms.entries.toList()
+    ..sort((a, b) => b.key.length.compareTo(a.key.length));
+
+  static String postprocess(String source) {
+    var result = source;
+    for (final entry in _orderedTerms) {
+      if (entry.value.isEmpty || entry.key == entry.value) continue;
+      result = result.replaceAllMapped(
+        RegExp(
+          '(?<![A-Za-z])${RegExp.escape(entry.key)}(?![A-Za-z])',
+          caseSensitive: false,
+        ),
+        (_) => entry.value,
+      );
+    }
+    return result
+        .replaceAll('司机', '车手')
+        .replaceAll('团队', '车队')
+        .replaceAll('资格赛', '排位赛')
+        .replaceAll('杆位位置', '杆位')
+        .replaceAll('进站停止', '进站')
+        .replaceAll('最大维斯塔潘', '马克斯·维斯塔潘')
+        .replaceAll('代托纳', '戴通纳')
+        .replaceAll('Imsa', 'IMSA')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
+  }
+
+  static const _racingTerms = <String, String>{
+    "Drivers' Championship": '车手总冠军',
+    "Constructors' Championship": '车队总冠军',
+    'Mercedes-AMG PETRONAS Formula One Team': '梅赛德斯-AMG 马石油 F1 车队',
+    'Mercedes-AMG GT3': '梅赛德斯-AMG GT3',
+    '24 Hours of Daytona': '戴通纳 24 小时耐力赛',
+    'Daytona 24 Hours': '戴通纳 24 小时耐力赛',
+    'Nürburgring Nordschleife': '纽博格林北环',
+    'Virtual Safety Car': '虚拟安全车',
+    'Sprint Qualifying': '冲刺排位赛',
+    'Free Practice 1': '第一次自由练习',
+    'Free Practice 2': '第二次自由练习',
+    'Free Practice 3': '第三次自由练习',
+    'Red Bull Racing': '红牛车队',
+    'Racing Bulls': 'Racing Bulls 车队',
+    'Aston Martin': '阿斯顿·马丁',
+    'pole position': '杆位',
+    'fastest lap': '最快圈',
+    'lap record': '圈速纪录',
+    'Safety Car': '安全车',
+    'Grand Prix': '大奖赛',
+    'Grands Prix': '大奖赛',
+    'Qualifying': '排位赛',
+    'Sprint': '冲刺赛',
+    'pit stop': '进站',
+    'pit lane': '维修区通道',
+    'pit wall': '维修区指挥台',
+    'red flag': '红旗',
+    'yellow flag': '黄旗',
+    'soft tyre': '软胎',
+    'medium tyre': '中性胎',
+    'hard tyre': '硬胎',
+    'intermediate tyre': '半雨胎',
+    'wet tyre': '全雨胎',
+    'Red Bull': '红牛',
+    'Mercedes-AMG': '梅赛德斯-AMG',
+    'Mercedes': '梅赛德斯',
+    'Ferrari': '法拉利',
+    'McLaren': '迈凯伦',
+    'Alpine': 'Alpine 车队',
+    'Williams': '威廉姆斯',
+    'Haas': '哈斯',
+    'Audi': '奥迪',
+    'Cadillac': '凯迪拉克',
+    'Portimao': '波尔蒂芒',
+    'Daytona': '戴通纳',
+  };
+}

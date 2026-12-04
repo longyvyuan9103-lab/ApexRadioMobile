@@ -1,0 +1,86 @@
+--------- beginning of main
+12-03 03:55:48.129 14574 14574 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 03:55:48.130 14574 14574 D AndroidRuntime: CheckJNI is OFF
+12-03 03:55:48.150 14574 14574 W art     : Unexpected CPU variant for X86 using defaults: x86_64
+12-03 03:55:48.153 14574 14574 D ICU     : No timezone override file found: /data/misc/zoneinfo/current/icu/icu_tzdata.dat
+12-03 03:55:48.160 14574 14574 E memtrack: Couldn't load memtrack module (No such file or directory)
+12-03 03:55:48.160 14574 14574 E android.os.Debug: failed to load memtrack module: -2
+12-03 03:55:48.161 14574 14574 I Radio-JNI: register_android_hardware_Radio DONE
+12-03 03:55:48.163 14574 14574 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+--------- beginning of system
+12-03 03:55:48.170  1697  1995 I ActivityManager: START u0 {flg=0x10000000 cmp=dev.apexradio.apex_radio/.MainActivity} from uid 2000 on display 0
+12-03 03:55:48.180 14574 14574 D AndroidRuntime: Shutting down VM
+12-03 03:55:48.191  1697  1979 I ActivityManager: Start proc 14584:dev.apexradio.apex_radio/u0a84 for activity dev.apexradio.apex_radio/.MainActivity
+12-03 03:55:48.198 14584 14584 I art     : Late-enabling -Xcheck:jni
+12-03 03:55:48.199 14584 14584 W art     : Unexpected CPU variant for X86 using defaults: x86_64
+12-03 03:55:48.228  1336  2051 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 9826304
+12-03 03:55:48.315  7692  7692 W SearchService: Abort, client detached.
+12-03 03:55:48.377 14584 14601 I ResourceExtractor: Found extracted resources res_timestamp-1-1796269505131
+12-03 03:55:48.377 14584 14601 I ResourceExtractor: Resource version mismatch res_timestamp-1-1796270146953
+12-03 03:55:48.377 14584 14600 D FlutterJNI: Beginning load of flutter...
+12-03 03:55:48.412 14584 14600 D FlutterJNI: flutter (null) was loaded normally!
+12-03 03:55:48.414 14584 14602 D skia    : [SkFontMgr Android Parser] '/product/etc/fonts_customization.xml' could not be opened
+12-03 03:55:48.428  7692  7780 D EGL_emulation: eglMakeCurrent: 0xd74ec720: ver 2 0 (tinfo 0xd94e0ff0)
+12-03 03:55:48.429  1779  2053 D EGL_emulation: eglMakeCurrent: 0x70a64a63b960: ver 2 0 (tinfo 0x70a64a60c880)
+12-03 03:55:48.430  7632  7706 D EGL_emulation: eglMakeCurrent: 0x70a64a646320: ver 2 0 (tinfo 0x70a64a60c5a0)
+12-03 03:55:48.556 14584 14601 I ResourceExtractor: Extracted baseline resource assets/flutter_assets/isolate_snapshot_data
+12-03 03:55:48.556 14584 14601 I ResourceExtractor: Extracted baseline resource assets/flutter_assets/vm_snapshot_data
+12-03 03:55:48.797  8012 13070 I Icing   : Indexing com.google.android.googlequicksearchbox-applications_uri from com.google.android.googlequicksearchbox
+12-03 03:55:48.832  8012 13070 I Icing   : Indexing done com.google.android.googlequicksearchbox-applications_uri
+12-03 03:55:48.833  8012 13070 I Icing   : Indexing com.google.android.gms-internal.3p:MobileApplication from com.google.android.gms
+12-03 03:55:48.840  8012 13070 I Icing   : Indexing done com.google.android.gms-internal.3p:MobileApplication
+12-03 03:55:48.856  8012 13070 I Icing   : Indexing com.google.android.gms-apps from com.google.android.gms
+12-03 03:55:48.879  1779  2053 D EGL_emulation: eglMakeCurrent: 0x70a64a63b960: ver 2 0 (tinfo 0x70a64a60c880)
+12-03 03:55:48.881  8012 13070 I Icing   : Indexing done com.google.android.gms-apps
+12-03 03:55:48.881  8012 13070 I Icing   : Indexing com.google.android.gms-internal.3p:MobileApplication from com.google.android.gms
+12-03 03:55:48.882  8012 13070 I Icing   : Indexing done com.google.android.gms-internal.3p:MobileApplication
+12-03 03:55:48.885  8012 13070 I Icing   : Indexing com.google.android.gms-apps from com.google.android.gms
+12-03 03:55:48.888  8012 13070 I Icing   : Indexing done com.google.android.gms-apps
+12-03 03:55:49.340 14584 14601 I ResourceExtractor: Extracted baseline resource assets/flutter_assets/kernel_blob.bin
+12-03 03:55:49.344 14584 14584 W IntentUtils: Intent verification failed: The intent Intent { flg=0x10000000 cmp=dev.apexradio.apex_radio/.MainActivity } (with extras: []) sent to dev.apexradio.apex_radio/.MainActivity was not sent by this app. This intent will be IGNORED in release builds to prevent security vulnerabilities. If this launch was internal, see https://docs.flutter.dev/release/breaking-changes/stricter-android-entrypoint-intent-verification for migration options.
+12-03 03:55:49.345 14584 14584 W System  : ClassLoader referenced unknown path: 
+12-03 03:55:49.359 14584 14584 D ApplicationLoaders: ignored Vulkan layer search path /data/app/dev.apexradio.apex_radio-2/lib/x86_64:/data/app/dev.apexradio.apex_radio-2/base.apk!/lib/x86_64 for namespace 0x70a6568be0f0
+12-03 03:55:49.373 14584 14584 I flutter : [IMPORTANT:flutter/shell/common/shell.cc(521)] [Action Required]: Impeller opt-out deprecated.
+12-03 03:55:49.373 14584 14584 I flutter :     The application opted out of Impeller by either using the
+12-03 03:55:49.373 14584 14584 I flutter :     `--no-enable-impeller` flag or the
+12-03 03:55:49.373 14584 14584 I flutter :     `io.flutter.embedding.android.EnableImpeller` `AndroidManifest.xml` entry.
+12-03 03:55:49.373 14584 14584 I flutter :     These options are going to go away in an upcoming Flutter release. Remove
+12-03 03:55:49.373 14584 14584 I flutter :     the explicit opt-out. If you need to opt-out, please report a bug describing
+12-03 03:55:49.373 14584 14584 I flutter :     the issue.
+12-03 03:55:49.373 14584 14584 I flutter : 
+12-03 03:55:49.373 14584 14584 I flutter :     https://github.com/flutter/flutter/issues/new?template=02_bug.yml
+12-03 03:55:49.373 14584 14584 I flutter : 
+12-03 03:55:49.397 14584 14584 D         : HostConnection::get() New Host Connection established 0x70a645e2ba40, tid 14584
+12-03 03:55:49.409 14584 14584 D EGL_emulation: eglCreateContext: 0x70a647dec880: maj 2 min 0 rcv 2
+12-03 03:55:49.409 14584 14584 D EGL_emulation: eglCreateContext: 0x70a647dec920: maj 2 min 0 rcv 2
+12-03 03:55:49.413 14584 14589 I art     : Compiler allocated 4MB to compile void io.flutter.embedding.engine.loader.FlutterLoader.ensureInitializationComplete(android.content.Context, java.lang.String[], boolean)
+12-03 03:55:49.435 14584 14604 D         : HostConnection::get() New Host Connection established 0x70a645e2bc80, tid 14604
+12-03 03:55:49.459 14584 14604 D EGL_emulation: eglMakeCurrent: 0x70a647dec920: ver 2 0 (tinfo 0x70a645e83ce0)
+12-03 03:55:49.520 14584 14609 I flutter : The Dart VM service is listening on http://127.0.0.1:35191/ViiCpTv2BQw=/
+12-03 03:55:49.999 14584 14589 I art     : Do partial code cache collection, code=18KB, data=28KB
+12-03 03:55:50.000 14584 14589 I art     : After code cache collection, code=18KB, data=28KB
+12-03 03:55:50.000 14584 14589 I art     : Increasing code cache capacity to 128KB
+12-03 03:55:50.008 14584 14584 D AccessibilityBridge: Setting not found: accessibility_display_inversion_enabled, using default: 0
+12-03 03:55:50.012 14584 14584 D FlutterRenderer: Width is zero. 0,0
+12-03 03:55:50.018  1336  1347 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+12-03 03:55:51.037 14584 14584 I Choreographer: Skipped 160 frames!  The application may be doing too much work on its main thread.
+12-03 03:55:51.047 14584 14584 D FlutterRenderer: Width is zero. 0,0
+12-03 03:55:51.059 14584 14612 I OpenGLRenderer: Initialized EGL, version 1.4
+12-03 03:55:51.060 14584 14612 D OpenGLRenderer: Swap behavior 1
+12-03 03:55:51.060 14584 14612 D         : HostConnection::get() New Host Connection established 0x70a62a8b72a0, tid 14612
+12-03 03:55:51.060 14584 14584 D FlutterJNI: Sending viewport metrics to the engine.
+12-03 03:55:51.060 14584 14612 W OpenGLRenderer: Failed to choose config with EGL_SWAP_BEHAVIOR_PRESERVED, retrying without...
+12-03 03:55:51.060 14584 14612 D OpenGLRenderer: Swap behavior 0
+12-03 03:55:51.069 14584 14612 D EGL_emulation: eglCreateContext: 0x70a62a851320: maj 2 min 0 rcv 2
+12-03 03:55:51.106 14584 14612 D EGL_emulation: eglMakeCurrent: 0x70a62a851320: ver 2 0 (tinfo 0x70a62a99b2c0)
+12-03 03:55:51.120 14584 14603 D         : HostConnection::get() New Host Connection established 0x70a64a61d780, tid 14603
+12-03 03:55:51.147 14584 14603 D EGL_emulation: eglMakeCurrent: 0x70a647dec880: ver 2 0 (tinfo 0x70a645e831a0)
+12-03 03:55:51.156 14584 14603 D EGL_emulation: eglCreateContext: 0x70a64a63bb40: maj 2 min 0 rcv 2
+12-03 03:55:51.160 14584 14603 D EGL_emulation: eglMakeCurrent: 0x70a64a63bb40: ver 2 0 (tinfo 0x70a645e831a0)
+12-03 03:55:51.161 14584 14603 D EGL_emulation: eglMakeCurrent: 0x70a647dec880: ver 2 0 (tinfo 0x70a645e831a0)
+12-03 03:55:51.167 14584 14603 D EGL_emulation: eglMakeCurrent: 0x70a647dec880: ver 2 0 (tinfo 0x70a645e831a0)
+12-03 03:55:51.343 14584 14584 D FlutterJNI: Sending viewport metrics to the engine.
+12-03 03:55:51.377 14584 14612 D EGL_emulation: eglMakeCurrent: 0x70a62a851320: ver 2 0 (tinfo 0x70a62a99b2c0)
+12-03 03:55:51.400  1697  1718 I ActivityManager: Displayed dev.apexradio.apex_radio/.MainActivity: +3s220ms
+12-03 03:55:51.411  1779  2053 D EGL_emulation: eglMakeCurrent: 0x70a64a63b960: ver 2 0 (tinfo 0x70a64a60c880)
+12-03 03:55:51.441  1336  1336 W SurfaceFlinger: couldn't log to binary event log: overflow.

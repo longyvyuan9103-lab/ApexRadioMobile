@@ -1,0 +1,99 @@
+{
+  "project": "https://github.com/bacinger/f1-circuits",
+  "commitTree": "fda4a2f74728fa033c81ba8d3b628966a4a095d2",
+  "license": "MIT",
+  "files": {
+    "albert_park": {
+      "source": "https://raw.githubusercontent.com/bacinger/f1-circuits/fda4a2f74728fa033c81ba8d3b628966a4a095d2/circuits/au-1953.geojson",
+      "sha256": "a686ec41ebbc1ca6f9c8e24c2c4bd0a2e1743d0cff730aaa26479059abd99ee5"
+    },
+    "shanghai": {
+      "source": "https://raw.githubusercontent.com/bacinger/f1-circuits/fda4a2f74728fa033c81ba8d3b628966a4a095d2/circuits/cn-2004.geojson",
+      "sha256": "5cbf74478ccf3422dcc8085adde5582d9a393b572b5a038ecb5c9d80d0f8baa7"
+    },
+    "suzuka": {
+      "source": "https://raw.githubusercontent.com/bacinger/f1-circuits/fda4a2f74728fa033c81ba8d3b628966a4a095d2/circuits/jp-1962.geojson",
+      "sha256": "14419e615c3805ac74547de107ddb46872be0697bf279e2254130d495f086eee"
+    },
+    "miami": {
+      "source": "https://raw.githubusercontent.com/bacinger/f1-circuits/fda4a2f74728fa033c81ba8d3b628966a4a095d2/circuits/us-2022.geojson",
+      "sha256": "6081f7e67221df77a20e3c9e1ed226b008ec06c1ce7501fc10bcaf9e3a11d0c7"
+    },
+    "villeneuve": {
+      "source": "https://raw.githubusercontent.com/bacinger/f1-circuits/fda4a2f74728fa033c81ba8d3b628966a4a095d2/circuits/ca-1978.geojson",
+      "sha256": "8ae58f4f6c32dc1b5f0df475bc3f6ef6441c63838e3ead4fd38299e2dc6cb5e6"
+    },
+    "monaco": {
+      "source": "https://raw.githubusercontent.com/bacinger/f1-circuits/fda4a2f74728fa033c81ba8d3b628966a4a095d2/circuits/mc-1929.geojson",
+      "sha256": "daf184fc7d0948cadd10ce9428ba87b5462d9df6e33daec7b6f9aad235dc879e"
+    },
+    "catalunya": {
+      "source": "https://raw.githubusercontent.com/bacinger/f1-circuits/fda4a2f74728fa033c81ba8d3b628966a4a095d2/circuits/es-1991.geojson",
+      "sha256": "739784fa7fe51e38040b7a30a21fe5288564f8901a87fbb27c8cc22462a05c29"
+    },
+    "red_bull_ring": {
+      "source": "https://raw.githubusercontent.com/bacinger/f1-circuits/fda4a2f74728fa033c81ba8d3b628966a4a095d2/circuits/at-1969.geojson",
+      "sha256": "6d84ffac3a212aed8bedd6513535b1cffb1ff2586e055f4921b7f8cd4c334ec3"
+    },
+    "silverstone": {
+      "source": "https://raw.githubusercontent.com/bacinger/f1-circuits/fda4a2f74728fa033c81ba8d3b628966a4a095d2/circuits/gb-1948.geojson",
+      "sha256": "1e526462a785f15acb6bf9af2fefa7a1b4521e665bfbe663d58539516ba9ea68"
+    },
+    "spa": {
+      "source": "https://raw.githubusercontent.com/bacinger/f1-circuits/fda4a2f74728fa033c81ba8d3b628966a4a095d2/circuits/be-1925.geojson",
+      "sha256": "b867de9cc8364cc9b545a044377a56a697b8db77823c849c1a1c03760a943381"
+    },
+    "hungaroring": {
+      "source": "https://raw.githubusercontent.com/bacinger/f1-circuits/fda4a2f74728fa033c81ba8d3b628966a4a095d2/circuits/hu-1986.geojson",
+      "sha256": "f822ff317874776d37d15970723f6007b463ab04c25ef5ce8ecb651c5478ee0d"
+    },
+    "zandvoort": {
+      "source": "https://raw.githubusercontent.com/bacinger/f1-circuits/fda4a2f74728fa033c81ba8d3b628966a4a095d2/circuits/nl-1948.geojson",
+      "sha256": "4f639dad939d1fd87514695a91f3d0926feb0a72ec90af557a3b1209023c0215"
+    },
+    "monza": {
+      "source": "https://raw.githubusercontent.com/bacinger/f1-circuits/fda4a2f74728fa033c81ba8d3b628966a4a095d2/circuits/it-1922.geojson",
+      "sha256": "8b0758ef5a52bb9360c7673d45e0fbea6f29f7349486c5acbb2fe9aa340cb495"
+    },
+    "madring": {
+      "source": "https://raw.githubusercontent.com/bacinger/f1-circuits/fda4a2f74728fa033c81ba8d3b628966a4a095d2/circuits/es-2026.geojson",
+      "sha256": "b362021622d76cd4600dd8d1e825224689ee7d9a98b0d07e39726b65c3b4def1"
+    },
+    "baku": {
+      "source": "https://raw.githubusercontent.com/bacinger/f1-circuits/fda4a2f74728fa033c81ba8d3b628966a4a095d2/circuits/az-2016.geojson",
+      "sha256": "e69ab7bc79b943c20460f1596ab3a427bb26594f5ded0d28b603f015d37aaf44"
+    },
+    "sepang": {
+      "source": "https://raw.githubusercontent.com/bacinger/f1-circuits/fda4a2f74728fa033c81ba8d3b628966a4a095d2/circuits/my-1999.geojson",
+      "sha256": "79b46ccbc5f668f042f8b82f9cf4450a85a3c711c5e52e3b0a031ea5a64a4fef"
+    },
+    "marina_bay": {
+      "source": "https://raw.githubusercontent.com/bacinger/f1-circuits/fda4a2f74728fa033c81ba8d3b628966a4a095d2/circuits/sg-2008.geojson",
+      "sha256": "aa9584b50acffaabed7a06b5c0baa37fab38f0c70ad3c5ebba27706f3371bf9c"
+    },
+    "americas": {
+      "source": "https://raw.githubusercontent.com/bacinger/f1-circuits/fda4a2f74728fa033c81ba8d3b628966a4a095d2/circuits/us-2012.geojson",
+      "sha256": "199621d61cf0b50429fc9fcf1a8dabf016df453e33bf64299a651e1acad7e158"
+    },
+    "rodriguez": {
+      "source": "https://raw.githubusercontent.com/bacinger/f1-circuits/fda4a2f74728fa033c81ba8d3b628966a4a095d2/circuits/mx-1962.geojson",
+      "sha256": "c552fb24debdb6f8381b70da1eec02c6595d870a4abf9f87b582dbd3bac2eb06"
+    },
+    "interlagos": {
+      "source": "https://raw.githubusercontent.com/bacinger/f1-circuits/fda4a2f74728fa033c81ba8d3b628966a4a095d2/circuits/br-1940.geojson",
+      "sha256": "c2e4698e58c82fbb10c70c213a755f67daaf15aed600af5b666fcb19420f3920"
+    },
+    "vegas": {
+      "source": "https://raw.githubusercontent.com/bacinger/f1-circuits/fda4a2f74728fa033c81ba8d3b628966a4a095d2/circuits/us-2023.geojson",
+      "sha256": "bebd86828c5016ede9d6b1133f3f8fbb8301e357018bb551d2514a621803d29d"
+    },
+    "losail": {
+      "source": "https://raw.githubusercontent.com/bacinger/f1-circuits/fda4a2f74728fa033c81ba8d3b628966a4a095d2/circuits/qa-2004.geojson",
+      "sha256": "961a8c50ce500ed83446ce32e5947ce594706a7d8d7ae4fcffc60b78a38f822b"
+    },
+    "yas_marina": {
+      "source": "https://raw.githubusercontent.com/bacinger/f1-circuits/fda4a2f74728fa033c81ba8d3b628966a4a095d2/circuits/ae-2009.geojson",
+      "sha256": "91ea23fc8bdcdbc1e23b007f99910c84fc0ff595663b3bf5c9954f54f882caa3"
+    }
+  }
+}

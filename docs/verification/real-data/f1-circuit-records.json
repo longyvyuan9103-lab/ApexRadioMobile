@@ -1,0 +1,190 @@
+{
+  "fetchedAt": "2026-12-03T01:59:55.163052+00:00",
+  "note": "Formula 1 labels this field Fastest lap time; it is treated as an official race lap record, not an all-time qualifying record.",
+  "records": [
+    {
+      "circuitId": "albert_park",
+      "officialUrl": "https://www.formula1.com/en/racing/2026/australia",
+      "status": "ok",
+      "lapTime": "1:19.813",
+      "driver": "Charles Leclerc",
+      "year": 2024
+    },
+    {
+      "circuitId": "shanghai",
+      "officialUrl": "https://www.formula1.com/en/racing/2026/china",
+      "status": "ok",
+      "lapTime": "1:32.238",
+      "driver": "Michael Schumacher",
+      "year": 2004
+    },
+    {
+      "circuitId": "suzuka",
+      "officialUrl": "https://www.formula1.com/en/racing/2026/japan",
+      "status": "ok",
+      "lapTime": "1:30.965",
+      "driver": "Kimi Antonelli",
+      "year": 2025
+    },
+    {
+      "circuitId": "miami",
+      "officialUrl": "https://www.formula1.com/en/racing/2026/miami",
+      "status": "ok",
+      "lapTime": "1:29.708",
+      "driver": "Max Verstappen",
+      "year": 2023
+    },
+    {
+      "circuitId": "villeneuve",
+      "officialUrl": "https://www.formula1.com/en/racing/2026/canada",
+      "status": "ok",
+      "lapTime": "1:13.078",
+      "driver": "Valtteri Bottas",
+      "year": 2019
+    },
+    {
+      "circuitId": "monaco",
+      "officialUrl": "https://www.formula1.com/en/racing/2026/monaco",
+      "status": "ok",
+      "lapTime": "1:12.909",
+      "driver": "Lewis Hamilton",
+      "year": 2021
+    },
+    {
+      "circuitId": "catalunya",
+      "officialUrl": "https://www.formula1.com/en/racing/2026/barcelona-catalunya",
+      "status": "ok",
+      "lapTime": "1:15.743",
+      "driver": "Oscar Piastri",
+      "year": 2025
+    },
+    {
+      "circuitId": "red_bull_ring",
+      "officialUrl": "https://www.formula1.com/en/racing/2026/austria",
+      "status": "ok",
+      "lapTime": "1:07.924",
+      "driver": "Oscar Piastri",
+      "year": 2025
+    },
+    {
+      "circuitId": "silverstone",
+      "officialUrl": "https://www.formula1.com/en/racing/2026/great-britain",
+      "status": "ok",
+      "lapTime": "1:27.097",
+      "driver": "Max Verstappen",
+      "year": 2020
+    },
+    {
+      "circuitId": "spa",
+      "officialUrl": "https://www.formula1.com/en/racing/2026/belgium",
+      "status": "ok",
+      "lapTime": "1:44.701",
+      "driver": "Sergio Perez",
+      "year": 2024
+    },
+    {
+      "circuitId": "hungaroring",
+      "officialUrl": "https://www.formula1.com/en/racing/2026/hungary",
+      "status": "ok",
+      "lapTime": "1:16.627",
+      "driver": "Lewis Hamilton",
+      "year": 2020
+    },
+    {
+      "circuitId": "zandvoort",
+      "officialUrl": "https://www.formula1.com/en/racing/2026/netherlands",
+      "status": "ok",
+      "lapTime": "1:11.097",
+      "driver": "Lewis Hamilton",
+      "year": 2021
+    },
+    {
+      "circuitId": "monza",
+      "officialUrl": "https://www.formula1.com/en/racing/2026/italy",
+      "status": "ok",
+      "lapTime": "1:20.901",
+      "driver": "Lando Norris",
+      "year": 2025
+    },
+    {
+      "circuitId": "madring",
+      "officialUrl": "https://www.formula1.com/en/racing/2026/spain",
+      "status": "ok",
+      "lapTime": "1:35.587",
+      "driver": "George Russell",
+      "year": 2026
+    },
+    {
+      "circuitId": "baku",
+      "officialUrl": "https://www.formula1.com/en/racing/2026/azerbaijan",
+      "status": "ok",
+      "lapTime": "1:43.009",
+      "driver": "Charles Leclerc",
+      "year": 2019
+    },
+    {
+      "circuitId": "sepang",
+      "officialUrl": "https://www.formula1.com/en/racing/2026/bahrain",
+      "status": "ok",
+      "lapTime": "1:34.080",
+      "driver": "Sebastian Vettel",
+      "year": 2017
+    },
+    {
+      "circuitId": "marina_bay",
+      "officialUrl": "https://www.formula1.com/en/racing/2026/singapore",
+      "status": "ok",
+      "lapTime": "1:33.808",
+      "driver": "Lewis Hamilton",
+      "year": 2025
+    },
+    {
+      "circuitId": "americas",
+      "officialUrl": "https://www.formula1.com/en/racing/2026/united-states",
+      "status": "ok",
+      "lapTime": "1:36.169",
+      "driver": "Charles Leclerc",
+      "year": 2019
+    },
+    {
+      "circuitId": "rodriguez",
+      "officialUrl": "https://www.formula1.com/en/racing/2026/mexico",
+      "status": "ok",
+      "lapTime": "1:17.774",
+      "driver": "Valtteri Bottas",
+      "year": 2021
+    },
+    {
+      "circuitId": "interlagos",
+      "officialUrl": "https://www.formula1.com/en/racing/2026/brazil",
+      "status": "ok",
+      "lapTime": "1:10.540",
+      "driver": "Valtteri Bottas",
+      "year": 2018
+    },
+    {
+      "circuitId": "vegas",
+      "officialUrl": "https://www.formula1.com/en/racing/2026/las-vegas",
+      "status": "ok",
+      "lapTime": "1:33.365",
+      "driver": "Max Verstappen",
+      "year": 2025
+    },
+    {
+      "circuitId": "losail",
+      "officialUrl": "https://www.formula1.com/en/racing/2026/qatar",
+      "status": "ok",
+      "lapTime": "1:22.384",
+      "driver": "Lando Norris",
+      "year": 2024
+    },
+    {
+      "circuitId": "yas_marina",
+      "officialUrl": "https://www.formula1.com/en/racing/2026/united-arab-emirates",
+      "status": "ok",
+      "lapTime": "1:25.637",
+      "driver": "Kevin Magnussen",
+      "year": 2024
+    }
+  ]
+}

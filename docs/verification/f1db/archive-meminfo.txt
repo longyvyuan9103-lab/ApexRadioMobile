@@ -1,0 +1,58 @@
+Applications Memory Usage (in Kilobytes):
+Uptime: 479187 Realtime: 479187
+
+** MEMINFO in pid 4372 [dev.apexradio.apex_radio] **
+                   Pss  Private  Private  SwapPss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------
+  Native Heap   129202   129096        0        0   162304   136708    25595
+  Dalvik Heap     5643     5504        0        0     8845     5307     3538
+ Dalvik Other     2018     2016        0        0                           
+        Stack      784      784        0        0                           
+       Ashmem        2        0        0        0                           
+    Other dev        4        0        4        0                           
+     .so mmap     1458      120      248        0                           
+    .apk mmap    21238     1364    19624        0                           
+    .ttf mmap     1536        0     1352        0                           
+    .dex mmap     6472        4     6468        0                           
+    .oat mmap     2328        0      636        0                           
+    .art mmap     1206      700       24        0                           
+   Other mmap    96587        4    96432        0                           
+      Unknown   186194   186176        0        0                           
+        TOTAL   454672   325768   124788        0   171149   142015    29133
+ 
+ App Summary
+                       Pss(KB)
+                        ------
+           Java Heap:     6228
+         Native Heap:   129096
+                Code:    29816
+               Stack:      784
+            Graphics:        0
+       Private Other:   284632
+              System:     4116
+ 
+               TOTAL:   454672       TOTAL SWAP PSS:        0
+ 
+ Objects
+               Views:        8         ViewRootImpl:        1
+         AppContexts:        2           Activities:        1
+              Assets:        3        AssetManagers:        2
+       Local Binders:       16        Proxy Binders:       22
+       Parcel memory:        7         Parcel count:       29
+    Death Recipients:        0      OpenSSL Sockets:        0
+            WebViews:        0
+ 
+ SQL
+         MEMORY_USED:     8201
+  PAGECACHE_OVERFLOW:     7742          MALLOC_SIZE:      255
+ 
+ DATABASES
+      pgsz     dbsz   Lookaside(b)          cache  Dbname
+         4       56             68       145/20/6  /data/user/0/dev.apexradio.apex_radio/files/libCachedImageData.db
+         4    72496             85         6/10/4  /data/user/0/dev.apexradio.apex_radio/databases/f1db-v2026.22.0.db
+         1                                  0/0/0    (attached) temp
+         4      636             45     1155/229/6  /data/user/0/dev.apexradio.apex_radio/databases/com.google.android.datatransport.events
+ 
+ Asset Allocations
+    zip:/data/app/dev.apexradio.apex_radio-1/base.apk:/assets/flutter_assets/fonts/MaterialIcons-Regular.otf: 1607K

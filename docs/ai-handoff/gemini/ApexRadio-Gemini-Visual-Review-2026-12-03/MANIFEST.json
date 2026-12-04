@@ -1,0 +1,431 @@
+{
+  "package": "ApexRadio-Gemini-Visual-Review-2026-12-03.zip",
+  "created_for": "Gemini temporary external visual and product design review",
+  "application_version": "0.1.0+1",
+  "workspace_baseline": "2026-12-03; main has no commits",
+  "source_copy_policy": "allowlist; byte-identical copies; not independently buildable",
+  "runtime_environment": {
+    "device": "ApexRadio_API_25_x64 / emulator-5554",
+    "android": "7.1.1 / API 25 / x86_64",
+    "resolution": [
+      1080,
+      2400
+    ],
+    "density_dpi": 420
+  },
+  "counts": {
+    "dart_sources": 33,
+    "runtime_screenshots": 18,
+    "review_documents_including_this_report_set": 12
+  },
+  "files": [
+    {
+      "path": "GEMINI_VISUAL_REVIEW_PROMPT.md",
+      "category": "review_document",
+      "bytes": 7207,
+      "sha256": "ad78fe94b190ad81e66e969c3c44cbef933040d4d8fa3c17293e544202548436"
+    },
+    {
+      "path": "README_FOR_GEMINI.md",
+      "category": "review_document",
+      "bytes": 3023,
+      "sha256": "01aec35607da82fa29caabfe6f2f44dd316bf89fba7f6c98b9a37a6eeecd10ea"
+    },
+    {
+      "path": "SECURITY_SANITIZATION_REPORT.md",
+      "category": "review_document",
+      "bytes": 1921,
+      "sha256": "22bedcd78d0d089df9feaf1f0779cddff9b178753a79cee91bcfee42d400d1fb"
+    },
+    {
+      "path": "concepts/README.md",
+      "category": "review_document",
+      "bytes": 367,
+      "sha256": "8d1b2e30021131ef4af9c9d9488d41e441c41fe3befaa3711c0bb042f6bfb8f7"
+    },
+    {
+      "path": "design/UI_UX_DESIGN_CONSTRAINTS.md",
+      "category": "review_document",
+      "bytes": 4063,
+      "sha256": "ce99ba563885d7792ec4feab5de1b69c4423e54dce0f3182259ee7cbfe7bdfab"
+    },
+    {
+      "path": "design/VISUAL_IDENTITY.md",
+      "category": "review_document",
+      "bytes": 3089,
+      "sha256": "fb8f03af6b36774e2f3f9165a6b5f8682dbe019509baf56ea5201e05e63f2c99"
+    },
+    {
+      "path": "engineering/ENGINEERING_BASELINE.md",
+      "category": "review_document",
+      "bytes": 3102,
+      "sha256": "04ec7c6a995befb8c8a9aaa24e4407f2ac7212eb5004421a22afe64c12d00ecc"
+    },
+    {
+      "path": "engineering/UI_IMPLEMENTATION_AUDIT.md",
+      "category": "review_document",
+      "bytes": 5570,
+      "sha256": "cac92e59f03ef385907695ab43840ba2440f6651f2fbbeba5b6eb701d985c69c"
+    },
+    {
+      "path": "engineering/source/assets/branding/apex_splash.png",
+      "category": "ui_source_or_resource",
+      "bytes": 265286,
+      "sha256": "5560a783b16a8f04c9d223e0ebd88058bebb7d89b6fb076fb31c073ded218f14"
+    },
+    {
+      "path": "engineering/source/lib/app.dart",
+      "category": "ui_source_or_resource",
+      "bytes": 2203,
+      "sha256": "58e1193058110813a883f60fa87d20bc35829df8ac48ba65100155b6c5ff646c"
+    },
+    {
+      "path": "engineering/source/lib/data/media_library_controller.dart",
+      "category": "ui_source_or_resource",
+      "bytes": 1942,
+      "sha256": "c955563b4b99a63238c1b947c6a03d94d430580684728a294c0ac58d43b6f830"
+    },
+    {
+      "path": "engineering/source/lib/data/media_picker.dart",
+      "category": "ui_source_or_resource",
+      "bytes": 892,
+      "sha256": "db68c3ccef50dd721b4eeb542f653ae5e53dd0887b0894d31b661dc2a055d198"
+    },
+    {
+      "path": "engineering/source/lib/data/news_controller.dart",
+      "category": "ui_source_or_resource",
+      "bytes": 3700,
+      "sha256": "0ce257661d091fcc5a3c18a1148f2d44c134799d3b5b480d5c894edb580b6d91"
+    },
+    {
+      "path": "engineering/source/lib/data/news_localization_controller.dart",
+      "category": "ui_source_or_resource",
+      "bytes": 4792,
+      "sha256": "24f7924aabe1bf90102995f635910e4784a8e00acf7ec8810d63c14c0077d8c4"
+    },
+    {
+      "path": "engineering/source/lib/data/schedule_controller.dart",
+      "category": "ui_source_or_resource",
+      "bytes": 1646,
+      "sha256": "fb892ce64e99a52076c0c0327da5a20a7b82c7da2e9a4faeffe59cf47334455e"
+    },
+    {
+      "path": "engineering/source/lib/pages/archive_page.dart",
+      "category": "ui_source_or_resource",
+      "bytes": 18206,
+      "sha256": "8b528b95dc66cf239660e96aa78cd38f3fc53d17353281693db9c34dfdc6eab6"
+    },
+    {
+      "path": "engineering/source/lib/pages/brand_splash_page.dart",
+      "category": "ui_source_or_resource",
+      "bytes": 1797,
+      "sha256": "83e0c18f698830f42c85a6b5ba237be090dd9bc307ea0b71dd8806a16442d43f"
+    },
+    {
+      "path": "engineering/source/lib/pages/home_page.dart",
+      "category": "ui_source_or_resource",
+      "bytes": 10848,
+      "sha256": "23fbac0a08160ad8d015fb044fe1788c73216cf47757e38a7340d476787caab1"
+    },
+    {
+      "path": "engineering/source/lib/pages/main_shell.dart",
+      "category": "ui_source_or_resource",
+      "bytes": 4174,
+      "sha256": "f8bb8eea56d4a39fc19b20945f2a8aef5b626558095ec6978812ca4e327c0f14"
+    },
+    {
+      "path": "engineering/source/lib/pages/media_page.dart",
+      "category": "ui_source_or_resource",
+      "bytes": 13327,
+      "sha256": "2c46558966311c929af8d37ae32c389b051ccce915aa3b153f3420b3fa4c48c0"
+    },
+    {
+      "path": "engineering/source/lib/pages/news_page.dart",
+      "category": "ui_source_or_resource",
+      "bytes": 6267,
+      "sha256": "f7dedd59efe3a5df4850723b308c5f1305d686e98dc7630a3d64a90e471ec122"
+    },
+    {
+      "path": "engineering/source/lib/pages/paddock_page.dart",
+      "category": "ui_source_or_resource",
+      "bytes": 30431,
+      "sha256": "e413734d2d346780aea3f94ef8b81e3ffd46570ee734e603278318d56d4e7a94"
+    },
+    {
+      "path": "engineering/source/lib/pages/race_detail_page.dart",
+      "category": "ui_source_or_resource",
+      "bytes": 12944,
+      "sha256": "c1fd246481050b42e4c92483e77a5c5bbea3f5a66ffbdb1555b7fcf7a5f77f10"
+    },
+    {
+      "path": "engineering/source/lib/pages/schedule_page.dart",
+      "category": "ui_source_or_resource",
+      "bytes": 6570,
+      "sha256": "addd77545632c081981eaaf46677c775eb057cca38cf4e01e25099c119d98ea0"
+    },
+    {
+      "path": "engineering/source/lib/pages/session_result_page.dart",
+      "category": "ui_source_or_resource",
+      "bytes": 21731,
+      "sha256": "27c13245da2d733ddcd7a643ed78417e572e859c2d2ed8df1cdc0504df3998df"
+    },
+    {
+      "path": "engineering/source/lib/pages/transcript_demo_page.dart",
+      "category": "ui_source_or_resource",
+      "bytes": 9637,
+      "sha256": "02c2aac555e7b9c10425a812a9ad4a88f61f56d1cf793e9a98382f857457ecba"
+    },
+    {
+      "path": "engineering/source/lib/widgets/app_refresh_indicator.dart",
+      "category": "ui_source_or_resource",
+      "bytes": 4151,
+      "sha256": "8809ba90582b0521ce28a85e524fac45ac90c2c6b52523362426074465fb9d9c"
+    },
+    {
+      "path": "engineering/source/lib/widgets/app_scroll_view.dart",
+      "category": "ui_source_or_resource",
+      "bytes": 4465,
+      "sha256": "6a55118aebbc5f2a9dce9da102b3eb23cbe00ad9103fa2bcc638754153eca9e7"
+    },
+    {
+      "path": "engineering/source/lib/widgets/bilingual_text.dart",
+      "category": "ui_source_or_resource",
+      "bytes": 1238,
+      "sha256": "0b2a1e193ef7d16be2c22be0a3b9dbb61e0b0fc841f36fb41e39ca62b90b03b1"
+    },
+    {
+      "path": "engineering/source/lib/widgets/circuit_outline.dart",
+      "category": "ui_source_or_resource",
+      "bytes": 6020,
+      "sha256": "6beaaa872647f0e4497f1b912c5b67056d005e874ac2a691dafbcf81930a7b40"
+    },
+    {
+      "path": "engineering/source/lib/widgets/common.dart",
+      "category": "ui_source_or_resource",
+      "bytes": 2129,
+      "sha256": "aa44e6c5cbef68af175567cffef5e5d7cdfa7ffc438228a295b59f8dc77382aa"
+    },
+    {
+      "path": "engineering/source/lib/widgets/data_states.dart",
+      "category": "ui_source_or_resource",
+      "bytes": 1900,
+      "sha256": "6288da0dfe4e74d6c6426ce9b891d427c67a98c7f446471f6a09931be4549186"
+    },
+    {
+      "path": "engineering/source/lib/widgets/driver_editorial_gallery.dart",
+      "category": "ui_source_or_resource",
+      "bytes": 4109,
+      "sha256": "028a16d196c09a645eb66453bcd2a36004d9653060dfe976f0f7a215e2fb4dc3"
+    },
+    {
+      "path": "engineering/source/lib/widgets/media_viewer.dart",
+      "category": "ui_source_or_resource",
+      "bytes": 2467,
+      "sha256": "c89ff7494c5b8ce372f8c419d5c55a891f4cdd36da94684a819277851f529246"
+    },
+    {
+      "path": "engineering/source/lib/widgets/network_media.dart",
+      "category": "ui_source_or_resource",
+      "bytes": 2867,
+      "sha256": "2802bfce0da0db554bc2c805319a81a99a1083f864c920d38ff4747fd60fd13e"
+    },
+    {
+      "path": "engineering/source/lib/widgets/news_cards.dart",
+      "category": "ui_source_or_resource",
+      "bytes": 19462,
+      "sha256": "a9980fa488965a6c2de6279e465e8ae70bcb76105997ce733431c0e2e62f0334"
+    },
+    {
+      "path": "engineering/source/lib/widgets/race_display.dart",
+      "category": "ui_source_or_resource",
+      "bytes": 1815,
+      "sha256": "d64d2b4f102754b440a1e2da1efcf94c881dedf9226becce39eb808ee14802f0"
+    },
+    {
+      "path": "engineering/source/lib/widgets/race_session_highlights.dart",
+      "category": "ui_source_or_resource",
+      "bytes": 7877,
+      "sha256": "efaa12a97015e642b41d915fb47824b3da7933adc2829d97d6e01234bc651c1e"
+    },
+    {
+      "path": "engineering/source/lib/widgets/race_summary_card.dart",
+      "category": "ui_source_or_resource",
+      "bytes": 3461,
+      "sha256": "9e4fd88e50462656001cdc8b12d628b09bd1b16cc18efd82ce2631f89254c66a"
+    },
+    {
+      "path": "engineering/source/lib/widgets/race_time.dart",
+      "category": "ui_source_or_resource",
+      "bytes": 2569,
+      "sha256": "8cf91823f1c1748bfc4637fe49c49096a1210e0a1d9c8764764bed3c032d00bd"
+    },
+    {
+      "path": "engineering/source/lib/widgets/season_performance_section.dart",
+      "category": "ui_source_or_resource",
+      "bytes": 7129,
+      "sha256": "b271553b7b1908b86a9916cdaa84c8b9ba8be081369324f264ba2252dd98158d"
+    },
+    {
+      "path": "engineering/source/lib/widgets/source_badge.dart",
+      "category": "ui_source_or_resource",
+      "bytes": 708,
+      "sha256": "0ad7fd3b786006e36748f03804e1205ade82266d52a93ffe30b104882aebfb47"
+    },
+    {
+      "path": "engineering/source/pubspec.yaml",
+      "category": "ui_source_or_resource",
+      "bytes": 620,
+      "sha256": "dc60115c7cc7698eb539273012bb58340f57004fa9b09305f451c895dc0a98d5"
+    },
+    {
+      "path": "product/APP_INFORMATION_ARCHITECTURE.md",
+      "category": "review_document",
+      "bytes": 3477,
+      "sha256": "aeaf3ccfec90d4e09c3cad9124c8647c49e023b1a266af41fb0b857381c5b01c"
+    },
+    {
+      "path": "product/FEATURE_STATUS.md",
+      "category": "review_document",
+      "bytes": 5087,
+      "sha256": "7e8d7449cf26bae4c999b5f46e72987d0afcc4f09e850f4cafabe04912ab5c02"
+    },
+    {
+      "path": "product/PRODUCT_OVERVIEW.md",
+      "category": "review_document",
+      "bytes": 2567,
+      "sha256": "c8420d78c1ed734666bb8b8623d10abbe0db1f5bfa5f3e4e328007ae14acaed6"
+    },
+    {
+      "path": "screenshots/01-brand-splash.png",
+      "category": "runtime_screenshot",
+      "bytes": 261630,
+      "sha256": "5cef50e07b90d45373e7128dd696ac7759fa084300978370a128919088d31d4c",
+      "captured_at": "2026-12-03T14:13:46+08:00"
+    },
+    {
+      "path": "screenshots/02-home.png",
+      "category": "runtime_screenshot",
+      "bytes": 835794,
+      "sha256": "7696866cea2a9ee8c707d7209fc35e82f2823d304d0065a0b687c43b9c170c27",
+      "captured_at": "2026-12-03T14:14:01+08:00"
+    },
+    {
+      "path": "screenshots/03-schedule.png",
+      "category": "runtime_screenshot",
+      "bytes": 253505,
+      "sha256": "da79275f0184123a4e786c18be8c09c3d2e06d980aa5208fac554070846e0fac",
+      "captured_at": "2026-12-03T14:15:59+08:00"
+    },
+    {
+      "path": "screenshots/04-race-detail.png",
+      "category": "runtime_screenshot",
+      "bytes": 322099,
+      "sha256": "f4cf9080e3423a64cf035e67ef5224ba79df7f44b18fef5581e1ccf26e29d8f9",
+      "captured_at": "2026-12-03T14:15:15+08:00"
+    },
+    {
+      "path": "screenshots/05-current-qualifying-q1.png",
+      "category": "runtime_screenshot",
+      "bytes": 256601,
+      "sha256": "997658e8c89821cb30e51873723adcf08ef25f944d97785d89bfe8ab4bca962e",
+      "captured_at": "2026-12-03T14:21:50+08:00"
+    },
+    {
+      "path": "screenshots/05-current-qualifying-q3.png",
+      "category": "runtime_screenshot",
+      "bytes": 256212,
+      "sha256": "f398499d2c94dbf91bc0e6f70459082febdc7fd5188c8713b3b2dd72f62501bd",
+      "captured_at": "2026-12-03T14:22:17+08:00"
+    },
+    {
+      "path": "screenshots/05-current-race-results.png",
+      "category": "runtime_screenshot",
+      "bytes": 271727,
+      "sha256": "3e87a17640ee7452eb3402c10872d7ddc880363b1c80de4a6f4109e0c9e9e133",
+      "captured_at": "2026-12-03T14:22:27+08:00"
+    },
+    {
+      "path": "screenshots/06-driver-standings.png",
+      "category": "runtime_screenshot",
+      "bytes": 381818,
+      "sha256": "7edc3ab3ea88d294b9dd5b034e5ab35f4e3002018f61eae734a32a4d5d6d8aa9",
+      "captured_at": "2026-12-03T14:16:08+08:00"
+    },
+    {
+      "path": "screenshots/07-team-standings.png",
+      "category": "runtime_screenshot",
+      "bytes": 626662,
+      "sha256": "1e7d8f255a13fe60f51fefa8db0301114da637715cb52286aab95a7219db72f2",
+      "captured_at": "2026-12-03T14:17:15+08:00"
+    },
+    {
+      "path": "screenshots/08-archive-landing.png",
+      "category": "runtime_screenshot",
+      "bytes": 266913,
+      "sha256": "834af691f6afc5f7fdef1407495049dca45ab8d633605fd52e0ec728682f6b82",
+      "captured_at": "2026-12-03T14:17:31+08:00"
+    },
+    {
+      "path": "screenshots/08-archive-season.png",
+      "category": "runtime_screenshot",
+      "bytes": 265408,
+      "sha256": "8b92c97a6ec38aeabc3f87cc98f6fd577546849cf9b2da5199044ed7f51f0150",
+      "captured_at": "2026-12-03T14:18:36+08:00"
+    },
+    {
+      "path": "screenshots/09-archive-2024.png",
+      "category": "runtime_screenshot",
+      "bytes": 258631,
+      "sha256": "3b0d3da7678b60e09b9a52de87070c8f45617e2035ce63e0ff5b3be5c29779ad",
+      "captured_at": "2026-12-03T14:19:37+08:00"
+    },
+    {
+      "path": "screenshots/09-archive-race-detail.png",
+      "category": "runtime_screenshot",
+      "bytes": 155070,
+      "sha256": "d6fbab2a1fd3bac08c78a39d2059fdb2006fa9679181acfa38123cc5fce044d2",
+      "captured_at": "2026-12-03T14:19:40+08:00"
+    },
+    {
+      "path": "screenshots/09-archive-race-results-horizontal.png",
+      "category": "runtime_screenshot",
+      "bytes": 272122,
+      "sha256": "a4bec30e289da4c2e5242a478bbfe46c0f6bf80e09d6c3d2bc3697101a3d1cdd",
+      "captured_at": "2026-12-03T14:20:06+08:00"
+    },
+    {
+      "path": "screenshots/09-archive-race-results.png",
+      "category": "runtime_screenshot",
+      "bytes": 293216,
+      "sha256": "d7f2735777811ad8dc45157560e8fbeb093fbd740e80049d8b4561cf41d40af3",
+      "captured_at": "2026-12-03T14:20:03+08:00"
+    },
+    {
+      "path": "screenshots/10-news-article.png",
+      "category": "runtime_screenshot",
+      "bytes": 1028405,
+      "sha256": "89a36d783f269839d07452e2dac36a3f4901fddd537b597d5123d34d1ec4b6e8",
+      "captured_at": "2026-12-03T14:15:43+08:00"
+    },
+    {
+      "path": "screenshots/11-tr-workbench.png",
+      "category": "runtime_screenshot",
+      "bytes": 373689,
+      "sha256": "35797453932d872bc605ce8803422b3c43678770a7c023e6a7abe899cdb57a27",
+      "captured_at": "2026-12-03T14:16:18+08:00"
+    },
+    {
+      "path": "screenshots/12-tr-demo.png",
+      "category": "runtime_screenshot",
+      "bytes": 236954,
+      "sha256": "44d351f23784e20d725b90153042abffab17957742efc1706379483ae51bcc24",
+      "captured_at": "2026-12-03T14:17:03+08:00"
+    },
+    {
+      "path": "screenshots/SCREENSHOT_INDEX.md",
+      "category": "review_document",
+      "bytes": 3973,
+      "sha256": "15456dbc54f5a7a6a777f4542773e43caafa216d03c8674f5d47a71778743f60"
+    }
+  ]
+}

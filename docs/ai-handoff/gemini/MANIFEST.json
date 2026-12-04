@@ -1,0 +1,131 @@
+{
+  "schema": 1,
+  "project": "Apex Radio",
+  "purpose": "Independent Gemini visual and UI/UX design handoff",
+  "created": "2026-12-03",
+  "application_version": "0.1.0+1",
+  "git_baseline": "main; no commits yet; working-tree snapshot",
+  "source_entrypoint": "lib/main.dart",
+  "screenshot_device": "ApexRadio_API_25_x64 / emulator-5554 / Android API 25 / 1080x2400",
+  "contains_full_source": false,
+  "security_scan": {
+    "status": "passed",
+    "patterns": [
+      "aws_access_key",
+      "generic_secret_assignment",
+      "github_token",
+      "google_api_key",
+      "private_key"
+    ],
+    "findings": [],
+    "note": "Pattern scanning supplements, not replaces, manual review."
+  },
+  "file_count_excluding_manifest": 21,
+  "files": [
+    {
+      "path": "APP_INFORMATION_ARCHITECTURE.md",
+      "bytes": 5234,
+      "sha256": "668164bdcdd63749e38c282200f58fedd1dbd125920a654768a80f34ace54352"
+    },
+    {
+      "path": "DESIGN_RESEARCH_TODO.md",
+      "bytes": 4101,
+      "sha256": "a97ed958a569320ea0a6c13288646a572c97e27f5560c43641d9dc2c3296e4c8"
+    },
+    {
+      "path": "ENGINEERING_BASELINE.md",
+      "bytes": 3057,
+      "sha256": "bdd1e51273ad848cd3cea69bde99ceed1487b21dc2b72913867e2c40b3010a38"
+    },
+    {
+      "path": "FEATURE_STATUS.md",
+      "bytes": 7612,
+      "sha256": "f4a53ed7cf6636d8f27bcb18084f39527d825525e6cf10a337a0ee2709f28d3f"
+    },
+    {
+      "path": "GEMINI_WORKING_RULES.md",
+      "bytes": 3497,
+      "sha256": "32c3c7b5c55cc65e55a594d4183738e634f174b8650af966ea791f9743b84426"
+    },
+    {
+      "path": "PRODUCT_OVERVIEW.md",
+      "bytes": 4883,
+      "sha256": "48111a0cfd417c94e74f07e4f2b6e77032cacaf1424bc28ed52d5874a5cacc38"
+    },
+    {
+      "path": "README_FOR_GEMINI.md",
+      "bytes": 4597,
+      "sha256": "18391f10b9fc96f524d56ac403c74197f6b129e77baec4d38f2eb59ac262ab16"
+    },
+    {
+      "path": "SCREENSHOT_INDEX.md",
+      "bytes": 3311,
+      "sha256": "c633f2796579237e2ae873fdaae01ec0c23f95e0d6a6fdd5eae52d9584b55bbb"
+    },
+    {
+      "path": "SECURITY_REVIEW.md",
+      "bytes": 2377,
+      "sha256": "46bc9555f1afa9966547da30a2d8daaf0993d727359450fc1bf79aca11b94d01"
+    },
+    {
+      "path": "SELF_REVIEW.md",
+      "bytes": 3246,
+      "sha256": "3b15f333211446337158b7a3f2e7306a6b1b265d4325f949cfcff3019821fb89"
+    },
+    {
+      "path": "TECHNICAL_ARCHITECTURE_FOR_DESIGN.md",
+      "bytes": 6356,
+      "sha256": "a652d220399fc0f8eb3c2700f03f9ede54a7621f021e4b27c1075831cf47c11f"
+    },
+    {
+      "path": "UI_IMPLEMENTATION_AUDIT.md",
+      "bytes": 6294,
+      "sha256": "f12140ca28ea071e376e4a7c94708145017c2a2035694538b2664748e20b5522"
+    },
+    {
+      "path": "UI_UX_DESIGN_CONSTRAINTS.md",
+      "bytes": 4268,
+      "sha256": "706cee1c88e88f4f46f89d18b78c775bef93b199f7689e6c7cc2d207d70af234"
+    },
+    {
+      "path": "VISUAL_IDENTITY.md",
+      "bytes": 4723,
+      "sha256": "fae929761ee3398db6fe0a22c3f379dfab8641319cf40f13278d850221882a9b"
+    },
+    {
+      "path": "screenshots/current_brand_splash.png",
+      "bytes": 261176,
+      "sha256": "1f3b877c1512fe73fc6dfde5b6a842673dd83838f980d41ba9f000ba8c6ca193"
+    },
+    {
+      "path": "screenshots/current_event.png",
+      "bytes": 322272,
+      "sha256": "87db1d9d1d69f04de823df017cfbcd166f56040a6573a78ae728c4cda2874489"
+    },
+    {
+      "path": "screenshots/current_home.png",
+      "bytes": 835412,
+      "sha256": "61141a1bebe8774d14e35386cbc4daa050d91659be3d028e9bbc5f5535073358"
+    },
+    {
+      "path": "screenshots/current_media.png",
+      "bytes": 374402,
+      "sha256": "e0088b032eca9d142006818b77d935c752caaf5a90b974133237b52f43c2d3b7"
+    },
+    {
+      "path": "screenshots/current_radio_cards.png",
+      "bytes": 237458,
+      "sha256": "5a06b9b59ffae36c4256faf00453c9cd8ea51a0ee4429945ed84c78826723255"
+    },
+    {
+      "path": "screenshots/current_schedule.png",
+      "bytes": 250778,
+      "sha256": "c9c3cc0e9d11d356215801c19df480621ea762ff75e65f4c3ce7724d20891782"
+    },
+    {
+      "path": "screenshots/current_standings.png",
+      "bytes": 382688,
+      "sha256": "5695514e8ac2500fb163f3aedd9c4f55ae5a5baeebce5b801ef3fa108d2bfd08"
+    }
+  ]
+}

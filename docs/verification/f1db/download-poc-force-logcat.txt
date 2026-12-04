@@ -1,0 +1,231 @@
+--------- beginning of main
+12-03 04:12:16.676 14703 14935 I art     : Starting a blocking GC Explicit
+12-03 04:12:16.709 14703 14935 I art     : Explicit concurrent mark sweep GC freed 3331(119KB) AllocSpace objects, 1(20KB) LOS objects, 40% free, 4MB/7MB, paused 351us total 31.283ms
+12-03 04:12:16.978 15109 15109 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 04:12:16.984 15109 15109 D AndroidRuntime: CheckJNI is OFF
+12-03 04:12:17.060 15109 15109 W art     : Unexpected CPU variant for X86 using defaults: x86_64
+12-03 04:12:17.074 15109 15109 D ICU     : No timezone override file found: /data/misc/zoneinfo/current/icu/icu_tzdata.dat
+12-03 04:12:17.111 15109 15109 E memtrack: Couldn't load memtrack module (No such file or directory)
+12-03 04:12:17.111 15109 15109 E android.os.Debug: failed to load memtrack module: -2
+12-03 04:12:17.113 15109 15109 I Radio-JNI: register_android_hardware_Radio DONE
+12-03 04:12:17.129 15109 15109 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-03 04:12:17.135 15109 15109 I Input   : injectMotionEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=540.0, y[0]=750.0, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=10343173, downTime=10343173, deviceId=0, source=0x1002 }
+12-03 04:12:17.233 15109 15109 I Input   : injectMotionEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=540.0, y[0]=750.0, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=10343173, downTime=10343173, deviceId=0, source=0x1002 }
+12-03 04:12:17.289 15109 15109 D AndroidRuntime: Shutting down VM
+12-03 04:12:17.308  1393  1412 W audio_hw_generic: Not supplying enough data to HAL, expected position 4693225 , only wrote 4692960
+12-03 04:12:17.356  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:17.369  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:17.384  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:17.399  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:17.416  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:17.429  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:17.444  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:17.459  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:17.474  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:17.489  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:17.504  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:17.519  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:17.534  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:17.549  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:17.564  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:17.579  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:17.594  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:17.612  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:17.624  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:17.639  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:17.654  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:17.669  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:17.684  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:17.699  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:17.714  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:17.729  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:17.744  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:17.759  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:17.774  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:17.791  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:17.804  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:17.819  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:17.835  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:17.849  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:17.864  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:17.879  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:17.894  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:17.909  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:17.925  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:17.940  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:17.954  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:17.969  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:17.984  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:17.999  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:18.014  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:18.030  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:18.044  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:18.059  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:18.074  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:18.089  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:18.105  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:18.119  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:18.134  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:18.149  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:18.165  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:18.179  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:18.194  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:18.209  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:18.225  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:18.239  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:18.254  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:18.270  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:18.287  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:18.299  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:18.314  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:18.329  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:18.344  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:18.359  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:18.374  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:18.390  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:18.405  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:18.420  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:18.435  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:18.452  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:18.464  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:18.479  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:18.494  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:18.509  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:18.525  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:18.539  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:18.554  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:18.570  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:18.585  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:18.600  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:18.614  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:18.629  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:18.644  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:18.659  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:18.674  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:18.691  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:18.705  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:18.720  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:18.734  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:18.750  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:18.767  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:18.779  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:18.794  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:18.809  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:18.824  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:18.842  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:18.854  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:18.869  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:18.884  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:18.902  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:18.915  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:18.929  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:18.944  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:18.959  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:18.975  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:18.989  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:19.004  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:19.021  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:19.034  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:19.049  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:19.064  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:19.079  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:19.094  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:19.109  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:19.124  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:19.139  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:19.154  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:19.169  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:19.184  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:19.199  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:19.215  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:19.229  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:19.246  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:19.259  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:19.274  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:19.289  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:19.305  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:19.320  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:19.334  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:19.349  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:19.364  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:19.379  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:19.394  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:19.409  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:19.425  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:19.439  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:19.455  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:19.469  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:19.486  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:19.499  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:19.514  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:19.529  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:19.544  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:19.559  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:19.574  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:19.590  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:19.604  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:19.620  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:19.634  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:19.650  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:19.665  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:19.679  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:19.694  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:19.709  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:19.724  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:19.740  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:19.754  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:19.770  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:19.784  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:19.799  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:19.814  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:19.829  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:19.844  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:19.859  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:19.874  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:19.891  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:19.904  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:19.919  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:19.934  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:19.949  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:19.964  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:19.979  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:19.994  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:20.010  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:20.024  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:20.039  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:20.057  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:20.069  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:20.084  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:20.099  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:20.115  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:20.129  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:20.145  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:20.159  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:20.174  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:20.190  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:20.204  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:20.221  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:20.235  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:20.250  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:20.264  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:20.280  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:20.295  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:20.309  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:20.324  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:20.340  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:20.354  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:20.369  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:20.386  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:20.399  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:20.414  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:20.429  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:20.445  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:20.459  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:20.474  1393  1412 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-03 04:12:20.518  1393  1413 W audio_hw_generic: Not supplying enough data to HAL, expected position 4999075 , only wrote 4847040
+12-03 04:12:27.308  1393  1411 E audio_hw_generic: pcm_write failed cannot write stream data: I/O error
+12-03 04:12:30.127 14703 14703 I flutter : F1DB_DOWNLOAD_REPORT={"status":"DOWNLOAD_UPDATE_OK","release":"v2026.22.0","path":"/data/user/0/dev.apexradio.apex_radio/databases/f1db-v2026.22.0.db","updated":true,"download_ms":11307,"extract_ms":933,"total_ms":12832,"available_bytes":8526270464,"backup_created":true,"pss_samples_kb":{"before_update":268933,"after_download":273733,"after_extract":275185,"after_update":275647},"max_pss_kb":275647}
+12-03 04:12:31.485 14703 15155 E SQLiteLog: (8) statement aborts at 32: [CREATE TABLE apex_radio_poc_forbidden (id INTEGER PRIMARY KEY)] attempt to write a readonly database
+12-03 04:12:31.670 14703 14703 I flutter : F1DB_DOWNLOAD_VERIFIED=ok
+--------- beginning of system
+12-03 04:12:32.798  1697  1750 D ConnectivityService: NetworkAgentInfo [MOBILE (LTE) - 102] validation failed

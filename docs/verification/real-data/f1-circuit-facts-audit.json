@@ -1,0 +1,351 @@
+{
+  "fetchedAt": "2026-12-03T01:59:55.163052+00:00",
+  "note": "Official Circuit length, Number of laps and Race distance fields are compared verbatim with the local Dart catalog. Race distance is never calculated as length multiplied by laps.",
+  "facts": [
+    {
+      "circuitId": "albert_park",
+      "officialUrl": "https://www.formula1.com/en/racing/2026/australia",
+      "local": {
+        "lengthKm": 5.278,
+        "laps": 58,
+        "raceDistanceKm": 306.124
+      },
+      "official": {
+        "lengthKm": 5.278,
+        "laps": 58,
+        "raceDistanceKm": 306.124
+      },
+      "status": "match"
+    },
+    {
+      "circuitId": "shanghai",
+      "officialUrl": "https://www.formula1.com/en/racing/2026/china",
+      "local": {
+        "lengthKm": 5.451,
+        "laps": 56,
+        "raceDistanceKm": 305.066
+      },
+      "official": {
+        "lengthKm": 5.451,
+        "laps": 56,
+        "raceDistanceKm": 305.066
+      },
+      "status": "match"
+    },
+    {
+      "circuitId": "suzuka",
+      "officialUrl": "https://www.formula1.com/en/racing/2026/japan",
+      "local": {
+        "lengthKm": 5.807,
+        "laps": 53,
+        "raceDistanceKm": 307.471
+      },
+      "official": {
+        "lengthKm": 5.807,
+        "laps": 53,
+        "raceDistanceKm": 307.471
+      },
+      "status": "match"
+    },
+    {
+      "circuitId": "miami",
+      "officialUrl": "https://www.formula1.com/en/racing/2026/miami",
+      "local": {
+        "lengthKm": 5.412,
+        "laps": 57,
+        "raceDistanceKm": 308.326
+      },
+      "official": {
+        "lengthKm": 5.412,
+        "laps": 57,
+        "raceDistanceKm": 308.326
+      },
+      "status": "match"
+    },
+    {
+      "circuitId": "villeneuve",
+      "officialUrl": "https://www.formula1.com/en/racing/2026/canada",
+      "local": {
+        "lengthKm": 4.361,
+        "laps": 70,
+        "raceDistanceKm": 305.27
+      },
+      "official": {
+        "lengthKm": 4.361,
+        "laps": 70,
+        "raceDistanceKm": 305.27
+      },
+      "status": "match"
+    },
+    {
+      "circuitId": "monaco",
+      "officialUrl": "https://www.formula1.com/en/racing/2026/monaco",
+      "local": {
+        "lengthKm": 3.337,
+        "laps": 78,
+        "raceDistanceKm": 260.286
+      },
+      "official": {
+        "lengthKm": 3.337,
+        "laps": 78,
+        "raceDistanceKm": 260.286
+      },
+      "status": "match"
+    },
+    {
+      "circuitId": "catalunya",
+      "officialUrl": "https://www.formula1.com/en/racing/2026/barcelona-catalunya",
+      "local": {
+        "lengthKm": 4.657,
+        "laps": 66,
+        "raceDistanceKm": 307.236
+      },
+      "official": {
+        "lengthKm": 4.657,
+        "laps": 66,
+        "raceDistanceKm": 307.236
+      },
+      "status": "match"
+    },
+    {
+      "circuitId": "red_bull_ring",
+      "officialUrl": "https://www.formula1.com/en/racing/2026/austria",
+      "local": {
+        "lengthKm": 4.326,
+        "laps": 71,
+        "raceDistanceKm": 307.026
+      },
+      "official": {
+        "lengthKm": 4.326,
+        "laps": 71,
+        "raceDistanceKm": 307.026
+      },
+      "status": "match"
+    },
+    {
+      "circuitId": "silverstone",
+      "officialUrl": "https://www.formula1.com/en/racing/2026/great-britain",
+      "local": {
+        "lengthKm": 5.891,
+        "laps": 52,
+        "raceDistanceKm": 306.198
+      },
+      "official": {
+        "lengthKm": 5.891,
+        "laps": 52,
+        "raceDistanceKm": 306.198
+      },
+      "status": "match"
+    },
+    {
+      "circuitId": "spa",
+      "officialUrl": "https://www.formula1.com/en/racing/2026/belgium",
+      "local": {
+        "lengthKm": 7.004,
+        "laps": 44,
+        "raceDistanceKm": 308.054
+      },
+      "official": {
+        "lengthKm": 7.004,
+        "laps": 44,
+        "raceDistanceKm": 308.054
+      },
+      "status": "match"
+    },
+    {
+      "circuitId": "hungaroring",
+      "officialUrl": "https://www.formula1.com/en/racing/2026/hungary",
+      "local": {
+        "lengthKm": 4.381,
+        "laps": 70,
+        "raceDistanceKm": 306.63
+      },
+      "official": {
+        "lengthKm": 4.381,
+        "laps": 70,
+        "raceDistanceKm": 306.63
+      },
+      "status": "match"
+    },
+    {
+      "circuitId": "zandvoort",
+      "officialUrl": "https://www.formula1.com/en/racing/2026/netherlands",
+      "local": {
+        "lengthKm": 4.259,
+        "laps": 72,
+        "raceDistanceKm": 306.592
+      },
+      "official": {
+        "lengthKm": 4.259,
+        "laps": 72,
+        "raceDistanceKm": 306.592
+      },
+      "status": "match"
+    },
+    {
+      "circuitId": "monza",
+      "officialUrl": "https://www.formula1.com/en/racing/2026/italy",
+      "local": {
+        "lengthKm": 5.793,
+        "laps": 53,
+        "raceDistanceKm": 306.72
+      },
+      "official": {
+        "lengthKm": 5.793,
+        "laps": 53,
+        "raceDistanceKm": 306.72
+      },
+      "status": "match"
+    },
+    {
+      "circuitId": "madring",
+      "officialUrl": "https://www.formula1.com/en/racing/2026/spain",
+      "local": {
+        "lengthKm": 5.414,
+        "laps": 57,
+        "raceDistanceKm": 308.399
+      },
+      "official": {
+        "lengthKm": 5.414,
+        "laps": 57,
+        "raceDistanceKm": 308.399
+      },
+      "status": "match"
+    },
+    {
+      "circuitId": "baku",
+      "officialUrl": "https://www.formula1.com/en/racing/2026/azerbaijan",
+      "local": {
+        "lengthKm": 6.003,
+        "laps": 51,
+        "raceDistanceKm": 306.042
+      },
+      "official": {
+        "lengthKm": 6.003,
+        "laps": 51,
+        "raceDistanceKm": 306.042
+      },
+      "status": "match"
+    },
+    {
+      "circuitId": "sepang",
+      "officialUrl": "https://www.formula1.com/en/racing/2026/bahrain",
+      "local": {
+        "lengthKm": 5.543,
+        "laps": 56,
+        "raceDistanceKm": 310.417
+      },
+      "official": {
+        "lengthKm": 5.543,
+        "laps": 56,
+        "raceDistanceKm": 310.417
+      },
+      "status": "match"
+    },
+    {
+      "circuitId": "marina_bay",
+      "officialUrl": "https://www.formula1.com/en/racing/2026/singapore",
+      "local": {
+        "lengthKm": 4.927,
+        "laps": 62,
+        "raceDistanceKm": 305.337
+      },
+      "official": {
+        "lengthKm": 4.927,
+        "laps": 62,
+        "raceDistanceKm": 305.337
+      },
+      "status": "match"
+    },
+    {
+      "circuitId": "americas",
+      "officialUrl": "https://www.formula1.com/en/racing/2026/united-states",
+      "local": {
+        "lengthKm": 5.513,
+        "laps": 56,
+        "raceDistanceKm": 308.432
+      },
+      "official": {
+        "lengthKm": 5.513,
+        "laps": 56,
+        "raceDistanceKm": 308.432
+      },
+      "status": "match"
+    },
+    {
+      "circuitId": "rodriguez",
+      "officialUrl": "https://www.formula1.com/en/racing/2026/mexico",
+      "local": {
+        "lengthKm": 4.304,
+        "laps": 71,
+        "raceDistanceKm": 305.354
+      },
+      "official": {
+        "lengthKm": 4.304,
+        "laps": 71,
+        "raceDistanceKm": 305.354
+      },
+      "status": "match"
+    },
+    {
+      "circuitId": "interlagos",
+      "officialUrl": "https://www.formula1.com/en/racing/2026/brazil",
+      "local": {
+        "lengthKm": 4.309,
+        "laps": 71,
+        "raceDistanceKm": 305.879
+      },
+      "official": {
+        "lengthKm": 4.309,
+        "laps": 71,
+        "raceDistanceKm": 305.879
+      },
+      "status": "match"
+    },
+    {
+      "circuitId": "vegas",
+      "officialUrl": "https://www.formula1.com/en/racing/2026/las-vegas",
+      "local": {
+        "lengthKm": 6.201,
+        "laps": 50,
+        "raceDistanceKm": 309.958
+      },
+      "official": {
+        "lengthKm": 6.201,
+        "laps": 50,
+        "raceDistanceKm": 309.958
+      },
+      "status": "match"
+    },
+    {
+      "circuitId": "losail",
+      "officialUrl": "https://www.formula1.com/en/racing/2026/qatar",
+      "local": {
+        "lengthKm": 5.419,
+        "laps": 57,
+        "raceDistanceKm": 308.611
+      },
+      "official": {
+        "lengthKm": 5.419,
+        "laps": 57,
+        "raceDistanceKm": 308.611
+      },
+      "status": "match"
+    },
+    {
+      "circuitId": "yas_marina",
+      "officialUrl": "https://www.formula1.com/en/racing/2026/united-arab-emirates",
+      "local": {
+        "lengthKm": 5.281,
+        "laps": 58,
+        "raceDistanceKm": 306.188
+      },
+      "official": {
+        "lengthKm": 5.281,
+        "laps": 58,
+        "raceDistanceKm": 306.188
+      },
+      "status": "match"
+    }
+  ]
+}

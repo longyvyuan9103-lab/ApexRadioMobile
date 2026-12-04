@@ -1,0 +1,14 @@
+{
+  "release": "v2026.22.0",
+  "commit": "4e06358bab6493eec219e9479283cced5f40c8e3",
+  "asset": "assets/f1db/f1db-v2026.22.0.db",
+  "database_bytes": 74235904,
+  "database_sha256": "1703ff219124a07b440112df211c00b2b1d86a72e5a2de181eb608c347f8fcfc",
+  "zip_sha256": "63baf8bf3c21743f940b8640e14aecc80fe3f4227e9f47b4343571b249e77bf7",
+  "license": "CC BY 4.0",
+  "authors": "Marcel Overdijk and F1DB contributors",
+  "project_url": "https://github.com/f1db/f1db",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "modification": "Unmodified upstream SQLite database copied as a temporary technical POC asset",
+  "synced_at_utc": "2026-12-03T03:24:33.545389+00:00"
+}

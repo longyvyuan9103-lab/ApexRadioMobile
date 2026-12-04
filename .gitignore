@@ -1,0 +1,80 @@
+.tooling/
+
+# Large reproducible F1DB POC binary; keep the small manifest and sync script.
+assets/f1db/*.db
+assets/f1db/*.syncing
+
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.build/
+.buildlog/
+.history
+.svn/
+.swiftpm/
+migrate_working_dir/
+
+# IntelliJ related
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# The .vscode folder contains launch configuration and tasks you configure in
+# VS Code which you may wish to be included in version control, so this line
+# is commented out by default.
+#.vscode/
+
+# Flutter/Dart/Pub related
+**/doc/api/
+**/ios/Flutter/.last_build_id
+.dart_tool/
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+/build/
+/coverage/
+
+# Symbolication related
+app.*.symbols
+
+# Obfuscation related
+app.*.map.json
+
+# Android Studio will place build artifacts here
+/android/app/debug
+/android/app/profile
+/android/app/release
+
+# Widget Preview related
+.widget_preview/
+
+# ---- Migration baseline (2026-12-05) ----
+# Build outputs and delivery packages
+/deliverables/
+/artifacts/
+/work/
+/_backups/
+/docs/verification/**/*.apk
+/docs/verification/**/*.png
+/docs/verification/**/*.jpg
+/docs/ai-handoff/gemini/*.zip
+/docs/ai-handoff/gemini/**/screenshots/
+
+# Large binary F1DB data (manifest, checksums and scripts are kept)
+/poc/f1db/f1db.db
+/poc/f1db/f1db-sqlite.zip
+
+# Root-level handoff delivery package (checksum text file is kept)
+/ApexRadio-Gemini-Handoff.zip
+
+# Machine-local agent tooling and candidate packages
+/.kimi-code/candidates/
+/.kimi-code/incoming/
+/.kimi-code/mcp.json
+/android/build/
+
