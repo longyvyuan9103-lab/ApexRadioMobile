@@ -6,7 +6,9 @@ import 'data/news_translator.dart';
 import 'data/race_repository.dart';
 import 'pages/brand_splash_page.dart';
 import 'pages/main_shell.dart';
+import 'theme/apex_theme.dart';
 import 'widgets/app_scroll_view.dart';
+import 'widgets/apex_backdrop.dart';
 
 class ApexRadioApp extends StatelessWidget {
   const ApexRadioApp({
@@ -28,11 +30,6 @@ class ApexRadioApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = ColorScheme.fromSeed(
-      seedColor: const Color(0xFFE10600),
-      brightness: Brightness.dark,
-      surface: const Color(0xFF15161B),
-    );
     final home = MainShell(
       raceRepository: raceRepository,
       newsRepository: newsRepository,
@@ -45,29 +42,9 @@ class ApexRadioApp extends StatelessWidget {
       title: 'Apex Radio',
       debugShowCheckedModeBanner: false,
       scrollBehavior: const AppScrollBehavior(),
-      theme: ThemeData(
-        useMaterial3: true,
-        colorScheme: scheme,
-        scaffoldBackgroundColor: const Color(0xFF0C0D11),
-        appBarTheme: const AppBarTheme(
-          backgroundColor: Color(0xFF0C0D11),
-          foregroundColor: Colors.white,
-          elevation: 0,
-          centerTitle: false,
-        ),
-        navigationBarTheme: const NavigationBarThemeData(
-          backgroundColor: Color(0xFF121318),
-          indicatorColor: Color(0x40E10600),
-        ),
-        filledButtonTheme: FilledButtonThemeData(
-          style: FilledButton.styleFrom(
-            minimumSize: const Size(48, 48),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
-            ),
-          ),
-        ),
-      ),
+      theme: buildApexTheme(),
+      builder: (context, child) =>
+          ApexBackdrop(child: child ?? const SizedBox.shrink()),
       home: showBrandSplash ? BrandSplashPage(home: home) : home,
     );
   }

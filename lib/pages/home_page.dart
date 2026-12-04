@@ -7,9 +7,10 @@ import '../data/schedule_controller.dart';
 import '../domain/race.dart';
 import '../widgets/app_scroll_view.dart';
 import '../widgets/common.dart';
+import '../widgets/data_states.dart';
 import '../widgets/news_cards.dart';
-import '../widgets/race_summary_card.dart';
 import '../widgets/source_badge.dart';
+import '../widgets/weekend_live_section.dart';
 import 'news_page.dart';
 import 'race_detail_page.dart';
 
@@ -64,7 +65,7 @@ class HomePage extends StatelessWidget {
               child: AppScrollView(
                 onRefresh: _refresh,
                 onLoadMore: newsController.loadMore,
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
                 slivers: [
                   SliverToBoxAdapter(
                     child: Column(
@@ -73,10 +74,10 @@ class HomePage extends StatelessWidget {
                         Text(
                           '赛程与围场新闻',
                           key: const Key('home-title'),
-                          style: Theme.of(context).textTheme.headlineSmall
+                          style: Theme.of(context).textTheme.titleLarge
                               ?.copyWith(fontWeight: FontWeight.w900),
                         ),
-                        const SizedBox(height: 6),
+                        const SizedBox(height: 3),
                         Text(
                           data == null
                               ? '下拉刷新赛程与新闻'
@@ -96,7 +97,7 @@ class HomePage extends StatelessWidget {
                           const SizedBox(height: 6),
                           const Text('正在联网刷新，请稍候…'),
                         ],
-                        const SizedBox(height: 18),
+                        const SizedBox(height: 12),
                         SectionHeader(
                           '大奖赛周末',
                           action: TextButton(
@@ -104,12 +105,10 @@ class HomePage extends StatelessWidget {
                             child: const Text('完整赛程'),
                           ),
                         ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: 6),
                         if (featuredRace != null)
-                          RaceSummaryCard(
-                            key: const Key('home-featured-race'),
+                          WeekendLiveSection(
                             race: featuredRace,
-                            featured: true,
                             onTap: () => _openRace(context, featuredRace),
                           )
                         else if (controller.status == ScheduleLoadStatus.error)
@@ -127,7 +126,7 @@ class HomePage extends StatelessWidget {
                               child: Text('正在加载大奖赛赛程…'),
                             ),
                           ),
-                        const SizedBox(height: 26),
+                        const SizedBox(height: 18),
                         SectionHeader(
                           'F1 围场新闻',
                           action: TextButton(
@@ -192,10 +191,17 @@ class HomePage extends StatelessWidget {
     if (newsController.articles.isNotEmpty) {
       return [
         if (newsController.status == NewsLoadStatus.error)
-          const SliverToBoxAdapter(
+          SliverToBoxAdapter(
             child: Padding(
-              padding: EdgeInsets.only(bottom: 10),
-              child: Text('新闻刷新失败，当前显示上次获取的内容。'),
+              padding: const EdgeInsets.only(bottom: 10),
+              child: DataStateBanner(
+                title: '新闻刷新失败，正在显示上次内容',
+                message: '已获取文章仍可阅读，联网后可重试刷新。',
+                icon: Icons.cloud_off_rounded,
+                actionLabel: '重试',
+                actionKey: const Key('home-news-retry'),
+                onAction: newsController.refresh,
+              ),
             ),
           ),
         SliverList.builder(
@@ -219,29 +225,30 @@ class HomePage extends StatelessWidget {
     }
     return [
       SliverToBoxAdapter(
-        child: Card(
-          elevation: 0,
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(switch (newsController.status) {
-                  NewsLoadStatus.error =>
-                    newsController.errorMessage ?? '新闻加载失败，请重试。',
-                  NewsLoadStatus.ready => '新闻源当前没有返回文章。',
-                  _ => '正在加载 Formula 1 官方新闻…',
-                }),
-                if (newsController.status == NewsLoadStatus.error)
-                  TextButton.icon(
-                    key: const Key('home-news-retry'),
-                    onPressed: newsController.refresh,
-                    icon: const Icon(Icons.refresh_rounded),
-                    label: const Text('重试新闻'),
-                  ),
-              ],
-            ),
-          ),
+        child: DataStatePanel(
+          title: switch (newsController.status) {
+            NewsLoadStatus.error => '新闻加载失败',
+            NewsLoadStatus.ready => '暂无新闻',
+            _ => '正在获取新闻',
+          },
+          message: switch (newsController.status) {
+            NewsLoadStatus.error => newsController.errorMessage ?? '请检查网络后重试。',
+            NewsLoadStatus.ready => '官方新闻源当前没有返回文章，未生成占位文章。',
+            _ => '正在加载 Formula 1 官方新闻，请稍候。',
+          },
+          icon: newsController.status == NewsLoadStatus.error
+              ? Icons.cloud_off_rounded
+              : Icons.newspaper_outlined,
+          tone: newsController.status == NewsLoadStatus.error
+              ? DataStateTone.danger
+              : DataStateTone.info,
+          actionLabel: newsController.status == NewsLoadStatus.error
+              ? '重试新闻'
+              : null,
+          actionKey: const Key('home-news-retry'),
+          onAction: newsController.status == NewsLoadStatus.error
+              ? newsController.refresh
+              : null,
         ),
       ),
     ];

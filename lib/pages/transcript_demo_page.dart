@@ -90,7 +90,7 @@ class _TranscriptDemoPageState extends State<TranscriptDemoPage> {
                   padding: const EdgeInsets.all(24),
                   decoration: BoxDecoration(
                     color: const Color(0xFF17181E),
-                    borderRadius: BorderRadius.circular(24),
+                    borderRadius: BorderRadius.circular(16),
                     border: Border.all(color: scheme.outlineVariant),
                   ),
                   child: Column(
@@ -182,7 +182,7 @@ class _TranscriptDemoPageState extends State<TranscriptDemoPage> {
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     color: scheme.secondaryContainer,
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(12),
                   ),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,

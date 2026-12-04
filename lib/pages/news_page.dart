@@ -4,6 +4,7 @@ import '../data/news_controller.dart';
 import '../data/news_localization_controller.dart';
 import '../widgets/app_scroll_view.dart';
 import '../widgets/common.dart';
+import '../widgets/data_states.dart';
 import '../widgets/news_cards.dart';
 import '../widgets/source_badge.dart';
 
@@ -89,9 +90,13 @@ class NewsPage extends StatelessWidget {
       return [
         if (controller.status == NewsLoadStatus.error)
           SliverToBoxAdapter(
-            child: _NewsError(
+            child: DataStateBanner(
+              title: '刷新失败，正在显示上次内容',
               message: controller.errorMessage ?? '刷新失败，正在显示上次内容。',
-              onRetry: controller.refresh,
+              icon: Icons.cloud_off_rounded,
+              actionLabel: '重试',
+              actionKey: const Key('news-retry'),
+              onAction: controller.refresh,
             ),
           ),
         SliverList.builder(
@@ -116,9 +121,14 @@ class NewsPage extends StatelessWidget {
     if (controller.status == NewsLoadStatus.error) {
       return [
         SliverToBoxAdapter(
-          child: _NewsError(
+          child: DataStatePanel(
+            tone: DataStateTone.danger,
+            title: '新闻加载失败',
             message: controller.errorMessage ?? '请检查网络后重试。',
-            onRetry: controller.refresh,
+            icon: Icons.cloud_off_rounded,
+            actionLabel: '重试',
+            actionKey: const Key('news-retry'),
+            onAction: controller.refresh,
           ),
         ),
       ];
@@ -126,11 +136,11 @@ class NewsPage extends StatelessWidget {
     if (controller.status == NewsLoadStatus.ready) {
       return const [
         SliverToBoxAdapter(
-          child: Card(
-            child: Padding(
-              padding: EdgeInsets.all(24),
-              child: Text('新闻源当前没有返回文章。'),
-            ),
+          child: DataStatePanel(
+            key: Key('news-empty'),
+            title: '暂无新闻',
+            message: '公式 1 官方新闻源当前没有返回文章，未生成占位文章。',
+            icon: Icons.newspaper_outlined,
           ),
         ),
       ];
@@ -151,36 +161,5 @@ class NewsPage extends StatelessWidget {
     final hour = local.hour.toString().padLeft(2, '0');
     final minute = local.minute.toString().padLeft(2, '0');
     return '$hour:$minute';
-  }
-}
-
-class _NewsError extends StatelessWidget {
-  const _NewsError({required this.message, required this.onRetry});
-
-  final String message;
-  final Future<void> Function() onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      color: Theme.of(context).colorScheme.errorContainer,
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          children: [
-            const Icon(Icons.cloud_off_rounded),
-            const SizedBox(height: 12),
-            Text(message, textAlign: TextAlign.center),
-            const SizedBox(height: 12),
-            FilledButton.icon(
-              key: const Key('news-retry'),
-              onPressed: onRetry,
-              icon: const Icon(Icons.refresh_rounded),
-              label: const Text('重试'),
-            ),
-          ],
-        ),
-      ),
-    );
   }
 }

@@ -11,13 +11,15 @@ import '../news_repository.dart';
 /// Formula 1's public listing exposes real page cursors and structured article
 /// metadata. Only fields returned by the publisher are mapped to the domain.
 class Formula1NewsRepository implements NewsRepository {
-  Formula1NewsRepository({HttpClient? client})
+  Formula1NewsRepository({HttpClient? client, this.publishedAtLoader})
     : _client = client ?? HttpClient() {
     _client.userAgent = 'ApexRadio/0.1.0';
     _client.connectionTimeout = const Duration(seconds: 10);
   }
 
   final HttpClient _client;
+  final Future<DateTime?> Function(Uri url)? publishedAtLoader;
+  final Map<String, DateTime> _publishedAtCache = {};
 
   @override
   Future<List<NewsArticle>> fetchLatestNews() async {
@@ -51,9 +53,16 @@ class Formula1NewsRepository implements NewsRepository {
       if (bytes.length > 5 * 1024 * 1024) {
         throw const NewsDataException('新闻数据超过允许的大小。');
       }
-      return parseNewsListingPage(
+      final feedPage = parseNewsListingPage(
         utf8.decode(bytes.takeBytes()),
         currentPage: page,
+      );
+      return NewsFeedPage(
+        articles: await enrichPublishedAt(
+          feedPage.articles,
+          loader: publishedAtLoader ?? _fetchPublishedAt,
+        ),
+        nextPage: feedPage.nextPage,
       );
     } on NewsDataException {
       rethrow;
@@ -111,6 +120,75 @@ class Formula1NewsRepository implements NewsRepository {
       articles: List.unmodifiable(articles),
       nextPage: articles.isEmpty ? null : nextPage,
     );
+  }
+
+  static Future<List<NewsArticle>> enrichPublishedAt(
+    List<NewsArticle> articles, {
+    required Future<DateTime?> Function(Uri url) loader,
+    int concurrency = 4,
+  }) async {
+    if (articles.isEmpty) return const [];
+    final result = List<NewsArticle>.of(articles);
+    var nextIndex = 0;
+
+    Future<void> worker() async {
+      while (nextIndex < result.length) {
+        final index = nextIndex++;
+        final article = result[index];
+        if (article.publishedAt != null) continue;
+        final publishedAt = await loader(article.url);
+        if (publishedAt != null) {
+          result[index] = article.copyWith(publishedAt: publishedAt);
+        }
+      }
+    }
+
+    final workerCount = concurrency.clamp(1, result.length);
+    await Future.wait([
+      for (var index = 0; index < workerCount; index++) worker(),
+    ]);
+    return List.unmodifiable(result);
+  }
+
+  Future<DateTime?> _fetchPublishedAt(Uri url) async {
+    if (!url.isScheme('https') ||
+        !(url.host == 'formula1.com' || url.host.endsWith('.formula1.com'))) {
+      return null;
+    }
+    final cacheKey = url.toString();
+    final cached = _publishedAtCache[cacheKey];
+    if (cached != null) return cached;
+    try {
+      final request = await _client.getUrl(url);
+      request.headers.set(HttpHeaders.acceptHeader, 'text/html');
+      final response = await request.close().timeout(
+        const Duration(seconds: 15),
+      );
+      if (response.statusCode != HttpStatus.ok) {
+        await response.drain<void>();
+        return null;
+      }
+      final bytes = await response
+          .timeout(const Duration(seconds: 20))
+          .fold<BytesBuilder>(
+            BytesBuilder(copy: false),
+            (builder, chunk) => builder..add(chunk),
+          );
+      if (bytes.length > 5 * 1024 * 1024) return null;
+      final publishedAt = parseArticlePublishedAt(
+        utf8.decode(bytes.takeBytes()),
+      );
+      if (publishedAt != null) _publishedAtCache[cacheKey] = publishedAt;
+      return publishedAt;
+    } on Object {
+      return null;
+    }
+  }
+
+  static DateTime? parseArticlePublishedAt(String source) {
+    final match = RegExp(r'"datePublished"\s*:\s*"([^"]+)"').firstMatch(source);
+    final value = match?.group(1);
+    return value == null ? null : DateTime.tryParse(value);
   }
 
   static Iterable<List<dynamic>> _itemArrays(String source) sync* {

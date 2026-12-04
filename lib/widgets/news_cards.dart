@@ -33,7 +33,7 @@ class NewsCard extends StatelessWidget {
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       color: scheme.surfaceContainer,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: InkWell(
         onTap: onTap,
         child: Column(
@@ -314,7 +314,7 @@ class _NewsArticlePageState extends State<NewsArticlePage> {
                       child: Stack(
                         children: [
                           ClipRRect(
-                            borderRadius: BorderRadius.circular(24),
+                            borderRadius: BorderRadius.circular(16),
                             child: AspectRatio(
                               aspectRatio: 16 / 9,
                               child: NetworkMedia(
@@ -427,6 +427,38 @@ class _NewsArticlePageState extends State<NewsArticlePage> {
     }
     final content = snapshot.data!;
     return [
+      if (_showTranslations) ...[
+        Container(
+          key: const Key('news-machine-translation-notice'),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.surfaceContainerLow,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(
+              color: Theme.of(context).colorScheme.outlineVariant,
+            ),
+          ),
+          child: Row(
+            children: [
+              Icon(
+                Icons.translate_rounded,
+                size: 18,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  '机器翻译 · 仅供理解，英文原文为准',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 10),
+      ],
       Row(
         children: [
           Expanded(
@@ -473,14 +505,19 @@ class _NewsArticlePageState extends State<NewsArticlePage> {
               width: double.infinity,
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surfaceContainer,
-                borderRadius: BorderRadius.circular(14),
+                color: Theme.of(context).colorScheme.surfaceContainerLow,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color: Theme.of(context).colorScheme.outlineVariant,
+                ),
               ),
               child: TypewriterText(
                 translated,
                 key: Key('news-translated-paragraph-$index'),
-                style: Theme.of(context).textTheme.bodyMedium
-                    ?.copyWith(height: 1.75),
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  height: 1.75,
+                ),
               ),
             ),
           ],
@@ -495,7 +532,7 @@ class _NewsArticlePageState extends State<NewsArticlePage> {
     final local = value.toLocal();
     final hour = local.hour.toString().padLeft(2, '0');
     final minute = local.minute.toString().padLeft(2, '0');
-    return '${local.year}年${local.month}月${local.day}日 $hour:$minute（本地时间）';
+    return '${local.year}年${local.month}月${local.day}日 $hour:$minute（设备本地时间）';
   }
 }
 

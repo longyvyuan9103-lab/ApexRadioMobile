@@ -3,16 +3,22 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/circuit_catalog.dart';
+import '../data/circuit_images.dart';
+import '../data/circuit_records.dart';
 import '../data/driver_catalog.dart';
 import '../data/f1db/f1db_archive_repository.dart';
 import '../data/f1db/f1db_download_repository.dart';
 import '../data/team_catalog.dart';
 import '../domain/archive.dart';
+import '../domain/race.dart';
 import '../domain/session_result.dart';
+import '../theme/apex_theme.dart';
 import '../widgets/app_scroll_view.dart';
 import '../widgets/bilingual_text.dart';
+import '../widgets/circuit_outline.dart';
 import '../widgets/common.dart';
 import '../widgets/race_display.dart';
+import '../widgets/race_time.dart';
 import '../widgets/source_badge.dart';
 import 'session_result_page.dart';
 
@@ -134,7 +140,7 @@ class _ArchivePageState extends State<ArchivePage> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  '按赛季查看冠军、分站与正赛成绩。数据保存在本机，准备完成后查询不依赖实时网络。',
+                  '按赛季查看冠军、分站、排位赛与正赛成绩。数据保存在本机，准备完成后查询不依赖实时网络。',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                     height: 1.5,
@@ -160,12 +166,7 @@ class _ArchivePageState extends State<ArchivePage> {
                     onSelected: (year) => unawaited(_selectSeason(year)),
                   ),
                   const SizedBox(height: 12),
-                  Text(
-                    _download?.updated == true
-                        ? '固定数据库已下载并通过完整性检查'
-                        : '已复用本地数据库并通过完整性检查',
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
+                  _ArchiveReadyBanner(updated: _download?.updated == true),
                   const SizedBox(height: 20),
                   _ChampionCard(season: _seasonFor(_selectedYear!)),
                   const SizedBox(height: 24),
@@ -217,6 +218,7 @@ class _PrepareCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Card(
       elevation: 0,
       child: Padding(
@@ -224,10 +226,31 @@ class _PrepareCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('首次使用需要准备约 74 MB 数据'),
+            Row(
+              children: [
+                Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: scheme.primary.withAlpha(24),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Icon(Icons.storage_rounded, color: scheme.primary),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    '首次使用需要准备约 74 MB 数据',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ),
+              ],
+            ),
             const SizedBox(height: 8),
-            const Text(
+            Text(
               '仅在点击后检查本地副本；没有有效副本时下载约 15.7 MB 官方 ZIP。校验和解压完成后保留可离线查询的数据库。',
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: scheme.onSurfaceVariant),
             ),
             const SizedBox(height: 16),
             FilledButton.icon(
@@ -249,6 +272,40 @@ class _PrepareCard extends StatelessWidget {
   }
 }
 
+class _ArchiveReadyBanner extends StatelessWidget {
+  const _ArchiveReadyBanner({required this.updated});
+
+  final bool updated;
+
+  @override
+  Widget build(BuildContext context) {
+    final success = context.apexSemanticColors.success;
+    return Container(
+      key: const Key('archive-ready-status'),
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: success.withAlpha(18),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: success.withAlpha(80)),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.verified_rounded, size: 18, color: success),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              updated ? '固定数据库已下载并通过完整性检查' : '已复用本地数据库并通过完整性检查',
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: success, fontWeight: FontWeight.w700),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _ErrorCard extends StatelessWidget {
   const _ErrorCard({required this.error, required this.onRetry});
 
@@ -257,14 +314,29 @@ class _ErrorCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Card(
-      color: Theme.of(context).colorScheme.errorContainer,
+      color: scheme.errorContainer,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: scheme.error.withAlpha(110)),
+      ),
       child: Padding(
         padding: const EdgeInsets.all(18),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('历年数据暂时不可用'),
+            Row(
+              children: [
+                Icon(Icons.cloud_off_rounded, color: scheme.error),
+                const SizedBox(width: 8),
+                Text(
+                  '历年数据暂时不可用',
+                  style: Theme.of(context).textTheme.titleMedium
+                      ?.copyWith(color: scheme.onErrorContainer),
+                ),
+              ],
+            ),
             const SizedBox(height: 8),
             SelectableText('$error', key: const Key('archive-error')),
             const SizedBox(height: 12),
@@ -398,7 +470,7 @@ class _RaceCard extends StatelessWidget {
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('${race.date}\n${race.circuitName}'),
+            Text('${race.scheduleLabel}\n${race.circuitName}'),
             if (circuitChinese.isNotEmpty)
               Text(
                 circuitChinese,
@@ -428,6 +500,13 @@ class ArchiveRacePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final circuitId = race.circuitId.replaceAll('-', '_');
+    final modernCircuitImage = race.year >= 2018
+        ? officialDetailedCircuitImage(circuitId)
+        : null;
+    final facts = circuitFactsFor(circuitId);
+    final record = circuitRaceLapRecord(circuitId);
+    final currentRace = race.toRace();
     return Scaffold(
       appBar: AppBar(title: Text('${race.year} 第 ${race.round} 轮')),
       body: SafeArea(
@@ -437,6 +516,20 @@ class ArchiveRacePage extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Row(
+                  children: [
+                    Text(
+                      'ROUND ${race.round.toString().padLeft(2, '0')}',
+                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                        color: Theme.of(context).colorScheme.primary,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                    const Spacer(),
+                    const StatusPill('F1DB 已收录', color: Color(0xFF35D6CE)),
+                  ],
+                ),
+                const SizedBox(height: 10),
                 BilingualText(
                   english: race.grandPrixName,
                   chinese: raceChineseName(race.grandPrixName),
@@ -445,6 +538,19 @@ class ArchiveRacePage extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(race.officialName),
+                const SizedBox(height: 6),
+                Text(
+                  '${race.placeName} · ${race.countryName}',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                _ArchiveCircuitVisual(
+                  imageUrl: modernCircuitImage,
+                  circuitId: circuitId,
+                  allowLocalOutline: race.year >= 2018 && facts != null,
+                ),
                 const SizedBox(height: 20),
                 Card(
                   elevation: 0,
@@ -458,6 +564,32 @@ class ArchiveRacePage extends StatelessWidget {
                       ),
                       ListTile(
                         visualDensity: VisualDensity.compact,
+                        leading: const Icon(Icons.schedule_rounded),
+                        title: const Text('比赛时间'),
+                        subtitle: Text(
+                          _archiveTimingDescription(
+                            '比赛',
+                            race.raceStart,
+                            race.date,
+                            race.circuitId,
+                          ),
+                        ),
+                      ),
+                      ListTile(
+                        visualDensity: VisualDensity.compact,
+                        leading: const Icon(Icons.timer_outlined),
+                        title: const Text('排位赛时间'),
+                        subtitle: Text(
+                          _archiveTimingDescription(
+                            '排位赛',
+                            race.qualifyingStart,
+                            race.qualifyingDate,
+                            race.circuitId,
+                          ),
+                        ),
+                      ),
+                      ListTile(
+                        visualDensity: VisualDensity.compact,
                         leading: const Icon(Icons.route_rounded),
                         title: const Text('赛道'),
                         subtitle: BilingualText(
@@ -467,25 +599,95 @@ class ArchiveRacePage extends StatelessWidget {
                       ),
                       ListTile(
                         visualDensity: VisualDensity.compact,
-                        leading: const Icon(Icons.straighten_rounded),
-                        title: const Text('长度／圈数／官方里程'),
+                        leading: const Icon(Icons.layers_outlined),
+                        title: const Text('赛道布局'),
                         subtitle: Text(
-                          '${race.courseLengthKm.toStringAsFixed(3)} km · '
-                          '${race.laps} 圈 · ${race.distanceKm.toStringAsFixed(3)} km',
+                          race.circuitLayoutId.isEmpty
+                              ? '未查询到布局编号'
+                              : race.circuitLayoutId,
                         ),
+                      ),
+                      ListTile(
+                        visualDensity: VisualDensity.compact,
+                        leading: const Icon(Icons.location_on_outlined),
+                        title: const Text('赛道经纬度'),
+                        subtitle: Text(race.coordinatesLabel),
                       ),
                     ],
                   ),
                 ),
+                const SizedBox(height: 12),
+                _ArchiveCircuitStats(race: race),
+                if (record != null) ...[
+                  const SizedBox(height: 12),
+                  Card(
+                    elevation: 0,
+                    margin: EdgeInsets.zero,
+                    child: ListTile(
+                      leading: const Icon(Icons.military_tech_outlined),
+                      title: const Text('Formula 1 官方正赛最快圈纪录'),
+                      subtitle: Text(
+                        '${record.driver} · ${record.lapTime} · ${record.year} 年',
+                      ),
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 20),
-                FilledButton.icon(
-                  key: const Key('archive-open-race-result'),
-                  onPressed: () => _openResults(context),
-                  icon: const Icon(Icons.emoji_events_outlined),
-                  label: const Text('查看正赛成绩'),
+                const SectionHeader('快速查看赛段'),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    OutlinedButton.icon(
+                      key: const Key('archive-open-qualifying-result'),
+                      onPressed: () => _openQualifyingResults(context),
+                      icon: const Icon(Icons.timer_outlined),
+                      label: const Text('排位赛'),
+                    ),
+                    const SizedBox(width: 10),
+                    FilledButton.icon(
+                      key: const Key('archive-open-race-result'),
+                      onPressed: () => _openResults(context),
+                      icon: const Icon(Icons.emoji_events_outlined),
+                      label: const Text('正赛'),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 22),
+                const SectionHeader('大奖赛周末阶段'),
+                const SizedBox(height: 8),
+                const Text('时间、成绩状态和来源均按 F1DB 固定数据库显示；未收录时不生成模拟值。'),
+                const SizedBox(height: 10),
+                Card(
+                  elevation: 0,
+                  margin: EdgeInsets.zero,
+                  child: Column(
+                    children: [
+                      for (final session in currentRace.sessions)
+                        _ArchiveSessionTile(
+                          session: session,
+                          timing: _archiveTimingDescription(
+                            session.name,
+                            session.start,
+                            session.name == '排位赛'
+                                ? race.qualifyingDate
+                                : race.date,
+                            race.circuitId,
+                          ),
+                          onTap: session.name == '正赛'
+                              ? () => _openResults(context)
+                              : session.name == '排位赛'
+                              ? () => _openQualifyingResults(context)
+                              : null,
+                        ),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 16),
-                const Text('当前最小历年模块提供正赛成绩；练习赛、排位赛和冲刺赛将在后续按上游类型接入。'),
+                const Text(
+                  '当前历年模块提供排位赛和正赛成绩；练习赛与冲刺赛仍待后续接入。'
+                  '赛道技术参数、布局编号、地点与经纬度来自 F1DB；'
+                  '官方赛道图仅对已核实的现代赛道展示，历史布局不另行推断。',
+                ),
               ],
             ),
           ),
@@ -496,21 +698,257 @@ class ArchiveRacePage extends StatelessWidget {
 
   void _openResults(BuildContext context) {
     final currentRace = race.toRace();
+    final session = currentRace.sessions.firstWhere(
+      (session) => session.name == '正赛',
+    );
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => SessionResultPage(
           race: currentRace,
-          session: currentRace.sessions.single,
+          session: session,
           type: SessionResultType.race,
           season: '${race.year}',
           resultRepository: repository,
           sourceLabel: F1dbArchiveRepository.sourceName,
           loadingLabel: '正在读取本地历年成绩…',
-          sourceDescription: '成绩来源：F1DB v2026.22.0，本地只读查询。与第一名差距保留上游语义；与前一名差距仅在同圈数且绝对总时间完整时计算。车手列固定，其余列可左右滑动。',
+          timingDescription: _archiveTimingDescription(
+            '正赛',
+            race.raceStart,
+            race.date,
+            race.circuitId,
+          ),
+          sourceDescription: '成绩来源：F1DB v2026.22.0，本地只读查询。与第一名差距保留上游语义；与前一名差距仅在同圈数且绝对总时间完整时计算。已核实的车手显示官方头像与三字缩写，其余使用车队色缩写；车手列固定，其余列可左右滑动。',
         ),
       ),
     );
   }
+
+  void _openQualifyingResults(BuildContext context) {
+    final currentRace = race.toRace();
+    final session = currentRace.sessions.firstWhere(
+      (session) => session.name == '排位赛',
+    );
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => SessionResultPage(
+          race: currentRace,
+          session: session,
+          type: SessionResultType.qualifying,
+          season: '${race.year}',
+          resultRepository: repository,
+          sourceLabel: F1dbArchiveRepository.sourceName,
+          loadingLabel: '正在读取本地历年排位赛…',
+          timingDescription: _archiveTimingDescription(
+            '排位赛',
+            race.qualifyingStart,
+            race.qualifyingDate,
+            race.circuitId,
+          ),
+          sourceDescription: '排位赛来源：F1DB v2026.22.0，本地只读查询。Q1、Q2、Q3 分别按对应阶段单圈时间排序；没有有效时间的阶段不生成模拟成绩。已核实的车手显示官方头像与三字缩写，其余使用车队色缩写；车手列固定，其余列可左右滑动。',
+        ),
+      ),
+    );
+  }
+}
+
+class _ArchiveCircuitVisual extends StatelessWidget {
+  const _ArchiveCircuitVisual({
+    required this.imageUrl,
+    required this.circuitId,
+    required this.allowLocalOutline,
+  });
+
+  final String? imageUrl;
+  final String circuitId;
+  final bool allowLocalOutline;
+
+  @override
+  Widget build(BuildContext context) {
+    final source = imageUrl;
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainer,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: scheme.outlineVariant),
+      ),
+      child: Column(
+        children: [
+          AspectRatio(
+            aspectRatio: 1.45,
+            child: source != null
+                ? Image.network(
+                    source,
+                    fit: BoxFit.contain,
+                    errorBuilder: (context, error, stackTrace) =>
+                        _fallback(context),
+                  )
+                : _fallback(context),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            source == null
+                ? '未查询到该届对应赛道图'
+                : 'Formula 1 官方彩色赛道图 · 历史布局以 F1DB 布局编号为准',
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.labelSmall
+                ?.copyWith(color: scheme.onSurfaceVariant),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _fallback(BuildContext context) {
+    if (allowLocalOutline) {
+      return CircuitOutline(circuitId: circuitId, showCaption: false);
+    }
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.map_outlined,
+            size: 42,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+          const SizedBox(height: 8),
+          const Text('该赛季赛道图未查询到'),
+        ],
+      ),
+    );
+  }
+}
+
+class _ArchiveCircuitStats extends StatelessWidget {
+  const _ArchiveCircuitStats({required this.race});
+
+  final ArchiveRace race;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = (constraints.maxWidth - 8) / 2;
+        return Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            SizedBox(
+              width: width,
+              child: _ArchiveStat(
+                '赛道长度',
+                '${race.courseLengthKm.toStringAsFixed(3)} km',
+              ),
+            ),
+            SizedBox(
+              width: width,
+              child: _ArchiveStat('正赛圈数', '${race.laps} 圈'),
+            ),
+            SizedBox(
+              width: width,
+              child: _ArchiveStat(
+                '官方总里程',
+                '${race.distanceKm.toStringAsFixed(3)} km',
+              ),
+            ),
+            SizedBox(
+              width: width,
+              child: _ArchiveStat(
+                '弯角数',
+                race.turns == null ? '未查询到' : '${race.turns} 个',
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _ArchiveStat extends StatelessWidget {
+  const _ArchiveStat(this.label, this.value);
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surfaceContainer,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        children: [
+          Text(
+            value,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.titleSmall
+                ?.copyWith(fontWeight: FontWeight.w900),
+          ),
+          const SizedBox(height: 4),
+          Text(label, style: Theme.of(context).textTheme.labelSmall),
+        ],
+      ),
+    );
+  }
+}
+
+class _ArchiveSessionTile extends StatelessWidget {
+  const _ArchiveSessionTile({
+    required this.session,
+    required this.timing,
+    required this.onTap,
+  });
+
+  final RaceSession session;
+  final String timing;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      key: Key('archive-session-${session.name}'),
+      dense: true,
+      visualDensity: VisualDensity.compact,
+      leading: Icon(
+        onTap == null ? Icons.schedule_outlined : Icons.timeline_rounded,
+      ),
+      title: Text(session.name),
+      subtitle: Text('$timing\n${onTap == null ? '成绩待接入' : 'F1DB 成绩可查询'}'),
+      trailing: Icon(
+        onTap == null ? Icons.more_horiz_rounded : Icons.chevron_right_rounded,
+      ),
+      onTap: onTap,
+    );
+  }
+}
+
+String _archiveTimingDescription(
+  String label,
+  DateTime? start,
+  String date,
+  String circuitId,
+) {
+  if (start == null) {
+    if (date.isEmpty) return '$label时间：未查询到';
+    return '$label时间：未查询到具体时刻（F1DB 日期 $date）';
+  }
+  final normalizedCircuitId = circuitId.replaceAll('-', '_');
+  final utcDate =
+      '${start.year.toString().padLeft(4, '0')}-'
+      '${start.month.toString().padLeft(2, '0')}-'
+      '${start.day.toString().padLeft(2, '0')}';
+  final utcTime =
+      '${start.hour.toString().padLeft(2, '0')}:'
+      '${start.minute.toString().padLeft(2, '0')}';
+  return '$label时间：$utcDate $utcTime UTC\n'
+      '赛道当地：${circuitTimeLabel(start, normalizedCircuitId)}\n'
+      '北京时间：${beijingTimeLabel(start)}';
 }
 
 class _ArchiveLicenseCard extends StatelessWidget {

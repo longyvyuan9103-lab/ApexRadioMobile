@@ -98,6 +98,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('隐藏中文翻译'), findsOneWidget);
+    expect(
+      find.byKey(const Key('news-machine-translation-notice')),
+      findsOneWidget,
+    );
+    expect(find.text('机器翻译 · 仅供理解，英文原文为准'), findsOneWidget);
     expect(find.text('译文：First real paragraph.'), findsOneWidget);
     await tester.ensureVisible(
       find.byKey(const Key('news-toggle-translations')),
@@ -106,6 +111,10 @@ void main() {
     await tester.pump();
 
     expect(find.text('显示中文翻译'), findsOneWidget);
+    expect(
+      find.byKey(const Key('news-machine-translation-notice')),
+      findsNothing,
+    );
     expect(find.text('译文：Accurate official title'), findsNothing);
     expect(find.text('译文：First real paragraph.'), findsNothing);
     expect(find.text('译文：Second real paragraph.'), findsNothing);
@@ -153,7 +162,8 @@ void main() {
 
     expect(find.byKey(const Key('fullscreen-image-gallery')), findsOneWidget);
     expect(find.byType(viewer.MediaViewerPage), findsOneWidget);
-    expect(find.byType(InteractiveViewer), findsOneWidget);
+    expect(find.byType(BackdropFilter), findsOneWidget);
+    expect(find.text('双击放大 · 再次双击还原 · 左右滑动切换'), findsOneWidget);
     expect(find.text('图片 1 / 1'), findsOneWidget);
   });
 

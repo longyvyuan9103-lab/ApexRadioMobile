@@ -52,7 +52,10 @@ class RaceDetailPage extends StatelessWidget {
                       ),
                     ),
                     const Spacer(),
-                    StatusPill(_raceStatusLabel(), color: scheme.primary),
+                    StatusPill(
+                      _raceStatusLabel(),
+                      color: _raceStatusColor(scheme),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 10),
@@ -65,13 +68,77 @@ class RaceDetailPage extends StatelessWidget {
                 Text(race.name, style: Theme.of(context).textTheme.bodySmall),
                 const SizedBox(height: 6),
                 Text('${race.circuit}\n${race.location} · ${race.country}'),
-                const SizedBox(height: 20),
+                const SizedBox(height: 16),
+                if (race.sessions.isNotEmpty) ...[
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.flag_outlined,
+                        size: 20,
+                        color: scheme.primary,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        '快速查看赛段',
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  SingleChildScrollView(
+                    key: const Key('race-session-shortcuts'),
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        for (final (index, session)
+                            in _quickSessions().indexed) ...[
+                          if (index > 0) const SizedBox(width: 8),
+                          OutlinedButton(
+                            key: Key('race-session-shortcut-${session.name}'),
+                            onPressed: _resultType(session) == null
+                                ? null
+                                : () => _openSession(context, session),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  _resultType(session) == null
+                                      ? Icons.schedule_outlined
+                                      : Icons.timeline_rounded,
+                                  size: 18,
+                                ),
+                                const SizedBox(width: 7),
+                                Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(_shortSessionLabel(session.name)),
+                                    Text(
+                                      _sessionStatusLabel(session),
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .labelSmall
+                                          ?.copyWith(
+                                            color: scheme.onSurfaceVariant,
+                                          ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                ],
                 if (facts != null)
                   Container(
                     padding: const EdgeInsets.fromLTRB(14, 8, 14, 12),
                     decoration: BoxDecoration(
                       color: scheme.surfaceContainer,
-                      borderRadius: BorderRadius.circular(24),
+                      borderRadius: BorderRadius.circular(16),
                       border: Border.all(color: scheme.outlineVariant),
                     ),
                     child: detailedImage == null
@@ -150,7 +217,6 @@ class RaceDetailPage extends StatelessWidget {
                       for (final session in race.sessions)
                         _SessionTile(
                           session: session,
-                          circuitId: race.circuitId,
                           status: _sessionStatusLabel(session),
                           onTap: _resultType(session) == null
                               ? null
@@ -193,6 +259,36 @@ class RaceDetailPage extends StatelessWidget {
     );
   }
 
+  void _openSession(BuildContext context, RaceSession session) {
+    final type = _resultType(session);
+    if (type == null) return;
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => SessionResultPage(
+          race: race,
+          session: session,
+          type: type,
+          season: season,
+          resultRepository: resultRepository,
+        ),
+      ),
+    );
+  }
+
+  List<RaceSession> _quickSessions() => race.sessions
+      .where((session) => session.name == '排位赛' || session.name == '正赛')
+      .toList();
+
+  String _shortSessionLabel(String name) => switch (name) {
+    '第一次练习' => '一练',
+    '第二次练习' => '二练',
+    '第三次练习' => '三练',
+    '排位赛' => '排位赛',
+    '正赛' => '正赛',
+    '冲刺赛' => '冲刺',
+    _ => name,
+  };
+
   String _raceStatusLabel() {
     if (race.status == RaceStatus.completed) return '已完赛';
     if (race.status == RaceStatus.next) {
@@ -201,6 +297,12 @@ class RaceDetailPage extends StatelessWidget {
       return '下一站';
     }
     return '未开始';
+  }
+
+  Color _raceStatusColor(ColorScheme scheme) {
+    if (race.status == RaceStatus.completed) return scheme.onSurfaceVariant;
+    if (race.status == RaceStatus.next) return scheme.secondary;
+    return scheme.tertiary;
   }
 
   bool _isToday(DateTime value) {
@@ -273,13 +375,11 @@ class _OfficialCircuitImage extends StatelessWidget {
 class _SessionTile extends StatelessWidget {
   const _SessionTile({
     required this.session,
-    required this.circuitId,
     required this.status,
     required this.onTap,
   });
 
   final RaceSession session;
-  final String circuitId;
   final String status;
   final VoidCallback? onTap;
 
@@ -287,16 +387,18 @@ class _SessionTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListTile(
       key: Key('race-session-${session.name}'),
+      dense: true,
+      visualDensity: VisualDensity.compact,
+      minVerticalPadding: 8,
       leading: Icon(
         onTap == null ? Icons.schedule_rounded : Icons.emoji_events_outlined,
+        size: 20,
       ),
       title: Text(session.name),
       subtitle: Text(
-        '赛道当地 ${circuitTimeLabel(session.start, circuitId, hasExplicitTime: session.hasExplicitTime)}\n'
-        '北京时间 ${beijingTimeLabel(session.start, hasExplicitTime: session.hasExplicitTime)}\n'
-        '$status',
+        '北京时间 ${beijingTimeLabel(session.start, hasExplicitTime: session.hasExplicitTime)} · $status',
+        maxLines: 2,
       ),
-      isThreeLine: true,
       trailing: Icon(
         onTap == null ? Icons.more_horiz_rounded : Icons.chevron_right_rounded,
       ),
@@ -336,7 +438,7 @@ class _Stat extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 6),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surfaceContainer,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
         children: [

@@ -97,6 +97,44 @@ void main() {
     expect(result.nextPage, 3);
   });
 
+  test('从 Formula 1 文章 JSON-LD 提取发布时间', () {
+    final publishedAt = Formula1NewsRepository.parseArticlePublishedAt(
+      '<script type="application/ld+json">'
+      '{"@type":"NewsArticle","datePublished":"2026-12-03T17:33:41.744Z"}'
+      '</script>',
+    );
+
+    expect(publishedAt, DateTime.utc(2026, 12, 3, 17, 33, 41, 744));
+  });
+
+  test('新闻列表缺失发布时间时补齐且保留已有时间', () async {
+    final first = _articleWithoutDate('first');
+    final second = _articleWithoutDate('second');
+    final dated = NewsArticle(
+      id: 'dated',
+      title: 'Dated',
+      summary: 'Dated',
+      url: Uri.parse('https://www.formula1.com/en/latest/article/dated'),
+      publishedAt: DateTime.utc(2026, 12, 3),
+      source: 'Formula 1',
+    );
+    final loadedUrls = <Uri>[];
+    final result = await Formula1NewsRepository.enrichPublishedAt(
+      [first, dated, second],
+      loader: (url) async {
+        loadedUrls.add(url);
+        return url == first.url
+            ? DateTime.utc(2026, 12, 3, 17, 33)
+            : DateTime.utc(2026, 12, 3, 16, 12);
+      },
+    );
+
+    expect(result[0].publishedAt, DateTime.utc(2026, 12, 3, 17, 33));
+    expect(result[1].publishedAt, DateTime.utc(2026, 12, 3));
+    expect(result[2].publishedAt, DateTime.utc(2026, 12, 3, 16, 12));
+    expect(loadedUrls, [first.url, second.url]);
+  });
+
   test('新闻控制器失败后可重试，并支持强制联网刷新', () async {
     final repository = FakeNewsRepository(error: StateError('offline'));
     final controller = NewsController(repository);
@@ -163,6 +201,15 @@ void main() {
     controller.dispose();
   });
 }
+
+NewsArticle _articleWithoutDate(String id) => NewsArticle(
+  id: id,
+  title: id,
+  summary: id,
+  url: Uri.parse('https://www.formula1.com/en/latest/article/$id'),
+  publishedAt: null,
+  source: 'Formula 1',
+);
 
 class _DuplicateNewsRepository extends NewsRepository {
   @override

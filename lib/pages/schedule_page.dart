@@ -9,6 +9,7 @@ import '../widgets/data_states.dart';
 import '../widgets/app_refresh_indicator.dart';
 import '../widgets/race_summary_card.dart';
 import '../widgets/source_badge.dart';
+import '../widgets/weekend_live_section.dart';
 import 'archive_page.dart';
 import 'race_detail_page.dart';
 
@@ -151,10 +152,19 @@ class _SchedulePageState extends State<SchedulePage> {
                       controller: _scrollController,
                       physics: appScrollPhysics,
                       padding: const EdgeInsets.all(32),
-                      children: const [
-                        Icon(Icons.event_busy_rounded, size: 42),
-                        SizedBox(height: 16),
-                        Text('当前筛选条件下没有比赛', textAlign: TextAlign.center),
+                      children: [
+                        DataStatePanel(
+                          key: const Key('schedule-empty'),
+                          title: '当前筛选条件下没有比赛',
+                          message: _filter == 2
+                              ? '本赛季尚未有已结束的比赛，或数据源暂未发布赛程。'
+                              : '调整筛选条件查看其他比赛，不生成模拟赛程。',
+                          icon: Icons.event_busy_rounded,
+                          actionLabel: _filter == 0 ? null : '查看全部',
+                          onAction: _filter == 0
+                              ? null
+                              : () => setState(() => _filter = 0),
+                        ),
                       ],
                     )
                   : ListView.separated(
@@ -163,11 +173,25 @@ class _SchedulePageState extends State<SchedulePage> {
                       physics: appScrollPhysics,
                       padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
                       itemCount: races.length,
-                      separatorBuilder: (_, _) => const SizedBox(height: 12),
-                      itemBuilder: (context, index) => RaceSummaryCard(
-                        race: races[index],
-                        onTap: () => _showRaceDetails(context, races[index]),
-                      ),
+                      separatorBuilder: (_, _) => const SizedBox(height: 9),
+                      itemBuilder: (context, index) {
+                        final race = races[index];
+                        final key = Key('schedule-race-${race.round}');
+                        if (race.status == RaceStatus.next) {
+                          return WeekendLiveSection(
+                            key: key,
+                            race: race,
+                            featured: false,
+                            showCountdown: false,
+                            onTap: () => _showRaceDetails(context, race),
+                          );
+                        }
+                        return RaceSummaryCard(
+                          key: key,
+                          race: race,
+                          onTap: () => _showRaceDetails(context, race),
+                        );
+                      },
                     ),
             ),
           ),

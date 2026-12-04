@@ -5,6 +5,10 @@ void main() {
   test('阿布扎比正赛同时显示赛道当地时间和北京时间', () {
     final start = DateTime.utc(2026, 12, 6, 13);
     expect(circuitTimeLabel(start, 'yas_marina'), '12月6日 17:00 · UTC+04:00');
+    expect(
+      circuitTimeLabel(start, 'yas_marina', includeOffset: false),
+      '12月6日 17:00',
+    );
     expect(beijingTimeLabel(start), '12月6日 21:00');
   });
 

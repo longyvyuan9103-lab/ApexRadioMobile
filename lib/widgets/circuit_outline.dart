@@ -83,29 +83,34 @@ class _CircuitOutlineState extends State<CircuitOutline> {
       future: _outline,
       builder: (context, snapshot) {
         final lines = snapshot.data;
+        final drawing = snapshot.hasError
+            ? const Center(child: Text('赛道轮廓加载失败'))
+            : lines == null
+            ? const Center(child: Icon(Icons.route_rounded))
+            : lines.isEmpty
+            ? const Center(child: Text('赛道轮廓暂不可用'))
+            : Semantics(
+                label: '真实赛道轮廓，非官方示意图',
+                child: CustomPaint(
+                  painter: _CircuitPainter(
+                    lines: lines,
+                    color: color,
+                    showStartMarker: widget.showCaption,
+                  ),
+                  child: const SizedBox.expand(),
+                ),
+              );
         return Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            AspectRatio(
-              aspectRatio: 1.45,
-              child: snapshot.hasError
-                  ? const Center(child: Text('赛道轮廓加载失败'))
-                  : lines == null
-                  ? const Center(child: Icon(Icons.route_rounded))
-                  : lines.isEmpty
-                  ? const Center(child: Text('赛道轮廓暂不可用'))
-                  : Semantics(
-                      label: '赛道轮廓，非官方示意图',
-                      child: CustomPaint(
-                        painter: _CircuitPainter(lines: lines, color: color),
-                        child: const SizedBox.expand(),
-                      ),
-                    ),
-            ),
+            if (widget.showCaption)
+              AspectRatio(aspectRatio: 1.45, child: drawing)
+            else
+              Expanded(child: drawing),
             if (widget.showCaption) ...[
               const SizedBox(height: 4),
               Text(
-                '轮廓：bacinger/f1-circuits · MIT · 非官方示意',
+                '真实赛道轮廓：bacinger/f1-circuits · MIT · 非官方数据',
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -120,10 +125,15 @@ class _CircuitOutlineState extends State<CircuitOutline> {
 }
 
 class _CircuitPainter extends CustomPainter {
-  const _CircuitPainter({required this.lines, required this.color});
+  const _CircuitPainter({
+    required this.lines,
+    required this.color,
+    required this.showStartMarker,
+  });
 
   final List<List<Offset>> lines;
   final Color color;
+  final bool showStartMarker;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -141,9 +151,10 @@ class _CircuitPainter extends CustomPainter {
     }
     final width = math.max(maxX - minX, 0.000001);
     final height = math.max(maxY - minY, 0.000001);
+    final padding = (math.min(size.width, size.height) * 0.07).clamp(3.0, 14.0);
     final scale = math.min(
-      (size.width - 32) / width,
-      (size.height - 32) / height,
+      (size.width - padding * 2) / width,
+      (size.height - padding * 2) / height,
     );
     final drawnWidth = width * scale;
     final drawnHeight = height * scale;
@@ -152,6 +163,9 @@ class _CircuitPainter extends CustomPainter {
       (size.height + drawnHeight) / 2 - (point.dy - minY) * scale,
     );
 
+    final minDimension = math.min(size.width, size.height);
+    final strokeWidth = (minDimension * 0.034).clamp(1.15, 2.8);
+    final haloWidth = strokeWidth + (minDimension * 0.035).clamp(1.2, 2.5);
     for (final line in lines) {
       if (line.length < 2) continue;
       final path = Path()
@@ -165,7 +179,7 @@ class _CircuitPainter extends CustomPainter {
         Paint()
           ..color = color.withAlpha(35)
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 11
+          ..strokeWidth = haloWidth
           ..strokeCap = StrokeCap.round
           ..strokeJoin = StrokeJoin.round,
       );
@@ -174,20 +188,24 @@ class _CircuitPainter extends CustomPainter {
         Paint()
           ..color = color
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 4
+          ..strokeWidth = strokeWidth
           ..strokeCap = StrokeCap.round
           ..strokeJoin = StrokeJoin.round,
       );
-      canvas.drawCircle(
-        project(line.first),
-        4.5,
-        Paint()..color = Colors.white,
-      );
+      if (showStartMarker) {
+        canvas.drawCircle(
+          project(line.first),
+          (strokeWidth * 1.35).clamp(2.2, 4.2),
+          Paint()..color = Colors.white,
+        );
+      }
     }
   }
 
   @override
   bool shouldRepaint(covariant _CircuitPainter oldDelegate) {
-    return oldDelegate.lines != lines || oldDelegate.color != color;
+    return oldDelegate.lines != lines ||
+        oldDelegate.color != color ||
+        oldDelegate.showStartMarker != showStartMarker;
   }
 }

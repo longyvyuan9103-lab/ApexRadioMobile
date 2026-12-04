@@ -2,7 +2,8 @@
 /// pages on 2026-12-03. They are references, not bundled or relicensed assets.
 /// The Bahrain page currently exposes a Kuala Lumpur image while Jolpica labels
 /// the circuit "sepang"; that conflicting mapping is intentionally not shown.
-String? officialDetailedCircuitImage(String circuitId) => _images[circuitId];
+String? officialDetailedCircuitImage(String circuitId) =>
+    _images[circuitId] ?? _images[circuitId.replaceAll('-', '_')];
 
 const _images = <String, String>{
   'albert_park': 'https://media.formula1.com/image/upload/c_fit,h_704/q_auto/v1740000001/common/f1/2026/track/2026trackmelbournedetailed.webp',

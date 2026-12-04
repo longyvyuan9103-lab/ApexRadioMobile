@@ -10,9 +10,11 @@ class NetworkMedia extends StatelessWidget {
     this.fit = BoxFit.cover,
     this.alignment = Alignment.center,
     this.maxCacheWidth = 1280,
+    this.fallbackUrl,
   });
 
   final String? url;
+  final String? fallbackUrl;
   final IconData fallbackIcon;
   final BoxFit fit;
   final Alignment alignment;
@@ -43,10 +45,22 @@ class NetworkMedia extends StatelessWidget {
             color: scheme.surfaceContainerHigh,
             child: _Placeholder(icon: fallbackIcon),
           ),
-          errorWidget: (context, url, error) => ColoredBox(
-            color: scheme.surfaceContainerHigh,
-            child: _Placeholder(icon: fallbackIcon),
-          ),
+          errorWidget: (context, url, error) {
+            final fallback = fallbackUrl;
+            if (fallback != null && fallback != source) {
+              return NetworkMedia(
+                url: fallback,
+                fallbackIcon: fallbackIcon,
+                fit: fit,
+                alignment: alignment,
+                maxCacheWidth: maxCacheWidth,
+              );
+            }
+            return ColoredBox(
+              color: scheme.surfaceContainerHigh,
+              child: _Placeholder(icon: fallbackIcon),
+            );
+          },
         );
       },
     );

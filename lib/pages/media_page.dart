@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/media_library_controller.dart';
 import '../domain/imported_media.dart';
+import '../theme/apex_theme.dart';
 import '../widgets/app_scroll_view.dart';
 import '../widgets/common.dart';
 import '../widgets/source_badge.dart';
@@ -34,12 +35,8 @@ class MediaPage extends StatelessWidget {
                       width: double.infinity,
                       padding: const EdgeInsets.all(24),
                       decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFF282931), Color(0xFF17181E)],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
-                        borderRadius: BorderRadius.circular(26),
+                        color: scheme.surfaceContainerHigh,
+                        borderRadius: BorderRadius.circular(16),
                         border: Border.all(color: scheme.outlineVariant),
                       ),
                       child: Column(
@@ -127,7 +124,7 @@ class MediaPage extends StatelessWidget {
                       elevation: 0,
                       color: scheme.surfaceContainer,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(20),
+                        borderRadius: BorderRadius.circular(16),
                       ),
                       child: ListTile(
                         contentPadding: const EdgeInsets.all(16),
@@ -136,7 +133,7 @@ class MediaPage extends StatelessWidget {
                           height: 52,
                           decoration: BoxDecoration(
                             color: scheme.primaryContainer,
-                            borderRadius: BorderRadius.circular(14),
+                            borderRadius: BorderRadius.circular(10),
                           ),
                           child: Icon(
                             Icons.closed_caption_rounded,
@@ -319,7 +316,10 @@ class _ImportedMediaCard extends StatelessWidget {
                   ?.copyWith(color: scheme.onSurfaceVariant),
             ),
             const SizedBox(height: 12),
-            const StatusPill('已选择 · 等待音频处理', color: Color(0xFFFFB74D)),
+            StatusPill(
+              '已选择 · 等待音频处理',
+              color: context.apexSemanticColors.warning,
+            ),
           ],
         ),
       ),

@@ -104,13 +104,19 @@ class F1dbArchiveRepository implements ArchiveRepository {
     final rows = await _ready.rawQuery(
       '''
       SELECT
-        r.id, r.year, r.round, r.date, r.official_name,
+        r.id, r.year, r.round, r.date, r.time,
+        r.qualifying_date, r.qualifying_time, r.circuit_id,
+        r.circuit_layout_id,
+        r.official_name,
         gp.full_name AS grand_prix,
         c.full_name AS circuit,
+        c.place_name, co.name AS country,
+        c.latitude, c.longitude, c.turns,
         r.course_length, r.laps, r.distance
       FROM race r
       JOIN grand_prix gp ON gp.id = r.grand_prix_id
       JOIN circuit c ON c.id = r.circuit_id
+      JOIN country co ON co.id = c.country_id
       WHERE r.year = ?
       ORDER BY r.round
     ''',
@@ -127,8 +133,9 @@ class F1dbArchiveRepository implements ArchiveRepository {
     DateTime? sessionStart,
     bool force = false,
   }) async {
-    if (type != SessionResultType.race) {
-      throw const F1dbPocException('当前历年模块仅提供正赛成绩');
+    if (type != SessionResultType.race &&
+        type != SessionResultType.qualifying) {
+      throw const F1dbPocException('当前历年模块仅提供正赛和排位赛成绩');
     }
     final year = int.tryParse(season);
     if (year == null) {
@@ -143,6 +150,22 @@ class F1dbArchiveRepository implements ArchiveRepository {
     if (raceRows.isEmpty) {
       throw const F1dbPocException('历年数据库中没有这场分站');
     }
+    final entries = switch (type) {
+      SessionResultType.race => await _raceEntries(year, round),
+      SessionResultType.qualifying => await _qualifyingEntries(year, round),
+      _ => const <SessionResultEntry>[],
+    };
+    return SessionResult(
+      season: season,
+      round: round,
+      raceName: raceRows.single['name'] as String? ?? '',
+      type: type,
+      entries: entries,
+      sourceName: sourceName,
+    );
+  }
+
+  Future<List<SessionResultEntry>> _raceEntries(int year, int round) async {
     final rows = await _ready.rawQuery(
       '''
       SELECT
@@ -167,14 +190,33 @@ class F1dbArchiveRepository implements ArchiveRepository {
     ''',
       [year, round],
     );
-    return SessionResult(
-      season: season,
-      round: round,
-      raceName: raceRows.single['name'] as String? ?? '',
-      type: type,
-      entries: rows.map(F1dbArchiveMapper.raceResult).toList(growable: false),
-      sourceName: sourceName,
+    return rows.map(F1dbArchiveMapper.raceResult).toList(growable: false);
+  }
+
+  Future<List<SessionResultEntry>> _qualifyingEntries(
+    int year,
+    int round,
+  ) async {
+    final rows = await _ready.rawQuery(
+      '''
+      SELECT
+        rd.position_number, rd.position_text,
+        rd.driver_number, rd.driver_id, rd.constructor_id,
+        d.full_name, d.abbreviation,
+        c.full_name AS constructor,
+        rd.qualifying_laps,
+        rd.qualifying_q1, rd.qualifying_q2, rd.qualifying_q3,
+        rd.qualifying_gap
+      FROM race_data rd
+      JOIN race r ON r.id = rd.race_id
+      JOIN driver d ON d.id = rd.driver_id
+      JOIN constructor c ON c.id = rd.constructor_id
+      WHERE r.year = ? AND r.round = ? AND rd.type = 'QUALIFYING_RESULT'
+      ORDER BY rd.position_display_order
+    ''',
+      [year, round],
     );
+    return rows.map(F1dbArchiveMapper.qualifyingResult).toList(growable: false);
   }
 
   Future<void> _closeDatabase() async {

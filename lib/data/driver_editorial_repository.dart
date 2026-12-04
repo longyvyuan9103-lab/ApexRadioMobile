@@ -16,9 +16,12 @@ class DriverEditorialRepository {
   final _cache = <String, List<String>>{};
   final _pending = <String, Future<List<String>>>{};
 
-  Future<List<String>> fetchGallery(String driverId) {
+  Future<List<String>> fetchGallery(
+    String driverId, {
+    bool forceRefresh = false,
+  }) {
     final cached = _cache[driverId];
-    if (cached != null) return Future.value(cached);
+    if (!forceRefresh && cached != null) return Future.value(cached);
     return _pending.putIfAbsent(driverId, () async {
       try {
         final profile = F1MediaCatalog.driverProfile(driverId);
@@ -41,7 +44,10 @@ class DriverEditorialRepository {
         if (bytes.length > 3 * 1024 * 1024) {
           throw const HttpException('Driver profile is too large.');
         }
-        final images = parseGallery(utf8.decode(bytes.takeBytes()));
+        final images = mergeGallery(
+          driverId,
+          parseGallery(utf8.decode(bytes.takeBytes())),
+        );
         _cache[driverId] = images;
         return images;
       } finally {
@@ -67,9 +73,19 @@ class DriverEditorialRepository {
       }
       final normalized = Uri.parse(url).toString();
       if (seen.add(normalized)) urls.add(normalized);
-      if (urls.length == 3) break;
+      if (urls.length == 8) break;
     }
     return List.unmodifiable(urls);
+  }
+
+  static List<String> mergeGallery(
+    String driverId,
+    List<String> editorialImages,
+  ) {
+    return <String>{
+      ...F1MediaCatalog.driverGallery(driverId),
+      ...editorialImages,
+    }.take(8).toList(growable: false);
   }
 
   void dispose() {

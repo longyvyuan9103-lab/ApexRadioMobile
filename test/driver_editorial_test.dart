@@ -20,38 +20,47 @@ void main() {
     expect(images.any((url) => url.contains('w_352')), isFalse);
   });
 
-  testWidgets('两张额外写真可横向展示并点击全屏查看', (tester) async {
+  test('车手图库合并定妆照并限制为 5 至 8 张', () {
+    final images = DriverEditorialRepository.mergeGallery(
+      'norris',
+      List.generate(
+        7,
+        (index) =>
+            'https://media.formula1.com/image/upload/c_fit,w_3200,h_1800/'
+            'q_auto/v1/trackside-images/2026/test/photo-$index.webp',
+      ),
+    );
+
+    expect(images.length, 8);
+    expect(images.first, contains('/common/f1/2026/mclaren/lannor01/'));
+    expect(images.toSet().length, images.length);
+  });
+
+  testWidgets('车手顶部只展示两张 Formula 1 官方镜像照片', (tester) async {
     await mockNetworkImagesFor(() async {
       await tester.pumpWidget(
         MaterialApp(
-          home: Scaffold(
-            body: DriverEditorialGallery(
-              driverId: 'antonelli',
-              repository: _FakeEditorialRepository(),
-            ),
+          home: const Scaffold(
+            body: DriverPhotoCarousel(driverId: 'antonelli'),
           ),
         ),
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('围场写真'), findsOneWidget);
-      expect(find.byKey(const Key('driver-editorial-image-0')), findsOneWidget);
-      expect(find.byKey(const Key('driver-editorial-image-1')), findsOneWidget);
-      await tester.tap(find.byKey(const Key('driver-editorial-image-0')));
+      expect(find.text('1 / 2'), findsOneWidget);
+      expect(find.byKey(const Key('driver-image-0')), findsOneWidget);
+      await tester.fling(
+        find.byKey(const Key('driver-image-gallery')),
+        const Offset(-600, 0),
+        1200,
+      );
       await tester.pumpAndSettle();
-      expect(find.text('图片 1 / 2'), findsOneWidget);
+      expect(find.text('2 / 2'), findsOneWidget);
+      expect(find.byKey(const Key('driver-image-1')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('driver-image-1')));
+      await tester.pumpAndSettle();
+      expect(find.text('图片 2 / 2'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });
-}
-
-class _FakeEditorialRepository implements DriverEditorialRepository {
-  @override
-  Future<List<String>> fetchGallery(String driverId) async => const [
-    'https://media.formula1.com/image/upload/t_16by9Centre/c_fit,w_3200,h_1800/q_auto/v1/trackside-images/2026/test/photo-1.webp',
-    'https://media.formula1.com/image/upload/t_16by9South/c_fit,w_3200,h_1800/q_auto/v1/trackside-images/2026/test/photo-2.webp',
-  ];
-
-  @override
-  void dispose() {}
 }

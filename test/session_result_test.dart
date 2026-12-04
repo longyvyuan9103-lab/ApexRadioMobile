@@ -61,8 +61,11 @@ void main() {
       ),
     );
     await tester.pump();
-    await tester.ensureVisible(find.byKey(const Key('race-session-正赛')));
-    await tester.tap(find.byKey(const Key('race-session-正赛')));
+    expect(find.byKey(const Key('race-session-shortcuts')), findsOneWidget);
+    expect(find.byKey(const Key('race-session-shortcut-排位赛')), findsOneWidget);
+    expect(find.byKey(const Key('race-session-shortcut-正赛')), findsOneWidget);
+    expect(find.byKey(const Key('race-session-shortcut-第一次练习')), findsNothing);
+    await tester.tap(find.byKey(const Key('race-session-shortcut-正赛')));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('session-result-published')), findsOneWidget);
@@ -89,6 +92,21 @@ void main() {
     );
     await tester.pump();
     await tester.ensureVisible(find.byKey(const Key('race-session-排位赛')));
+    final qualifyingTile = find.byKey(const Key('race-session-排位赛'));
+    expect(
+      find.descendant(
+        of: qualifyingTile,
+        matching: find.textContaining('北京时间'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: qualifyingTile,
+        matching: find.textContaining('UTC+'),
+      ),
+      findsNothing,
+    );
     await tester.tap(find.byKey(const Key('race-session-排位赛')));
     await tester.pumpAndSettle();
 
@@ -127,12 +145,38 @@ void main() {
       tester.getTopLeft(find.byKey(const Key('sticky-driver-0'))).dy,
       lessThan(tester.getTopLeft(find.byKey(const Key('sticky-driver-1'))).dy),
     );
-    expect(find.text('Faster'), findsOneWidget);
-    expect(find.text('Slower'), findsOneWidget);
+    expect(find.text('FAS'), findsWidgets);
+    expect(find.text('SLO'), findsWidgets);
+    expect(find.byKey(const Key('team-color-band-0')), findsOneWidget);
     expect(
       tester.getTopLeft(find.text('1')).dy,
       lessThan(tester.getTopLeft(find.text('2')).dy),
     );
+  });
+
+  testWidgets('排位记录数随 Q1、Q2、Q3 当前阶段变化', (tester) async {
+    final race = buildTestSeason().races.first;
+    final session = race.sessions.firstWhere((item) => item.name == '排位赛');
+    await tester.pumpWidget(
+      MaterialApp(
+        home: SessionResultPage(
+          race: race,
+          session: session,
+          type: SessionResultType.qualifying,
+          season: '2026',
+          resultRepository: _AllStageQualifyingRepository(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Q1 阶段 · 3 条记录 · 整场 3 条'), findsOneWidget);
+    await tester.tap(find.text('Q2'));
+    await tester.pumpAndSettle();
+    expect(find.text('Q2 阶段 · 2 条记录 · 整场 3 条'), findsOneWidget);
+    await tester.tap(find.text('Q3'));
+    await tester.pumpAndSettle();
+    expect(find.text('Q3 阶段 · 1 条记录 · 整场 3 条'), findsOneWidget);
   });
 
   testWidgets('窄屏横向滑动成绩时固定车手列保持不动', (tester) async {
@@ -156,6 +200,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    expect(
+      find.byKey(const Key('session-results-scroll-hint')),
+      findsOneWidget,
+    );
     final driver = find.byKey(const Key('sticky-driver-0'));
     final team = find.byKey(const Key('session-results-team-0'));
     final driverBefore = tester.getTopLeft(driver).dx;
@@ -168,9 +216,93 @@ void main() {
 
     expect(tester.getTopLeft(driver).dx, driverBefore);
     expect(tester.getTopLeft(team).dx, lessThan(teamBefore - 60));
-    expect(find.text('Faster'), findsOneWidget);
+    expect(find.text('FAS'), findsWidgets);
+    expect(tester.getSize(find.byKey(const Key('sticky-driver-0'))).width, 152);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('成绩表在 320 宽与 1.4 倍字号下保持逐行对齐', (tester) async {
+    tester.view.physicalSize = const Size(320, 800);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 1.4;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final race = buildTestSeason().races.first;
+    final session = race.sessions.firstWhere((item) => item.name == '排位赛');
+    await tester.pumpWidget(
+      MaterialApp(
+        home: SessionResultPage(
+          race: race,
+          session: session,
+          type: SessionResultType.qualifying,
+          season: '2026',
+          resultRepository: _StageQualifyingRepository(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final driver = find.byKey(const Key('sticky-driver-0'));
+    final team = find.byKey(const Key('session-results-team-0'));
+    expect(tester.getSize(driver).height, greaterThan(64));
+    expect(tester.getTopLeft(driver).dy, tester.getTopLeft(team).dy);
+    expect(tester.takeException(), isNull);
+  });
+}
+
+class _AllStageQualifyingRepository extends RaceResultRepository {
+  @override
+  Future<SessionResult> fetchResult({
+    required String season,
+    required int round,
+    required SessionResultType type,
+    DateTime? sessionStart,
+    bool force = false,
+  }) async {
+    return const SessionResult(
+      season: '2026',
+      round: 22,
+      raceName: 'Qatar Grand Prix',
+      type: SessionResultType.qualifying,
+      sourceName: 'OpenF1',
+      entries: [
+        SessionResultEntry(
+          position: 1,
+          positionLabel: '1',
+          driverName: 'Driver One',
+          driverCode: 'ONE',
+          teamName: 'Team A',
+          constructorId: 'a',
+          number: '1',
+          q1: '1:22.000',
+          q2: '1:21.500',
+          q3: '1:21.000',
+        ),
+        SessionResultEntry(
+          position: 2,
+          positionLabel: '2',
+          driverName: 'Driver Two',
+          driverCode: 'TWO',
+          teamName: 'Team B',
+          constructorId: 'b',
+          number: '2',
+          q1: '1:22.500',
+          q2: '1:21.800',
+        ),
+        SessionResultEntry(
+          position: 3,
+          positionLabel: '3',
+          driverName: 'Driver Three',
+          driverCode: 'THR',
+          teamName: 'Team C',
+          constructorId: 'c',
+          number: '3',
+          q1: '1:23.000',
+        ),
+      ],
+    );
+  }
 }
 
 class _StageQualifyingRepository extends RaceResultRepository {

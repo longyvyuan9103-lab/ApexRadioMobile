@@ -13,6 +13,7 @@ String circuitTimeLabel(
   DateTime? value,
   String circuitId, {
   bool hasExplicitTime = true,
+  bool includeOffset = true,
 }) {
   if (value == null) return '时间待定';
   if (!hasExplicitTime) return _dateLabel(value);
@@ -20,7 +21,10 @@ String circuitTimeLabel(
   if (zoneName == null) return '赛道时区待核验';
   initializeRaceTimeZones();
   final local = tz.TZDateTime.from(value.toUtc(), tz.getLocation(zoneName));
-  return '${_dateTimeLabel(local)} · ${_offsetLabel(local.timeZoneOffset)}';
+  final label = _dateTimeLabel(local);
+  return includeOffset
+      ? '$label · ${_offsetLabel(local.timeZoneOffset)}'
+      : label;
 }
 
 String beijingTimeLabel(DateTime? value, {bool hasExplicitTime = true}) {

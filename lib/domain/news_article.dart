@@ -24,4 +24,16 @@ class NewsArticle {
     final minute = value.minute.toString().padLeft(2, '0');
     return '${value.month}月${value.day}日 $hour:$minute';
   }
+
+  NewsArticle copyWith({DateTime? publishedAt}) {
+    return NewsArticle(
+      id: id,
+      title: title,
+      summary: summary,
+      url: url,
+      publishedAt: publishedAt ?? this.publishedAt,
+      source: source,
+      imageUrl: imageUrl,
+    );
+  }
 }

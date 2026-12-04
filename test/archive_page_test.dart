@@ -15,6 +15,7 @@ class _FakeArchiveRepository implements ArchiveRepository {
   int prepareCalls = 0;
   int closeCalls = 0;
   final List<int> raceQueries = [];
+  final List<SessionResultType> resultTypes = [];
 
   @override
   Future<F1dbDownloadResult> prepare({bool forceDownload = false}) async {
@@ -50,6 +51,46 @@ class _FakeArchiveRepository implements ArchiveRepository {
     DateTime? sessionStart,
     bool force = false,
   }) async {
+    resultTypes.add(type);
+    if (type == SessionResultType.qualifying) {
+      return SessionResult(
+        season: season,
+        round: round,
+        raceName: 'Abu Dhabi Grand Prix',
+        type: type,
+        sourceName: F1dbArchiveRepository.sourceName,
+        entries: const [
+          SessionResultEntry(
+            position: 1,
+            positionLabel: '1',
+            driverName: 'Lando Norris',
+            driverId: 'lando-norris',
+            driverCode: 'NOR',
+            teamName: 'McLaren Racing',
+            constructorId: 'mclaren',
+            number: '4',
+            laps: 16,
+            q1: '1:23.682',
+            q2: '1:23.098',
+            q3: '1:22.595',
+          ),
+          SessionResultEntry(
+            position: 2,
+            positionLabel: '2',
+            driverName: 'Oscar Piastri',
+            driverId: 'oscar-piastri',
+            driverCode: 'PIA',
+            teamName: 'McLaren Racing',
+            constructorId: 'mclaren',
+            number: '81',
+            laps: 16,
+            q1: '1:23.640',
+            q2: '1:23.199',
+            q3: '1:22.804',
+          ),
+        ],
+      );
+    }
     return SessionResult(
       season: season,
       round: round,
@@ -143,6 +184,16 @@ final _races2024 = List<ArchiveRace>.generate(24, (index) {
     date: round == 24
         ? '2024-12-08'
         : '2024-01-${round.toString().padLeft(2, '0')}',
+    time: round == 24 ? '13:00' : '',
+    qualifyingDate: round == 24 ? '2024-12-07' : '',
+    qualifyingTime: round == 24 ? '14:00' : '',
+    circuitId: round == 24 ? 'yas-marina' : '',
+    circuitLayoutId: round == 24 ? 'yas-marina-2' : '',
+    placeName: round == 24 ? 'Abu Dhabi' : '',
+    countryName: round == 24 ? 'United Arab Emirates' : '',
+    latitude: round == 24 ? 24.467222 : null,
+    longitude: round == 24 ? 54.603056 : null,
+    turns: round == 24 ? 16 : null,
     grandPrixName: round == 24 ? 'Abu Dhabi Grand Prix' : 'Grand Prix $round',
     officialName: round == 24
         ? 'Formula 1 Etihad Airways Abu Dhabi Grand Prix 2024'
@@ -209,21 +260,62 @@ void main() {
 
     expect(find.text('Yas Marina Circuit'), findsOneWidget);
     expect(find.text('亚斯码头赛道'), findsOneWidget);
-    expect(find.textContaining('5.281 km · 58 圈 · 306.183 km'), findsOneWidget);
+    expect(find.text('5.281 km'), findsOneWidget);
+    expect(find.text('58 圈'), findsOneWidget);
+    expect(find.text('306.183 km'), findsOneWidget);
+    expect(find.textContaining('2024-12-08 13:00 UTC'), findsWidgets);
+    expect(find.textContaining('2024-12-07 14:00 UTC'), findsWidgets);
+    expect(find.textContaining('赛道当地：12月8日 17:00'), findsWidgets);
+    expect(find.text('Abu Dhabi · United Arab Emirates'), findsOneWidget);
+    expect(find.text('16 个'), findsOneWidget);
+    expect(find.text('Formula 1 官方彩色赛道图 · 历史布局以 F1DB 布局编号为准'), findsOneWidget);
 
+    await tester.ensureVisible(
+      find.byKey(const Key('archive-open-race-result')),
+    );
     await tester.tap(find.byKey(const Key('archive-open-race-result')));
     await tester.pumpAndSettle();
 
     expect(find.text(F1dbArchiveRepository.sourceName), findsOneWidget);
     expect(find.text('阿布扎比大奖赛'), findsOneWidget);
-    expect(find.text('Lando Norris'), findsOneWidget);
-    expect(find.text('NOR · 兰多·诺里斯'), findsOneWidget);
+    expect(find.text('NOR'), findsWidgets);
+    expect(find.text('诺里斯'), findsOneWidget);
     expect(find.text('迈凯伦'), findsOneWidget);
     expect(find.text('1:26:33.291'), findsOneWidget);
     expect(find.text('+5.832'), findsOneWidget);
     expect(find.text('+31.928'), findsOneWidget);
     expect(find.textContaining('成绩来源：F1DB v2026.22.0'), findsOneWidget);
     expect(find.text('Jolpica 数据'), findsNothing);
+    expect(repository.resultTypes, [SessionResultType.race]);
+  });
+
+  testWidgets('分站摘要可进入真实 F1DB 排位赛 Q1、Q2、Q3', (tester) async {
+    final repository = _FakeArchiveRepository();
+    await tester.pumpWidget(_app(repository));
+    await _prepare(tester);
+
+    final race = find.byKey(const Key('archive-race-2024-24'));
+    await tester.ensureVisible(race);
+    await tester.tap(race);
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(
+      find.byKey(const Key('archive-open-qualifying-result')),
+    );
+    await tester.tap(find.byKey(const Key('archive-open-qualifying-result')));
+    await tester.pumpAndSettle();
+
+    expect(repository.resultTypes, [SessionResultType.qualifying]);
+    expect(find.text(F1dbArchiveRepository.sourceName), findsOneWidget);
+    expect(find.byKey(const Key('qualifying-table-q1')), findsOneWidget);
+    expect(find.text('1:23.682'), findsOneWidget);
+    expect(find.text('NOR'), findsWidgets);
+    expect(find.textContaining('排位赛来源：F1DB v2026.22.0'), findsOneWidget);
+
+    await tester.tap(find.text('Q3'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('1:22.595'), findsOneWidget);
   });
 
   testWidgets('准备失败保留真实错误并允许重试', (tester) async {
@@ -275,5 +367,35 @@ void main() {
     expect(find.text('该赛季无车队冠军记录'), findsOneWidget);
     expect(find.text('早期赛季可能尚未设立车队锦标赛'), findsOneWidget);
     expect(find.text('暂无分站记录'), findsOneWidget);
+  });
+
+  testWidgets('历年比赛时间缺失时明确显示未查询到', (tester) async {
+    final repository = _FakeArchiveRepository(
+      racesResult: const [
+        ArchiveRace(
+          id: 1,
+          year: 1950,
+          round: 1,
+          date: '1950-05-13',
+          grandPrixName: 'British Grand Prix',
+          officialName: 'British Grand Prix 1950',
+          circuitName: 'Silverstone Circuit',
+          courseLengthKm: 4.649,
+          laps: 70,
+          distanceKm: 325.43,
+          circuitId: 'silverstone',
+        ),
+      ],
+    );
+    await tester.pumpWidget(_app(repository));
+    await _prepare(tester);
+
+    final race = find.byKey(const Key('archive-race-1950-1'));
+    await tester.ensureVisible(race);
+    await tester.tap(race);
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('未查询到具体时刻'), findsWidgets);
+    expect(find.textContaining('排位赛时间：未查询到'), findsWidgets);
   });
 }

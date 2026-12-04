@@ -1,19 +1,21 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../data/driver_catalog.dart';
-import '../data/driver_editorial_repository.dart';
 import '../data/f1_media_catalog.dart';
+import '../data/formula1/formula1_weekend_repository.dart';
 import '../data/schedule_controller.dart';
 import '../data/team_catalog.dart';
 import '../data/team_roster.dart';
 import '../domain/race.dart';
 import '../widgets/app_scroll_view.dart';
 import '../widgets/common.dart';
+import '../widgets/data_states.dart';
 import '../widgets/driver_editorial_gallery.dart';
-import '../widgets/media_viewer.dart';
 import '../widgets/network_media.dart';
 import '../widgets/season_performance_section.dart';
 import '../widgets/source_badge.dart';
+import '../widgets/team_editorial_gallery.dart';
+import '../widgets/weekend_track_snapshot.dart';
 
 class PaddockPage extends StatefulWidget {
   const PaddockPage({super.key, required this.controller});
@@ -110,27 +112,30 @@ class _PaddockPageState extends State<PaddockPage> {
 
   List<Widget> _buildStandings(SeasonData? data) {
     if (data == null) {
+      final hasError = widget.controller.status == ScheduleLoadStatus.error;
       return [
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Text(
-              widget.controller.status == ScheduleLoadStatus.error
-                  ? widget.controller.errorMessage ?? '积分加载失败，请下拉重试。'
-                  : '正在加载积分榜…',
-            ),
-          ),
+        DataStatePanel(
+          key: const Key('paddock-data-state'),
+          tone: hasError ? DataStateTone.danger : DataStateTone.info,
+          title: hasError ? '积分榜加载失败' : '正在获取积分榜',
+          message: hasError
+              ? widget.controller.errorMessage ?? '请检查网络后重试。'
+              : '正在获取本赛季车手和车队积分，请稍候。',
+          icon: hasError ? Icons.cloud_off_rounded : Icons.leaderboard_outlined,
+          actionLabel: hasError ? '重试' : null,
+          actionKey: const Key('paddock-retry'),
+          onAction: hasError ? widget.controller.refresh : null,
         ),
       ];
     }
     if (_tab == 0) {
       if (data.standings.isEmpty) {
         return const [
-          Card(
-            child: Padding(
-              padding: EdgeInsets.all(24),
-              child: Text('当前数据源尚未发布车手积分。'),
-            ),
+          DataStatePanel(
+            key: Key('driver-standings-empty'),
+            title: '车手积分待发布',
+            message: '当前数据源尚未返回车手积分，未生成模拟排名。',
+            icon: Icons.person_off_outlined,
           ),
         ];
       }
@@ -142,8 +147,11 @@ class _PaddockPageState extends State<PaddockPage> {
               driver: driver,
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
-                  builder: (_) =>
-                      DriverDetailPage(driver: driver, season: data.season),
+                  builder: (_) => DriverDetailPage(
+                    driver: driver,
+                    season: data.season,
+                    currentRace: data.nextRace ?? data.races.lastOrNull,
+                  ),
                 ),
               ),
             ),
@@ -152,11 +160,11 @@ class _PaddockPageState extends State<PaddockPage> {
     }
     if (data.constructorStandings.isEmpty) {
       return const [
-        Card(
-          child: Padding(
-            padding: EdgeInsets.all(24),
-            child: Text('当前数据源尚未发布车队积分。'),
-          ),
+        DataStatePanel(
+          key: Key('team-standings-empty'),
+          title: '车队积分待发布',
+          message: '当前数据源尚未返回车队积分，未生成模拟排名。',
+          icon: Icons.groups_outlined,
         ),
       ];
     }
@@ -168,7 +176,11 @@ class _PaddockPageState extends State<PaddockPage> {
             team: team,
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute<void>(
-                builder: (_) => TeamDetailPage(team: team, data: data),
+                builder: (_) => TeamDetailPage(
+                  team: team,
+                  data: data,
+                  currentRace: data.nextRace ?? data.races.lastOrNull,
+                ),
               ),
             ),
           ),
@@ -192,15 +204,15 @@ class _DriverCard extends StatelessWidget {
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       color: scheme.surfaceContainer,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: InkWell(
         onTap: onTap,
-        child: SizedBox(
-          height: 124,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 108),
           child: Row(
             children: [
               Container(width: 4, color: teamColor(driver.constructorId)),
-              const SizedBox(width: 14),
+              const SizedBox(width: 10),
               SizedBox(
                 width: 28,
                 child: Text(
@@ -214,8 +226,8 @@ class _DriverCard extends StatelessWidget {
                 ),
               ),
               SizedBox(
-                width: 72,
-                height: 124,
+                width: 62,
+                height: 108,
                 child: ColoredBox(
                   color: teamColor(driver.constructorId).withAlpha(25),
                   child: NetworkMedia(
@@ -226,7 +238,7 @@ class _DriverCard extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -290,69 +302,76 @@ class _TeamCard extends StatelessWidget {
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       color: scheme.surfaceContainer,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: InkWell(
         onTap: onTap,
-        child: Column(
-          children: [
-            SizedBox(
-              height: 124,
-              width: double.infinity,
-              child: ColoredBox(
-                color: teamColor(team.constructorId).withAlpha(20),
-                child: NetworkMedia(
-                  url: F1MediaCatalog.teamCarImage(
-                    team.constructorId,
-                    width: 640,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 108),
+          child: Row(
+            children: [
+              Container(width: 4, color: teamColor(team.constructorId)),
+              const SizedBox(width: 10),
+              SizedBox(
+                width: 28,
+                child: Text(
+                  '${team.position}',
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                    color: scheme.primary,
+                    fontWeight: FontWeight.w900,
                   ),
-                  fallbackIcon: Icons.directions_car_rounded,
-                  fit: BoxFit.contain,
-                  maxCacheWidth: 720,
                 ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(18, 14, 12, 16),
-              child: Row(
-                children: [
-                  Text(
-                    '${team.position}',
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      color: scheme.primary,
-                      fontWeight: FontWeight.w900,
+              SizedBox(
+                width: 104,
+                height: 84,
+                child: ColoredBox(
+                  color: teamColor(team.constructorId).withAlpha(20),
+                  child: NetworkMedia(
+                    url: F1MediaCatalog.teamCarImage(
+                      team.constructorId,
+                      width: 480,
                     ),
+                    fallbackIcon: Icons.directions_car_rounded,
+                    fit: BoxFit.contain,
+                    maxCacheWidth: 560,
                   ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          teamOfficialName(team),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.titleSmall
-                              ?.copyWith(fontWeight: FontWeight.w900),
-                        ),
-                        const SizedBox(height: 3),
-                        Text(
-                          teamDisplayName(team),
-                          style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(color: scheme.onSurfaceVariant),
-                        ),
-                        Text(
-                          '${team.pointsLabel} 分 · ${team.wins} 胜',
-                          style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(color: scheme.onSurfaceVariant),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const Icon(Icons.chevron_right_rounded),
-                ],
+                ),
               ),
-            ),
-          ],
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      teamOfficialName(team),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.titleSmall
+                          ?.copyWith(fontWeight: FontWeight.w800, height: 1.2),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      teamDisplayName(team),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(color: scheme.onSurfaceVariant),
+                    ),
+                    Text(
+                      '${team.pointsLabel} 分 · ${team.wins} 胜',
+                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                        color: scheme.primary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(Icons.chevron_right_rounded),
+              const SizedBox(width: 8),
+            ],
+          ),
         ),
       ),
     );
@@ -364,12 +383,14 @@ class DriverDetailPage extends StatelessWidget {
     super.key,
     required this.driver,
     required this.season,
-    this.editorialRepository,
+    this.currentRace,
+    this.weekendRepository,
   });
 
   final DriverStanding driver;
   final String season;
-  final DriverEditorialRepository? editorialRepository;
+  final Race? currentRace;
+  final WeekendScheduleRepository? weekendRepository;
 
   @override
   Widget build(BuildContext context) {
@@ -390,47 +411,11 @@ class DriverDetailPage extends StatelessWidget {
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
-                    borderRadius: BorderRadius.circular(26),
+                    borderRadius: BorderRadius.circular(16),
                   ),
                   child: Column(
                     children: [
-                      SizedBox(
-                        height: 300,
-                        width: double.infinity,
-                        child: PageView.builder(
-                          key: const Key('driver-image-gallery'),
-                          physics: const ClampingScrollPhysics(),
-                          allowImplicitScrolling: true,
-                          itemCount: F1MediaCatalog.driverGallery(
-                            driver.driverId,
-                          ).length,
-                          itemBuilder: (context, index) => GestureDetector(
-                            key: Key('driver-image-$index'),
-                            onTap: () => openMediaViewer(
-                              context,
-                              F1MediaCatalog.driverGallery(
-                                driver.driverId,
-                                fullResolution: true,
-                              ),
-                              initialIndex: index,
-                            ),
-                            child: NetworkMedia(
-                              url: F1MediaCatalog.driverGallery(
-                                driver.driverId,
-                              )[index],
-                              fallbackIcon: Icons.person_rounded,
-                              fit: BoxFit.contain,
-                              alignment: Alignment.bottomCenter,
-                            ),
-                          ),
-                        ),
-                      ),
-                      Text(
-                        '左右滑动查看 2 张 Formula 1 官方图片',
-                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
-                      ),
+                      DriverPhotoCarousel(driverId: driver.driverId),
                       Padding(
                         padding: const EdgeInsets.fromLTRB(22, 8, 22, 22),
                         child: Row(
@@ -487,12 +472,14 @@ class DriverDetailPage extends StatelessWidget {
                     ('分站冠军', '${driver.wins}'),
                   ],
                 ),
+                if (currentRace != null) ...[
+                  const SizedBox(height: 24),
+                  WeekendTrackSnapshot(
+                    race: currentRace!,
+                    repository: weekendRepository,
+                  ),
+                ],
                 const SizedBox(height: 24),
-                DriverEditorialGallery(
-                  driverId: driver.driverId,
-                  repository: editorialRepository,
-                ),
-                const SizedBox(height: 20),
                 _InfoList(
                   entries: [
                     (
@@ -529,10 +516,18 @@ class DriverDetailPage extends StatelessWidget {
 }
 
 class TeamDetailPage extends StatelessWidget {
-  const TeamDetailPage({super.key, required this.team, required this.data});
+  const TeamDetailPage({
+    super.key,
+    required this.team,
+    required this.data,
+    this.currentRace,
+    this.weekendRepository,
+  });
 
   final ConstructorStanding team;
   final SeasonData data;
+  final Race? currentRace;
+  final WeekendScheduleRepository? weekendRepository;
 
   @override
   Widget build(BuildContext context) {
@@ -551,19 +546,14 @@ class TeamDetailPage extends StatelessWidget {
                   padding: const EdgeInsets.all(18),
                   decoration: BoxDecoration(
                     color: color.withAlpha(25),
-                    borderRadius: BorderRadius.circular(26),
+                    borderRadius: BorderRadius.circular(16),
                     border: Border.all(color: color.withAlpha(80)),
                   ),
                   child: Column(
                     children: [
-                      SizedBox(
+                      TeamPhotoCarousel(
+                        constructorId: team.constructorId,
                         height: 220,
-                        width: double.infinity,
-                        child: NetworkMedia(
-                          url: F1MediaCatalog.teamCarImage(team.constructorId),
-                          fallbackIcon: Icons.directions_car_rounded,
-                          fit: BoxFit.contain,
-                        ),
                       ),
                       Text(
                         teamOfficialName(team),
@@ -590,6 +580,13 @@ class TeamDetailPage extends StatelessWidget {
                     ('分站冠军', '${team.wins}'),
                   ],
                 ),
+                if (currentRace != null) ...[
+                  const SizedBox(height: 24),
+                  WeekendTrackSnapshot(
+                    race: currentRace!,
+                    repository: weekendRepository,
+                  ),
+                ],
                 const SizedBox(height: 22),
                 _InfoList(
                   entries: [
@@ -615,7 +612,11 @@ class TeamDetailPage extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   for (final driver in roster.currentDrivers)
-                    _TeamDriverCard(driver: driver, season: data.season),
+                    _TeamDriverCard(
+                      driver: driver,
+                      season: data.season,
+                      currentRace: currentRace,
+                    ),
                 ],
                 if (roster.otherSeasonEntries.isNotEmpty) ...[
                   const SizedBox(height: 24),
@@ -632,6 +633,7 @@ class TeamDetailPage extends StatelessWidget {
                     _TeamDriverCard(
                       driver: driver,
                       season: data.season,
+                      currentRace: currentRace,
                       appearanceNote:
                           roster.noteFor(driver.driverId) ??
                           '赛季内曾代表该队参赛，非当前正式阵容。',
@@ -668,11 +670,13 @@ class _TeamDriverCard extends StatelessWidget {
   const _TeamDriverCard({
     required this.driver,
     required this.season,
+    this.currentRace,
     this.appearanceNote,
   });
 
   final DriverStanding driver;
   final String season;
+  final Race? currentRace;
   final String? appearanceNote;
 
   @override
@@ -690,7 +694,11 @@ class _TeamDriverCard extends StatelessWidget {
         trailing: const Icon(Icons.chevron_right_rounded),
         onTap: () => Navigator.of(context).push(
           MaterialPageRoute<void>(
-            builder: (_) => DriverDetailPage(driver: driver, season: season),
+            builder: (_) => DriverDetailPage(
+              driver: driver,
+              season: season,
+              currentRace: currentRace,
+            ),
           ),
         ),
       ),

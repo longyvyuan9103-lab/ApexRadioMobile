@@ -18,10 +18,16 @@ void main() {
 
     expect(find.byKey(const Key('home-title')), findsOneWidget);
     expect(find.byKey(const Key('home-featured-race')), findsOneWidget);
+    expect(find.byKey(const Key('featured-race-photo')), findsOneWidget);
     expect(find.text('近期大奖赛'), findsNothing);
     expect(find.text('在线数据'), findsOneWidget);
     expect(find.text('大奖赛周末'), findsOneWidget);
     expect(find.text('F1 围场新闻'), findsOneWidget);
+    await tester.drag(
+      find.byType(CustomScrollView).first,
+      const Offset(0, -500),
+    );
+    await tester.pumpAndSettle();
     expect(find.text('中文：Test paddock news'), findsOneWidget);
     expect(
       find.text('中文：A real RSS summary returned by the fake repository.'),
@@ -43,13 +49,24 @@ void main() {
     await tester.tap(find.text('待赛'));
     await tester.pumpAndSettle();
     expect(find.text('澳大利亚大奖赛'), findsNothing);
-    expect(find.text('阿布扎比大奖赛'), findsOneWidget);
+    expect(find.textContaining('阿布扎比大奖赛', findRichText: true), findsOneWidget);
 
-    await tester.tap(find.text('阿布扎比大奖赛'));
+    await tester.tap(find.textContaining('阿布扎比大奖赛', findRichText: true));
     await tester.pumpAndSettle();
     expect(find.text('大奖赛周末阶段'), findsOneWidget);
     expect(find.text('第二次练习'), findsOneWidget);
     expect(find.textContaining('赛程与经纬度：Jolpica F1'), findsOneWidget);
+  });
+
+  testWidgets('赛程卡压缩高度并显示细化后的真实赛道轮廓', (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('赛程'));
+    await tester.pumpAndSettle();
+
+    final firstRace = find.byKey(const Key('schedule-race-1'));
+    expect(firstRace, findsOneWidget);
+    expect(tester.getSize(firstRace).height, lessThanOrEqualTo(100));
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('网络失败显示错误，重试后恢复真实赛程', (tester) async {

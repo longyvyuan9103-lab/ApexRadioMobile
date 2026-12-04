@@ -1,4 +1,6 @@
 import 'package:apex_radio/data/circuit_catalog.dart';
+import 'package:apex_radio/data/race_header_images.dart';
+import 'package:apex_radio/widgets/apex_backdrop.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:network_image_mock/network_image_mock.dart';
@@ -11,8 +13,17 @@ void main() {
     final races = FakeRaceRepository();
     final news = FakeNewsRepository();
     await pumpApp(tester, raceRepository: races, newsRepository: news);
+    final theme = Theme.of(tester.element(find.byType(Scaffold).first));
+    expect(theme.colorScheme.primary, const Color(0xFF35D6CE));
+    expect(theme.scaffoldBackgroundColor, Colors.transparent);
+    expect(find.byType(ApexBackdrop), findsOneWidget);
     expect(races.callCount, 1);
     expect(news.callCount, 1);
+    await tester.drag(
+      find.byType(CustomScrollView).first,
+      const Offset(0, -500),
+    );
+    await tester.pumpAndSettle();
     expect(find.text('中文：Test paddock news'), findsOneWidget);
     expect(find.byType(Scrollbar), findsWidgets);
 
@@ -69,13 +80,44 @@ void main() {
     }),
   );
 
+  testWidgets(
+    '排名卡在 320 宽与 1.4 倍字号下保持可读并可切换',
+    (tester) => mockNetworkImagesFor(() async {
+      tester.view.physicalSize = const Size(320, 800);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 1.4;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+      await pumpApp(tester);
+      await tester.tap(find.text('排名'));
+      await tester.pumpAndSettle();
+
+      final driverCard = find.byKey(const Key('driver-standing-antonelli'));
+      expect(driverCard, findsOneWidget);
+      expect(tester.getSize(driverCard).height, greaterThanOrEqualTo(108));
+      expect(tester.takeException(), isNull);
+
+      await tester.tap(find.text('车队排名'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('team-standing-mercedes')), findsOneWidget);
+      expect(
+        find.text('Mercedes-AMG PETRONAS Formula One Team'),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    }),
+  );
+
   testWidgets('赛道详情展示轮廓、坐标和官方技术参数', (tester) async {
     await pumpApp(tester);
     await tester.tap(find.text('赛程'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('待赛'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('阿布扎比大奖赛'));
+    expect(find.byKey(const Key('race-photo-23')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('schedule-race-23')));
     await tester.pumpAndSettle();
     expect(find.text('Formula 1 官方彩色赛道图 · 弯角与区域以原图标识为准'), findsOneWidget);
     expect(find.byKey(const Key('circuit-race-lap-record')), findsOneWidget);
@@ -119,6 +161,11 @@ void main() {
       expect(facts.laps, greaterThan(0));
       expect(facts.raceDistanceKm, greaterThan(0));
       expect(facts.officialUrl, startsWith('https://www.formula1.com/'));
+      expect(
+        raceHeaderImage(id),
+        startsWith('https://media.formula1.com/'),
+        reason: id,
+      );
     }
     expect(circuitFactsFor('unknown'), isNull);
   });
