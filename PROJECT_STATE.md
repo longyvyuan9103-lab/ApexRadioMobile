@@ -1,6 +1,6 @@
 # Apex Radio 项目状态
 
-更新时间：2026-12-03
+更新时间：2026-12-07
 
 ## 当前阶段与目标
 
@@ -8,7 +8,7 @@
 
 当前正式 App 底部四栏仍为“首页、赛程、排名、TR 工作台”。赛程页右上角新增“历年赛季”入口，支持用户主动准备 F1DB、赛季选择、冠军、分站列表、分站摘要和正赛成绩；没有增加第五个栏目，也没有提前执行 Gemini 视觉 redesign。
 
-本轮又完成赛事／赛道／车手／车队中文副标题、紧凑成绩行和固定车手列。最终静态分析无问题，110／110 自动化测试通过；固定列已在指定模拟器用真实 F1DB 成绩完成横滑复验。重要阶段独立复核、物理真机、现代 Android 多版本和 Release 仍未完成。
+本轮完成日历与提醒模块的服务层修复：`CalendarService.syncSchedule` 现在会在赛程改期后按新赛程重算本地提醒的触发时间，并修正了「只开启提醒的订阅会被写入系统日历事件」等两处同步缺陷。最终静态分析无问题，**217／217** 自动化测试通过，其中日历与提醒专项 **75** 项（217 含 75，不重复相加）。Release 签名已与 Debug 彻底分离，提醒归属修复已落地；生产调用流程接入、物理真机、现代 Android 多版本和重要阶段独立复核仍未完成。
 
 ## 当前功能与架构
 
@@ -79,21 +79,36 @@
 - 正式 `pubspec.yaml` 不注册大型 F1DB Asset；正式历年模块使用用户主动准备的应用数据库副本。
 - 生产自动更新、断点续传、诊断 ZIP／旧库备份清理策略仍未完成或冻结。
 
+## 日历与提醒：赛程变更后的提醒重算
+
+- `CalendarService.syncSchedule(SeasonData)` 在赛程差异比对之后调用新增的 `_reconcileReminders`，把本地提醒的触发时刻移到新的开赛时间。
+- 触发时刻按提醒记录自身的 `rule` 与 `leadMinutes` 套用新的 `utcStartMillis`，用户选定的提前量保持不变；没有记录时用订阅自身的规则新建。
+- 新触发时刻与已有记录一致时直接跳过，重复同步不会重复安排闹钟。
+- 新触发时刻已经过去时取消旧闹钟并把记录标记为 `expired`，不会按旧时刻误响。
+- 同一赛段只保留一个闹钟（`rem:<internalEventId>`）；多个订阅覆盖同一赛段时以已生效的记录为准，结果与数据库行序无关。
+- 修正一：`syncSchedule` 之前不区分订阅是否开启日历，只开启提醒的订阅会被写入系统日历事件；现在按 `calendarEnabled` 分流。
+- 修正二：单个赛段的平台异常（例：日历权限被撤回）之前会中断整轮同步，现在只标记该赛段待重试，其余赛段与提醒照常对账。
+- **尚未接入生产调用流程**：服务层能力已实现并有自动化测试覆盖，但 App 运行时还没有触发 `syncSchedule` 的生产调用方；开机／时区变化后的提醒恢复是 `reschedulePendingReminders` 的另一条路径，不等于赛程变更后的重算。
+- 证据：`test/calendar_schedule_resync_test.dart`（8 项新增用例），以及 `test/calendar_service_test.dart` 的「时间变更会更新已有事件并重排提醒」（原用例名声称重排提醒但从未断言触发时刻，本轮补上）。
+
 ## 最终验证与交付
 
-- `flutter analyze`：`No issues found!`。
-- `flutter test -j 1 --timeout=30s`：110／110 通过，包含名称目录、窄屏中文布局和固定车手列横滑回归。
-- `flutter build apk --debug --target lib/main.dart`：成功。
+- `flutter analyze`：`No issues found! (ran in 71.4s)`（2026-12-07 第一阶段整改轮实跑）。
+- `flutter test`：**217／217** 通过（`All tests passed!`），其中日历与提醒专项 **75** 项（赛程改期重算 8 项 + 提醒归属 4 项）。
+- **构建命令（2026-12-07 21:49 再次更正）**：旧版本写「`flutter build apk --debug` 在本机**必然失败**」，该结论已被**干净克隆**对照实测证伪——干净克隆中 `flutter build apk --debug`（exit 0，89.1 s，219,160,027 B）与 `flutter build apk --release`（exit 0，225.6 s，105,222,895 B）**都成功**，Release 产物 `apksigner verify --print-certs` 退出码 0、证书 SHA-256 `ca465bd0cbacf9117521c5470f8cfdedc6104ec44ff1c58eed0f4d78fcf07e03`，与 `docs/INSTALLATION.md` §5.4 记录值逐字符一致。真实原因是工作副本 `build/` 目录 3.75 GB 的陈旧构建状态（仅清 `build\<模块>\kotlin` 无效），不是源码缺陷，也不是 Flutter / Kotlin 2.4.20 的必然限制。绕开方式按序为：用干净工作树 → 移走整个 `build/` → 兜底 `cd android && gradlew.bat assembleDebug '-Pkotlin.incremental=false' --no-daemon`（PowerShell 5.1 必须给 `-P` 参数加引号）。详见 `docs/INSTALLATION.md` 第 3、5.3、8 节。
 - API 25 x86_64：`adb install -r` 返回 `Success`，真实 F1DB 成绩固定列横滑实测通过，Flutter 日志未报告异常。
-- 当前 APK：`deliverables/ApexRadio-0.1.0-archive-ui-debug.apk`。
-- 大小：231,652,458 字节。
-- SHA-256：`8671b3ab787493cc5aff555f1b50bff5793672344100a6c89215f33fd3894fc2`。
-- 构建产物与交付副本大小、SHA-256 完全一致。
-- 历史 APK 仅作基线保留，不冒充当前源码构建：
+- 当前 APK（构建产物）：`build/app/outputs/flutter-apk/app-debug.apk`。
+- 大小：254,227,776 字节（APP-01 修复轮按修复后源码重建）。
+- SHA-256：`6DB8BA870CB0C5D0ED1CF3E187D80EE110E7CEE59F4BE83F375A07978426DBDE`。
+- 交付副本：`DELIVERY_2026_12_07\apk\ApexRadio-0.1.0-p0-1-debug.apk`，与构建产物逐字节一致（同一 SHA-256；2026-12-07 22:00 复核实测 254,227,776 字节 / `6DB8BA87…`，与记录一致）。
+- **2026-12-07 21:43 该构建产物已被并发会话再次重建为 219,133,643 字节**（535 个条目，只带 x86_64 `libflutter.so`，缺 `lib/arm64-v8a/libflutter.so` 与 `lib/armeabi-v7a/libflutter.so`），**在 ARM 真机上无法启动，不可对外交付**；对外交付仍以交付包内的那份为准。
+- 历史 APK：`deliverables/` 目录已随交付清理，**文件不再存在于磁盘**；下列体积仅供追溯，**不得**再作为「当前 APK」引用：
+  - `ApexRadio-0.1.0-archive-ui-debug.apk`：231,652,458 字节（原「当前 APK」，已废弃）。
   - `ApexRadio-0.1.0-archive-debug.apk`：231,639,081 字节。
   - `ApexRadio-0.1.0-f1db-download-poc-debug.apk`：229,145,874 字节。
   - `ApexRadio-0.1.0-f1db-poc-debug.apk`：245,754,042 字节。
   - `ApexRadio-0.1.0-debug.apk`：231,597,170 字节。
+- 完整清单与逐条处置见 `docs/delivery/phase1-remediation-2026-12-07/PHASE1_BASELINE_FIX_REPORT.md`。
 
 ## 实际开发环境与端口
 
@@ -127,6 +142,7 @@
 - 未实现真实赛道天气、实时比赛／延迟开赛／赛会状态。
 - 未实现 TR 真实播放、音频提取、ASR、TR 音视频离线翻译、生产数据库及核心任务状态机。
 - 未实现赛事磁盘缓存、持久导入列表或跨重启恢复。
+- 日历与提醒的赛程变更同步尚未接入生产调用流程：服务层实现与测试已完成，运行时未触发。
 - 未执行 Release、正式签名、物理真机、现代 Android 多版本、不同真实屏幕、iOS 或完整独立 UI 验收。
 - 当前 Flutter 全局红色主题与既定 Racing Cyan／Orange 品牌方向不一致；最终视觉定稿仍待独立方案评估，但不依赖 Gemini 持续参与。
 - 重要阶段独立复核尚未完成；内部自审不替代独立验收。

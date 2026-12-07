@@ -1,12 +1,12 @@
 # Apex Radio 会话交接
 
-快照日期：2026-12-03
+快照日期：2026-12-07
 
 ## 当前阶段
 
 正式 App 已包含最小历年赛季模块：赛程页入口 → 用户主动准备 F1DB → 赛季选择／冠军／分站 → 分站摘要 → 正赛成绩。本轮新增车手／车队／赛事／赛道英文＋小字中文、紧凑成绩行和固定车手列；没有增加第五个底部栏目，没有执行 Gemini redesign，也没有把独立 POC 当成正式功能。
 
-本轮完成内部自审、静态分析、110／110 自动化测试、正式 `lib/main.dart` Debug 构建和 API 25 x86_64 模拟器实测。真实 F1DB 20 条成绩已验证横滑时车手列固定、其他列移动。当前历年只含正赛；练习、排位、冲刺和生产自动更新未完成。重要阶段独立复核仍未完成。
+本轮完成日历与提醒模块的服务层修复：赛程改期后按新赛程重算本地提醒的触发时间，并修正「只开启提醒的订阅会被写入系统日历事件」等两处同步缺陷。静态分析无问题，**217／217** 自动化测试通过，其中日历与提醒专项 **75** 项（217 含 75，不重复相加）。Release 签名已与 Debug 彻底分离，提醒归属修复已落地。赛程变更同步尚未接入生产调用流程；物理真机和重要阶段独立复核仍未完成。
 
 ## 协作职责
 
@@ -69,14 +69,16 @@
 
 ## 自动化与交付
 
-- `flutter analyze`：No issues found。
-- `flutter test -j 1 --timeout=30s`：110／110。
-- `flutter build apk --debug --target lib/main.dart`：成功。
+- `flutter analyze`：No issues found（2026-12-07 实跑，71.4s）。
+- `flutter test`：**217／217** 通过，其中日历与提醒专项 **75** 项。
+- **构建命令（2026-12-07 21:49 再次更正）**：旧版本写「本机 `flutter build apk --debug` 必然失败」，该结论已被**干净克隆**对照实测证伪——干净克隆中 `flutter build apk --debug`（exit 0，89.1 s）与 `flutter build apk --release`（exit 0，225.6 s）**都成功**，Release 产物签名指纹 `ca465bd0…` 与 `docs/INSTALLATION.md` §5.4 记录值一致。真实原因是工作副本 `build/` 的陈旧构建状态（3.75 GB，仅清 `build\<模块>\kotlin` 无效）。绕开顺序：干净工作树 → 移走整个 `build/` → 兜底 `cd android && gradlew.bat assembleDebug '-Pkotlin.incremental=false' --no-daemon`（`-P` 参数必须加引号）。
 - 最终流式安装异常耗时后取消；`adb install --no-streaming -r` 返回 Success。
-- 当前 APK：`deliverables/ApexRadio-0.1.0-archive-ui-debug.apk`。
-- 字节：231,652,458。
-- SHA-256：`8671b3ab787493cc5aff555f1b50bff5793672344100a6c89215f33fd3894fc2`。
-- 构建产物与交付副本大小、哈希一致。
+- 当前 APK（构建产物）：`build/app/outputs/flutter-apk/app-debug.apk`。
+- 字节：254,227,776（APP-01 修复轮重建）。
+- SHA-256：`6DB8BA870CB0C5D0ED1CF3E187D80EE110E7CEE59F4BE83F375A07978426DBDE`。
+- 交付副本 `DELIVERY_2026_12_07\apk\ApexRadio-0.1.0-p0-1-debug.apk` 与构建产物逐字节一致（2026-12-07 22:00 复核实测 254,227,776 字节 / `6DB8BA87…`）。
+- **该构建产物已于 2026-12-07 21:43 被并发会话重建为 219,133,643 字节**：只带 x86_64 `libflutter.so`，缺 `lib/arm64-v8a/libflutter.so` 与 `lib/armeabi-v7a/libflutter.so`，ARM 真机无法启动，**不可对外交付**。
+- `deliverables/` 目录已随交付清理，其中历史 APK 不再存在于磁盘，仅保留体积记录供追溯。
 - Gemini ZIP 未修改：`ApexRadio-Gemini-Handoff.zip`，SHA-256 `b1f443cb85b8b5785e897e3dc6a86593b4b2dc8a78ccc8427ed21b829665da01`；它是历年模块前的历史快照，不是项目资料的唯一存储位置。
 
 ## 既有功能快照
@@ -101,7 +103,8 @@ export ANDROID_SDK_ROOT="$ANDROID_HOME"
 export PATH="D:\ApexRadio\.tooling\sdk\flutter\bin:$PATH"
 flutter analyze
 env 'PROGRAMFILES(X86)=C:\Program Files (x86)' flutter test -j 1 --timeout=30s
-env 'PROGRAMFILES(X86)=C:\Program Files (x86)' flutter build apk --debug --target lib/main.dart
+# Debug APK：干净工作树里 flutter build apk --debug 可直接成功；工作副本 build/ 陈旧时用 Gradle 直连构建（见下方说明）
+cd android && gradlew.bat assembleDebug '-Pkotlin.incremental=false' --no-daemon
 ```
 
 - 正式 App 入口：`lib/main.dart`。

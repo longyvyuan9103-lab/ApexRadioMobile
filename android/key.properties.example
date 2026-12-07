@@ -1,0 +1,25 @@
+# Template for the local release signing credentials of Apex Radio.
+#
+# Copy this file to android/key.properties and fill in the real values.
+# android/key.properties is ignored by Git and must never be committed,
+# packaged into a delivery archive, printed into a log or shown in a
+# screenshot. Only this placeholder template is tracked.
+#
+# Step 1 - create a keystore OUTSIDE the repository:
+#   keytool -genkeypair -v -keystore <absolute-path>\release.jks -storetype JKS \
+#     -keyalg RSA -keysize 2048 -validity 10000 -alias apexradio \
+#     -dname "CN=Apex Radio, OU=Course Project, O=Apex Radio, L=Beijing, ST=Beijing, C=CN"
+#
+# Step 2 - fill in the four fields below (use forward slashes in storeFile).
+#
+# Step 3 - build:
+#   gradlew.bat assembleRelease '-Pkotlin.incremental=false' --no-daemon
+#
+# storeFile: absolute path of the release keystore.
+storeFile=/absolute/path/to/release.jks
+# storePassword: the keystore store password.
+storePassword=<store-password>
+# keyAlias: the alias inside the keystore.
+keyAlias=apexradio
+# keyPassword: the password of the key inside the keystore.
+keyPassword=<key-password>

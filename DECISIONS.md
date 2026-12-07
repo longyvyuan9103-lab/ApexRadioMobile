@@ -260,3 +260,186 @@
 - 文档与资料：正式采纳的设计决策必须写入 Apex Radio 自身 `DECISIONS.md`、`PROJECT_STATE.md` 等文件，不得只存在于外部会话或交接包。既有 Gemini ZIP 保留为历史快照，不随本次职责修订重打包。
 - 数据保护：所有外部账号只接收完成具体任务所需的最小化、脱敏资料，不上传 API Key、Token、密码、私钥、无关源码或无关个人数据；不对第三方服务的数据保存或训练策略作无证据断言。
 - 实施边界：本次只对 `AGENTS.md`、Gemini 工作边界和正式状态文件做最小必要修订，没有重建规则体系、修改历史候选包或开始下一阶段 Flutter 功能实现。
+## D-023：赛程变更后按新赛程重算提醒触发时间，并同步 PPT 与项目口径
+
+日期：2026-12-07
+
+- 背景：`CalendarService.syncSchedule` 已有赛程差异比对与系统日历事件更新逻辑，但一直没有生产调用方；`reschedulePendingReminders` 复用库中已存的触发时刻，只服务开机与时区变化路径，同样不按新赛程重算。赛程改期后，本地提醒仍按旧时刻触发。
+- 决策：在 `syncSchedule` 末尾新增 `_reconcileReminders`，按新赛程重算本地提醒触发时刻。触发时刻使用提醒记录自身的 `rule`／`leadMinutes` 套用新的 `utcStartMillis`，用户选定的提前量保持不变；没有记录时用订阅自身的规则新建；同一赛段只保留一个闹钟，多个订阅覆盖时以已生效的记录为准。
+- 幂等与边界：新触发时刻与已有记录一致时直接跳过，重复同步不重复安排闹钟；新触发时刻已过去时取消旧闹钟并标记 `expired`；单个赛段的平台异常只标记该赛段待重试，不中断整轮同步。
+- 附带修正：`syncSchedule` 之前不区分订阅是否开启日历，只开启提醒的订阅会被写入系统日历事件，现按 `calendarEnabled` 分流；日历事件被用户手动修改并选择保留时仍不覆盖。
+- 事实边界：服务层实现与自动化测试已完成，但 App 运行时仍没有触发 `syncSchedule` 的生产调用方，因此「赛程变更同步」不得描述为已上线能力。开机后的提醒恢复是 `reschedulePendingReminders` 的另一条路径，不得等同于赛程变更后的重算。
+- 展示口径：课程展示 PPT 第 5 页补充 Flutter 与 Android Kotlin 的调用链和三个原生模块的职责，第 6 页架构改为四层职责边界；影响判断见交付目录 `PPT_IMPACT_CHECK.md`。
+- 验证：`flutter analyze` 无问题；`flutter test` 213／213 通过，其中日历与提醒专项 71 项。新增 `test/calendar_schedule_resync_test.dart` 8 项用例，并为原有「时间变更会更新已有事件并重排提醒」补上触发时刻断言（该用例此前从未断言提醒触发时刻）。
+- 边界：未执行 Release 签名、物理真机验证和重要阶段独立复核；未提交、推送或重写 Git 历史。
+
+## D-024：交付基线以当前实际产物为准，废弃指向已删除 APK 的引用
+
+日期：2026-12-07
+
+- 背景：独立复核发现 `PROJECT_STATE.md`、`SESSION_HANDOFF.md`、`README.md` 仍把已随交付清理的 `deliverables/ApexRadio-0.1.0-archive-ui-debug.apk`（231,652,458 字节）当作「当前 APK」，并称 `flutter build apk --debug` 成功；本轮实跑证明该命令在本机必然失败。
+- 决策：交付基线统一为**当前实际产物**：`build/app/outputs/flutter-apk/app-debug.apk`，254,227,021 字节，SHA-256 `3246A472568C28A6FF3ADF9FD802C74CD4DF1D4EC9AD788F4A259CB1E9E016D6`；交付副本 `DELIVERY_2026_12_07/apk/ApexRadio-0.1.0-p0-1-debug.apk` 与之逐字节一致。历史 APK 的体积记录保留在原处并标注「文件已不在磁盘，仅供追溯」，不再充当当前基线。
+- 构建命令：唯一有效的构建方式是 `cd android && gradlew.bat assembleDebug '-Pkotlin.incremental=false' --no-daemon`；失败原因是 Kotlin 2.4.20 增量编译缓存 `Could not close incremental caches`，已用对照实验证明与 Flutter、Gradle daemon 均无关，`-Pkotlin.incremental.useClasspathSnapshot=false` 无效。
+- 处置原则：当前状态文档（`PROJECT_STATE.md`、`SESSION_HANDOFF.md`、`README.md`、`docs/INSTALLATION.md`）直接更正；历史记录（`DECISIONS.md` 既往条目、`docs/verification/**`、`docs/ai-handoff/**`）**保持原文不改写**，逐条登记在 `docs/delivery/phase1-remediation-2026-12-07/PHASE1_BASELINE_FIX_REPORT.md` 的引用清单中，避免篡改历史。
+- 边界：未修改原始 PPT 交付版本，未重新打包既有 ZIP，未执行任何 Git 操作。
+
+## D-025：Release 签名与 Debug 彻底分离
+
+日期：2026-12-07
+- 背景：`android/app/build.gradle.kts` 此前让 Release 复用 Debug 签名，产物无法分发，也无法与已安装的 debug 包区分。
+- 决策：新增 `signingConfigs.create("release")`，全部取值来自仓库外的 `android/key.properties`；仓库只保留占位模板 `android/key.properties.example`；`key.properties`、`*.jks`、`*.keystore` 已被 Git 忽略。**Release 不回退到调试签名**：`key.properties` 缺失时构建任务在图就绪阶段显式失败并给出指引。Debug 签名配置未改动。
+- 边界：本轮未构建正式发布包，也未把任何真实密钥写入仓库、交付包、文档或日志。密钥生成步骤与校验命令写在 `docs/INSTALLATION.md` 第 5 节。
+
+## D-026：本地闹钟的归属按「其它开启提醒的订阅」判定
+
+日期：2026-12-07
+- 背景：取消订阅时只判断「是否还有别的订阅覆盖该赛段」，不判断那个订阅是否真的开启了提醒，导致只开日历的订阅能让孤儿闹钟存活。
+- 决策：新增 `_anotherSubscriptionKeepsReminder(internalEventId, subscriptionId)`，只有当**没有任何其它 `reminderEnabled` 且未取消**的订阅覆盖该赛段时才取消闹钟；`cancelSubscription` 与 `_cancelRemindersOf` 两条路径统一使用它。
+- 验证：新增 `test/calendar_reminder_ownership_test.dart`（4 项）；2026-12-07 实跑 `flutter analyze` 无问题、`flutter test` 217／217 通过，其中日历与提醒专项 75 项。
+- 边界：本决策只解决「取消后不留孤儿闹钟」；多订阅之间的**规则归属**（谁决定提前量）仍按 D-027 的设计结论留待下一批实施。
+
+## D-027：多订阅提醒规则与闹钟自愈机制的设计结论
+
+日期：2026-12-07
+- 背景：独立复核指出多订阅同赛段时按 `subscriptionId` 字典序取首个订阅的规则，属于不可解释的静默覆盖；同时数据库、SharedPreferences 影子副本与系统闹钟三者之间没有一致性校验与自愈。
+- 设计结论（**本轮只完成设计，未实施**）：
+  1. 提醒规则采用「赛段级合并 + 显式优先的归属选举 + 单一闹钟 + 来源可解释」：候选为所有 `reminderEnabled` 且未取消的订阅，按「用户显式设置 > 订阅粒度更细 > 最近设置 > subscriptionId 兜底」排序，胜者决定触发时刻；
+  2. 数据库是唯一事实来源，SharedPreferences 影子副本降级为缓存；自愈改为「按数据库期望态无条件重建 + 取消墓碑集合」，因为 `AlarmManager` 没有枚举已排期闹钟的公开接口；
+  3. 需要的结构调整：schema v4（`subscription` 增显式标记与设置时间、`reminder` 增归属与来源、新增 `reminder_tombstone` 表）。
+- 事实边界：`syncSchedule` 仍**没有生产调用方**；生产接入方案见 `docs/delivery/phase1-remediation-2026-12-07/PRODUCTION_WIRING_PLAN.md`，本轮未修改 `lib/pages/**`。
+- 文档：`REMINDER_PRODUCT_RULES.md`、`REMINDER_SELF_HEALING_DESIGN.md`、`ORPHAN_ALARM_FIX_PLAN.md`、`REMINDER_TEST_PLAN.md`。
+
+
+## D-028：APP-01 修复轮后的交付基线更新
+
+日期：2026-12-07
+- 背景：D-026 实施 APP-01 后，Debug APK 已按修复后的源码重建，产物哈希随之变化；D-024 记录的基线（254,227,021 字节 / `3246A472…`）是 APP-01 **修复前**的产物。
+- 决策：当前交付基线更新为 **254,227,776 字节，SHA-256 `6DB8BA870CB0C5D0ED1CF3E187D80EE110E7CEE59F4BE83F375A07978426DBDE`**；
+  `PROJECT_STATE.md`、`SESSION_HANDOFF.md`、`README.md`、`docs/API_CONTRACT.md` 四份**当前状态文档**同步更新；
+  D-024 及既往条目按既有原则**保持原文不改写**。
+- 产物证据：交付副本 `DELIVERY_2026_12_07/apk/ApexRadio-0.1.0-p0-1-debug.apk` 与构建产物逐字节一致；
+  APK 的 `kernel_blob.bin` 内含 `_anotherSubscriptionKeepsReminder`，可证修复已进入产物；
+  模拟器安装返回 `Success`、`topResumedActivity=dev.apexradio.apex_radio/.MainActivity`、logcat 无 `FATAL EXCEPTION` 与 `E/flutter`。
+- 清单：交付包的有效清单为 `SHA256SUMS_revised_2026-12-07.txt`；`SHA256SUMS.txt` 仍为第一阶段交付时点的历史清单，按原样保留、不改写。
+- 归档：`ApexRadio_DELIVERY_2026_12_07.zip` 为不可变 v1 归档（APP-01 修复前状态），**未覆盖、未改写**；
+  另行生成 `ApexRadio_DELIVERY_2026_12_07_v2.zip`（APP-01 修复后状态）。
+- 边界：**未改动课程展示 PPT** —— PPT 第 7 页数据卡仍为 213 / 71，与 APP 侧 217 / 75 存在口径差异，
+  需在下一版 PPT 统一，本轮不擅自改图。未执行任何 Git 操作，未生成任何真实签名密钥。
+
+## D-029：PPT 第 7 页测试计数与 APP 侧口径统一，发布 v3 交付归档
+
+日期：2026-12-07
+
+- 背景：D-028 记录了 APP-01 修复轮后的基线，并明确记录了口径差异 —— APP 侧全量测试 217／日历专项 75，
+  而 PPT 第 7 页数据卡仍为 213／71。本轮用户授权把该差异转尽。
+- 决策：PPT 第 7 页数据卡由 **213／71** 更新为 **217／75**（完整口径：217 项全量测试全部通过，
+  其中 75 项是日历与提醒专项，包含在 217 项之内）；第 7 页演讲备注同步修正。
+- 变更范围：**仅第 7 页数据卡与第 7 页备注**；P01–P06、P08 的 PNG 与上一版逐字节相同（SHA-256 比对 7/7 一致）。
+- 产物：PPTX 13,096,806 字节 / `0A77C39D110AAE033447B1E19E6D587BAA4FC641D4319EB5367E7C6AF52E7473`；
+  PDF 4,485,491 字节 / `53373BE68EBC72A4CFAE1CDF76A86B2B113CBCE6FCEE30AB995DCAB824E37EE8`；
+  8 页 PNG 与逐页对比图已刷新。
+- 验证：`flutter test` 217／217、日历与提醒专项 75／75 通过；`_geocheck.py` → `TOTAL ISSUES: 0`；
+  PPTX 内 `ppt/slides/slide7.xml` 文本层含「217」「75」且全篇无「213」残留；PDF 文本层提取同样含「217」「75」且无「213」。
+- 清单与归档：历史清单 `SHA256SUMS.txt` 按原样保留、不改写；当前有效清单仍为 `SHA256SUMS_revised_2026-12-07.txt`。
+  `ApexRadio_DELIVERY_2026_12_07.zip`（v1）与 `ApexRadio_DELIVERY_2026_12_07_v2.zip`（v2）保持原样、未被覆盖；
+  另行生成 `ApexRadio_DELIVERY_2026_12_07_v3.zip`。
+- 边界：V2.1 基线目录与原始 PPT 交付版本未改动；未执行任何 Git 操作，未生成任何真实签名密钥。
+## D-030：v2 交付归档被并发会话重新打包的事实记录与口径修正
+
+日期：2026-12-07
+
+- 背景：D-029 记录第三轮 PPT 口径统一并声明「v1、v2 归档保持原样、未被覆盖」。本轮末段核验时发现该声明已不成立：
+  `ApexRadio_DELIVERY_2026_12_07_v2.zip` 的修改时间为 **2026-12-07 21:23:58**，与 D-029 记录的原始值不符。
+- 观测到的实际状态：
+  - v1 `ApexRadio_DELIVERY_2026_12_07.zip`：112,971,164 字节 / `3FA2281928115014F23F89DAB8298BBDF39C995BA302ED4F7A9714F9C48CBF0C`，修改时间 18:08:33 —— **未变**。
+  - v2 `ApexRadio_DELIVERY_2026_12_07_v2.zip`：**已被重新打包**，现为 112,991,843 字节 / `9208EF61D18D6BB52C8200A92A9BBE187CAA106DFE195E52B77F93DFB91681DE`，23 条目，
+    包内清单自校验 22/22 通过，`testzip()` 通过；包内含第三轮文档与 D-029，但**不含** `ppt/` 目录。
+  - D-029 记录的 v2 原始值（112,988,423 字节 / `7429B5E5FCEA47D737FA7931B27B6C1D3D40B74DC213F2F5ADF7FFFEFA269C9F`）
+    **字节已不可恢复**：已在 `ApexRadio_PPT_Project`、`D:\ApexRadio`、`C:\Users\Lenovo\Desktop`、`C:\Users\Lenovo\Downloads`
+    四棵目录树内按哈希全盘检索，未找到任何副本。
+- 定性：本次重新打包由**并发会话**在本轮末段完成，不是本轮 PPT 更新的组成部分；本轮**未**主动重打包 v2，
+  也**未**删除任何文件以促成该结果。本轮对其采取的处置是：**不再改动 v2**（不重新打包、不删除），
+  并把事实如实写进交付包与复核目录的文档。
+- 口径修正：D-029 中「v1、v2 归档保持原样、未被覆盖」一句**按本条修正为**——v1 未变；v2 已被并发会话重新打包，
+  其当前哈希为 `9208EF61…`，原始哈希 `7429B5E5…` 的字节不可恢复。**D-029 条目本身按既有原则不改写**，以本条追加修正。
+- 当前有效归档：**v3** `ApexRadio_DELIVERY_2026_12_07_v3.zip`（含 `ppt/` 目录的 PPT 交付件、当前文档与当前清单）。
+- 边界：未执行任何 Git 操作，未生成真实签名密钥，未改动原始 V2.1 PPT 基准。
+## D-031：交付包 source/ 快照的时点约定——与 D 盘工作副本的后续分叉
+
+日期：2026-12-07
+
+- 背景：本轮第三轮（PPT 计数统一 + v3 打包）进行期间，**并发会话**在 `D:\ApexRadio` 上继续推进了
+  Release 独立签名与「提醒已触发回报」功能。本轮末段核对时，D 盘工作副本已与本交付包的 `source/` 快照分叉。
+- 分叉事实（实测哈希）：
+
+  | 文件 | 交付包 `source/`（= 已交付 APK 的对应源码） | D 盘工作副本（并发会话推进后） |
+  |---|---|---|
+  | `lib/data/calendar_service.dart` | 58,152 B / `2BE8ADD992FDF90E9EF0DE4DA6DE185D2B55D5C4C03B0A2485620170502A27DD` | 59,228 B / `25350070004AD7437B02…`（新增 `markReminderFired` 与 `onReminderFired` 回调） |
+  | `docs/API_CONTRACT.md` | 14,475 B / `E1983CFCF15C983A…`（DRAFT v0.6） | 16,717 B / `5130D412C945…`（DRAFT v0.7，新增第 7 节「本地提醒平台通道契约」） |
+  | `docs/INSTALLATION.md` | 7,994 B / `4AA7A2AFD14A1B9A…` | 11,033 B / `B3397F8797EBB980…`（新增 release 两步打包与证书指纹实测记录） |
+  | `DECISIONS.md` | 46,937 B / `E1EE93B2807E2FCF…` | 同左（D-030 追加后一致） |
+  | 其余 6 个文件 | — | 与 D 盘逐字节一致 |
+
+  D 盘另有**新增**文件 `test/calendar_reminder_fired_test.dart`（5 项用例，21:30:27 新建），
+  `D:\ApexRadio\build\app\outputs\flutter-apk\app-debug.apk` 已由并发会话重建（观测时点 21:26:50 为 254,227,776 B / `3CD32E7FD5838243...`，
+  其后又于 21:33 重建为 254,229,966 B / `315893A5458CA61A...`，与并发会话的
+  `REVIEW_2026_12_07\REMINDER_FIRED_CARD_2026_12_07.md` 记录一致），与本包交付的
+  `6DB8BA870CB0C5D0ED1CF3E187D80EE110E7CEE59F4BE83F375A07978426DBDE` **不同**。
+  按 `test/` 目录静态统计，D 盘现有 222 项测试声明、其中 `calendar_*` 8 个文件合计 80 项；
+  也就是说**并发会话推进后的 D 盘测试数已不再是 217／75**。
+- 决策：**交付包 `source/` 保持在「已交付 APK + 217／75 口径」对应的状态，不追同步发会话的进行中改动。**
+  理由：
+  1. 交付包的 APK、`source/`、清单、PPT 第 7 页数据卡（217 / 75）与测试报告必须**互相自洽**；
+     若把尚未构建进本包 APK、且把测试数推到 222／80 的进行中改动并入 `source/`，
+     交付包会自相矛盾（源码 ≠ APK、文档 217/75 ≠ 源码 222/80），比「快照滞后」更糟。
+  2. 并发会话的改动**尚未完成验收**：新 APK 未在本轮做安装启动冒烟，新增的
+     `calendar_reminder_fired_test.dart` 未在本轮实跑汇总计数。
+  3. 本轮任务范围是 PPT 计数统一与 v3 发布；**不擅自修改当前交付版本**的约定在此同样适用。
+- 分叉的处置方式：**显式记录，不掩盖**。见交付包 `05-版本信息与校验.md` 第 6 节
+  「本包快照与 D 盘工作副本的分叉说明」与本条。上层约定「`source/` 与 D 盘逐字节一致」
+  在此**按本条修正为**：`source/` 与「已交付 APK 所对应的 D 盘源码状态」逐字节一致；
+  D 盘其后续的改动不自动并入本包。
+- 边界：未修改 D 盘任何源码；未重新构建本包的 APK；未把并发会话的进行中改动写入交付包；
+  未执行任何 Git 操作，未生成真实签名密钥。
+
+## D-032：Release 签名在干净克隆中复现成功，并更正「flutter build apk 必然失败」的旧口径
+
+日期：2026-12-07
+
+- 背景：D-024 记录「`flutter build apk --debug` 在本机必然失败（Kotlin 2.4.20 增量编译缓存 `Could not close incremental caches`）」，D-025 完成 Release 与 Debug 签名分离。2026-12-07 21:43–21:49 在**干净克隆**（git clone + 应用工作区 diff + 复制未跟踪文件 + 逐字节覆盖，649/649 源文件 SHA-256 逐字节一致）中对照实测：`flutter build apk --debug`（exit 0，89.1 s）与 `flutter build apk --release`（exit 0，225.6 s）**均成功**，D-024 的「必然失败」结论被证伪。真实原因是工作副本 `build/` 目录 3.75 GB 的陈旧构建状态（仅清 `build\<模块>\kotlin` 无效，实测复发），不是源码缺陷，也不是 Flutter 或 Kotlin 2.4.20 的必然限制。
+- 决策：按 D-024 的处置原则（当前状态文档直接更正、历史条目不改写），更正 `docs/INSTALLATION.md`（§2、§3、§4、§5.3、§5.4、§5.6、§7，并新增 §8 干净克隆复现记录）、`PROJECT_STATE.md`、`SESSION_HANDOFF.md` 中的同一措辞；D-024 及其既往条目**保持原文不改写**。新的构建口径为：干净工作树 → 移走整个 `build/` → 兜底 `-Pkotlin.incremental=false`。
+- 新增交付风险登记：工作副本 21:43 重建的 `build/app/outputs/flutter-apk/app-debug.apk`（219,133,643 B，535 个条目）只带 x86_64 `libflutter.so`，缺 `lib/arm64-v8a/libflutter.so` 与 `lib/armeabi-v7a/libflutter.so`，**在 ARM 真机上无法启动，不可对外交付**；交付包内 `apk/ApexRadio-0.1.0-p0-1-debug.apk`（254,227,776 B / `6DB8BA870CB0C5D0ED1CF3E187D80EE110E7CEE59F4BE83F375A07978426DBDE`，538 个条目、三 ABI 齐全）不受影响。
+- 验证：干净克隆 `flutter pub get` → `Got dependencies!`；`flutter build apk --release` 产物 105,222,895 B，SHA-256 `06E0C87FAC9F458A6353029F51E86158DA5CA89CC15D1B9FAD5AF42C18DC202B`；`apksigner verify --print-certs` **退出码 0**，证书 `CN=Apex Radio`，SHA-256 `ca465bd0cbacf9117521c5470f8cfdedc6104ec44ff1c58eed0f4d78fcf07e03`，与 `docs/INSTALLATION.md` §5.4 记录值**逐字符一致**；干净克隆 `apk/release` 路线与工作副本 `apk/release` 路线的指纹同为 `ca465bd0…`；干净克隆 `git status` 仅 `?? android/key.properties.example`，`android/key.properties` 命中 `android/.gitignore:12`；release keystore 生成在仓库之外，口令只写入被忽略的 `android/key.properties`。
+- 凭证卫生（2026-12-07 22:10）：复现完成后已把干净克隆内的 `android/key.properties` 副本（含明文口令）用可恢复删除移入回收站，克隆目录不再保留明文口令。全量复查结果：APP 仓库工作副本中仅 `android/key.properties` 本体含明文口令；Git 全历史／全对象、PPT 工作区（含交付目录、审查包与 `03_Work` 暂存区，2,181 个文件）、三个交付 ZIP 的全部条目（19／23／43）命中均为 **0**；交付目录与三个 ZIP 内均无 `key.properties`、`*.jks`、`*.keystore`。
+- 边界：Release APK 仍未做真机安装与运行验证；`android/gradlew`、`android/gradlew.bat`、`android/gradle/wrapper/gradle-wrapper.jar` 与 `android/local.properties` **未被 Git 跟踪**，裸 `git clone` 不能直接构建（是否纳入版本管理待定）；未执行 `git add` / `commit` / `push` / `reset` 等任何 Git 操作；未改动交付包与 PPT。
+
+
+## D-033：PPT 第 6 页演讲备注的层数口径修正（三层 → 四层）与 v4 交付归档
+
+日期：2026-12-07
+
+- 背景：第二轮起 PPT 第 6 页已改为**四层职责架构**（界面与业务层 / 通信层 / 原生层 / 系统能力层），
+  但 `Static_Version_V2_1\PPT_FINAL_SPEECH.md` 的第 6 页演讲备注仍沿用 V2.1 基线的「整体分三层」，
+  讲稿与页面自相矛盾：照备注讲会把已改成的四层说成三层。复核轮 `PPT_REVIEW.md` 亦把
+  「演讲稿与页面口径不一致」列为待处理项。
+- 决策：在 `03_Work\ro1\build_ro.py` 的 `NOTES_FIX` 字典中对第 6 页做**定点替换**
+  （口播首句 + 讲解提示第 1 条），**不改写 V2.1 基线演讲稿**。
+  理由：基线目录按约定不得改写；备注修正随交付分发、随构建脚本可追溯。
+- 证据：PPTX 13,096,862 B / `2BABCB764AE79751C835EEC36AD6230A999E34F10E7A8295B987BC2B8A6E38AA`；
+  PDF 4,521,122 B / `48515B4EA8EFE7F78F5494FC33E83EB3C766CA093FC2E5C947871569B30870D1`。
+  两份 PPTX 的 91 个 OOXML 条目中 **90 个逐字节一致**，唯一差异 `ppt/notesSlides/notesSlide6.xml`；
+  **8/8 张幻灯片 XML 逐字节一致**；重导出后 **P01–P08 共 8 页 PNG 与第三版逐字节完全相同**
+  （预览图 9 张、逐页对比图 9 张同样未变）—— 备注不参与页面渲染，页面未变是预期结果而非巧合。
+  备注文本层含「四层」且**无「三层」残留**，其余 7 页备注未变；第 7 页的 217 / 75 保持不变；
+  `_geocheck.py` 输出 `TOTAL ISSUES: 0`；`_review_audit.py` 的 8 页 min_pt（均 13.0）、<14 pt 字符数（均 7）、
+  图文面积比与字体分布与第三轮完全一致；PDF 文本层含「217」「75」且无「213」。
+- 归档：按「不覆盖既有归档」的约定**另存 v4** `ApexRadio_DELIVERY_2026_12_07_v4.zip`；
+  v1（112,971,164 B / `3FA22819…`，18:08:33）、v2（112,991,843 B / `9208EF61…`，
+  21:23:58 被并发会话重新打包）、v3（181,715,607 B / `AA1784F8…`，22:04:21 快照，
+  **内含第三轮 PPT 副本** PPTX `0A77C39D…` / PDF `53373BE6…`）**均未被覆盖**。
+- 处置说明：本条目同时追加到 D 盘 `DECISIONS.md` 与交付包 `source/DECISIONS.md`（沿用 D-029～D-031 的做法）。
+  D 盘另有并发会话追加的 D-032（Release 签名在干净克隆中的复现），**未回灌**到本包 `source/DECISIONS.md`：
+  其描述的干净克隆与 phase1 交付文档不在本包内，按 D-031 的快照口径，`source/` 只保留与已交付 APK
+  对应的决策链条，故本副本由 D-031 直接接续至 D-033，编号跳号在此显式说明。
+- 边界：未改动任何页面内容；未改写 `Static_Version_V2_1\` 基线；未修改 D 盘任何源码；
+  未重新构建本包 APK；未执行任何 Git 操作；未生成真实签名密钥。
