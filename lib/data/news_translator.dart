@@ -22,6 +22,21 @@ enum NewsTranslationFailure {
   serviceError,
 }
 
+/// The copy the reader sees when a translation did not happen.
+///
+/// The texts name the real cause. An earlier wording told the reader to
+/// connect to the network whenever the model of the device was missing,
+/// which sent a reader with a working connection to the wrong place: on
+/// such a phone the network was fine and the translation service was the
+/// one that could not be reached.
+abstract final class NewsTranslationMessages {
+  /// The engine of the device has no model, and cannot get one.
+  static const modelUnavailable = '设备缺少翻译服务，或离线模型尚未下载完成。';
+
+  /// The engine ran but did not return a usable translation.
+  static const engineError = '翻译引擎未能完成翻译，请稍后重试。';
+}
+
 /// A translation that did not happen, with the reason why.
 class NewsTranslationException implements Exception {
   const NewsTranslationException(this.reason, this.message);
@@ -77,7 +92,7 @@ class MlKitNewsTranslator implements NewsTranslator {
         if (!downloaded) {
           throw const NewsTranslationException(
             NewsTranslationFailure.modelUnavailable,
-            '翻译模型未下载完成，请联网后重试。',
+            NewsTranslationMessages.modelUnavailable,
           );
         }
       } on NewsTranslationException {
@@ -85,7 +100,7 @@ class MlKitNewsTranslator implements NewsTranslator {
       } on Object {
         throw const NewsTranslationException(
           NewsTranslationFailure.modelUnavailable,
-          '翻译模型未下载完成，请联网后重试。',
+          NewsTranslationMessages.modelUnavailable,
         );
       }
     }
@@ -98,7 +113,7 @@ class MlKitNewsTranslator implements NewsTranslator {
     } on Object {
       throw const NewsTranslationException(
         NewsTranslationFailure.engineError,
-        '翻译引擎未能完成翻译，请稍后重试。',
+        NewsTranslationMessages.engineError,
       );
     }
   }

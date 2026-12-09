@@ -350,12 +350,16 @@ class _CalendarPageState extends State<CalendarPage> with WidgetsBindingObserver
       service: _service,
       data: data,
       nextSeason: next,
-      onPrepareNextSeason: next == null
-          ? null
-          : () async {
-              await controller.loadAllNextSeasonSessions();
-              return controller.nextSeason;
-            },
+      // The season that comes next can always be read on demand, so the
+      // flow can offer it even when its schedule is not in the store yet.
+      onPrepareNextSeason: () async {
+        if (controller.nextSeason == null) {
+          final year = int.tryParse(controller.data?.season ?? '');
+          if (year != null) await controller.loadNextSeason(year + 1);
+        }
+        await controller.loadAllNextSeasonSessions();
+        return controller.nextSeason;
+      },
       now: () => controller.now,
     );
     if (result == null || !mounted) return;

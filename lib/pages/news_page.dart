@@ -49,6 +49,9 @@ class _NewsPageState extends State<NewsPage> {
   /// True once the notice about a network timeout was shown.
   bool _timeoutNoticeShown = false;
 
+  /// True once the notice about a service that did not answer was shown.
+  bool _serviceNoticeShown = false;
+
   /// True while a notice waits for the frame.
   bool _noticeScheduled = false;
 
@@ -69,6 +72,7 @@ class _NewsPageState extends State<NewsPage> {
     if (offline && !_offlineNoticeShown) {
       _offlineNoticeShown = true;
       _timeoutNoticeShown = true;
+      _serviceNoticeShown = true;
       _schedule(_showOfflineFallbackDialog);
       return;
     }
@@ -78,11 +82,27 @@ class _NewsPageState extends State<NewsPage> {
       _schedule(() => _showNetworkTimeoutDialog(failure));
       return;
     }
+    // The device can be online while the translation service cannot be
+    // reached. The reader is told the real cause instead of a network
+    // that works.
+    final serviceFailure = widget.localizationController.serviceFailure;
+    if (serviceFailure != null && !_serviceNoticeShown) {
+      _serviceNoticeShown = true;
+      _schedule(() => _showServiceFailureDialog(serviceFailure));
+      return;
+    }
     if (widget.localizationController.isOfflineTranslation &&
         !_offlineNoticeShown) {
       _offlineNoticeShown = true;
       _schedule(_showOfflineFallbackDialog);
     }
+  }
+
+  /// Opens the settings of the translation, when the page has them.
+  VoidCallback? get _openTranslationSettings {
+    final settings = widget.translationSettings;
+    if (settings == null) return null;
+    return () => openTranslationSettings(context, settings);
   }
 
   void _schedule(Future<void> Function() action) {
@@ -97,25 +117,75 @@ class _NewsPageState extends State<NewsPage> {
   Future<void> _showNetworkTimeoutDialog(String reason) {
     return showDialog<void>(
       context: context,
-      builder: (context) {
+      builder: (dialogContext) {
         return AlertDialog(
           key: const Key('news-network-timeout-dialog'),
-          title: const Text('网络连接超时'),
+          title: const Text('联网翻译不可用'),
           content: Text(
             '$reason\n联网翻译暂不可用，已改用设备端离线翻译。',
           ),
           actions: [
+            if (widget.translationSettings != null)
+              TextButton(
+                key: const Key('news-network-settings'),
+                onPressed: () {
+                  Navigator.of(dialogContext).pop();
+                  openTranslationSettings(context, widget.translationSettings!);
+                },
+                child: const Text('翻译设置'),
+              ),
             TextButton(
               key: const Key('news-network-check'),
               onPressed: () {
-                Navigator.of(context).pop();
+                Navigator.of(dialogContext).pop();
                 openNetworkSettings();
               },
               child: const Text('检查网络'),
             ),
             FilledButton(
               key: const Key('news-network-confirm'),
-              onPressed: () => Navigator.of(context).pop(),
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text('确认'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  /// Tells the reader that the translation service did not answer.
+  ///
+  /// The device may be online all the time, so the notice does not blame
+  /// the network. It offers the settings of the translation, because a
+  /// reader with a service of their own is not blocked by the public one.
+  Future<void> _showServiceFailureDialog(String reason) {
+    return showDialog<void>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          key: const Key('news-translation-service-dialog'),
+          title: const Text('联网翻译不可用'),
+          content: Text(
+            // The reason of an unfinished service of the reader already
+            // names the place to go, so the advice is not repeated.
+            reason.contains('翻译设置')
+                ? '联网翻译服务未正常应答：$reason'
+                : '联网翻译服务未正常应答：$reason\n'
+                    '可在「翻译设置」中指定自己的翻译服务。',
+          ),
+          actions: [
+            if (widget.translationSettings != null)
+              TextButton(
+                key: const Key('news-translation-service-settings'),
+                onPressed: () {
+                  Navigator.of(dialogContext).pop();
+                  openTranslationSettings(context, widget.translationSettings!);
+                },
+                child: const Text('翻译设置'),
+              ),
+            FilledButton(
+              key: const Key('news-translation-service-confirm'),
+              onPressed: () => Navigator.of(dialogContext).pop(),
               child: const Text('确认'),
             ),
           ],
@@ -258,9 +328,15 @@ class _NewsPageState extends State<NewsPage> {
                 article: article,
                 translation:
                     widget.localizationController.translationFor(article),
-                onTap: () => openNewsArticle(context, article),
+                onTap: () => openNewsArticle(
+                  context,
+                  article,
+                  translator: widget.localizationController.translator,
+                  onOpenTranslationSettings: _openTranslationSettings,
+                ),
                 onRetryTranslation: () =>
                     widget.localizationController.retry(article),
+                onOpenTranslationSettings: _openTranslationSettings,
               ),
             );
           },

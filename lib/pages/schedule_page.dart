@@ -10,6 +10,7 @@ import '../data/sqflite_app_store.dart';
 import '../data/schedule_controller.dart';
 import '../domain/calendar.dart';
 import '../domain/race.dart';
+import '../domain/race_progress.dart';
 import '../widgets/app_refresh_indicator.dart';
 import '../widgets/app_scroll_view.dart';
 import '../widgets/ui_primitives.dart';
@@ -98,6 +99,12 @@ class _SchedulePageState extends State<SchedulePage>
   /// True while the sessions of the next season are being read.
   bool _loadingSessions = false;
 
+  /// The ids of the subscriptions that are active for the season on screen.
+  Set<String> _activeSubscriptionIds = const <String>{};
+
+  /// True while the subscriptions of the season on screen are being read.
+  bool _readingSubscriptions = false;
+
   /// The service the subscription is written to.
   ///
   /// The shell shares one service with the calendar page, so the store and
@@ -165,12 +172,75 @@ class _SchedulePageState extends State<SchedulePage>
         gateway: CalendarGateway(),
       ));
 
+  /// The season the page shows right now.
+  ///
+  /// The page opens on the season that comes next, so the state of the
+  /// subscription follows the season the user is looking at.
+  SeasonData? get _focusedSeason {
+    final controller = widget.controller;
+    if (!controller.showsNextSeason) return controller.data;
+    return _page == 0 ? controller.nextSeason : controller.data;
+  }
+
+  /// True when the season on screen is subscribed.
+  ///
+  /// The icon of the subscription says so, so the user does not walk into
+  /// the flow again for a season that is subscribed already.
+  bool get _seasonSubscribed => _activeSubscriptionIds.isNotEmpty;
+
+  /// Schedules a read of the subscriptions of the season on screen.
+  ///
+  /// The state is read whenever the page is built, so the icon follows a
+  /// subscription that was made in another page as well. The page only
+  /// rebuilds when the state changed, so the read cannot run in a circle.
+  void _syncSubscriptionState(SeasonData? season) {
+    if (season == null) return;
+    if (_readingSubscriptions) return;
+    _readingSubscriptions = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        _readingSubscriptions = false;
+        return;
+      }
+      _refreshSubscriptionState();
+    });
+  }
+
+  /// Reads the subscriptions of the season on screen.
+  ///
+  /// The read happens again after a subscription, so the icon follows the
+  /// subscription the user has just made.
+  Future<void> _refreshSubscriptionState() async {
+    final season = _focusedSeason;
+    if (season == null) {
+      _readingSubscriptions = false;
+      return;
+    }
+    final key = season.season;
+    try {
+      final ids = await _service.activeSubscriptionIds(season: key);
+      if (!mounted) {
+        _readingSubscriptions = false;
+        return;
+      }
+      final changed = _activeSubscriptionIds.length != ids.length ||
+          !_activeSubscriptionIds.containsAll(ids);
+      _activeSubscriptionIds = ids;
+      if (changed) setState(() {});
+    } on Object {
+      // A state that cannot be read leaves the icon as it is.
+    }
+    _readingSubscriptions = false;
+  }
+
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: widget.controller,
       builder: (context, _) {
         final data = widget.controller.data;
+        _syncSubscriptionState(_focusedSeason);
+        final subscribed = _seasonSubscribed;
         return Scaffold(
           appBar: AppBar(
             title: const Text('赛事日程'),
@@ -178,9 +248,22 @@ class _SchedulePageState extends State<SchedulePage>
               SourceBadge(data == null ? '等待数据' : '在线数据'),
               IconButton(
                 key: const Key('schedule-open-subscribe'),
-                tooltip: '订阅赛程',
-                onPressed: data == null ? null : () => _openSubscribe(context),
-                icon: const Icon(Icons.notifications_active_outlined),
+                tooltip: subscribed
+                    ? '本季赛程已订阅，如需修改请到「日历与提醒」页'
+                    : '订阅赛程',
+                onPressed: data == null || subscribed
+                    ? null
+                    : () => _openSubscribe(context),
+                icon: Icon(
+                  subscribed
+                      ? Icons.notifications_active_rounded
+                      : Icons.notifications_active_outlined,
+                  // The subscribed icon keeps the colour of the theme, so
+                  // it reads as marked rather than as broken.
+                  color: subscribed
+                      ? Theme.of(context).colorScheme.primary
+                      : null,
+                ),
               ),
               IconButton(
                 key: const Key('schedule-open-calendar'),
@@ -393,7 +476,6 @@ class _SchedulePageState extends State<SchedulePage>
         ),
         Expanded(
           child: AppRefreshIndicator(
-            controller: scrollController,
             onRefresh: widget.controller.refresh,
             child: AppScrollbar(
               controller: scrollController,
@@ -553,10 +635,19 @@ class _SchedulePageState extends State<SchedulePage>
 
   /// True when the race can still be subscribed.
   ///
-  /// A race that is over has nothing left to remind about, so the action is
-  /// not offered for it. The judgement is the same one the filter of the
-  /// page uses, so the entry and the list never disagree.
-  bool _canSubscribe(Race race) => race.status != RaceStatus.completed;
+  /// A weekend whose every session has started has nothing left to remind
+  /// about, so the action is not offered for it. The judgement uses the
+  /// clock, like the rest of the app, so the entry and the list never
+  /// disagree and the user never walks into a scope that cannot be
+  /// subscribed.
+  bool _canSubscribe(Race race) {
+    if (race.status == RaceStatus.completed) return false;
+    final progress = RaceProgress.of(
+      race,
+      widget.controller.now.toUtc().millisecondsSinceEpoch,
+    );
+    return !progress.isCompleted;
+  }
 
   /// Opens the subscription flow.
   ///
@@ -569,23 +660,31 @@ class _SchedulePageState extends State<SchedulePage>
     bool isNext = false,
   }) async {
     final navigator = Navigator.of(context);
-    var data = isNext ? widget.controller.nextSeason : widget.controller.data;
+    final controller = widget.controller;
+    var data = isNext ? controller.nextSeason : controller.data;
+    if (race == null) {
+      // The bell opens the flow for the season the page shows, so the
+      // subscription belongs to the season the user is looking at.
+      data = _focusedSeason ?? data;
+    }
     if (data == null) return;
     if (isNext) {
       setState(() => _loadingSessions = true);
-      await widget.controller.loadAllNextSeasonSessions();
+      await controller.loadAllNextSeasonSessions();
       if (!context.mounted) return;
       setState(() => _loadingSessions = false);
-      data = widget.controller.nextSeason;
+      data = controller.nextSeason;
       if (data == null) return;
     }
     final service = _service;
     final selection = race == null
         ? null
         : SubscribeSelection(scope: SubscriptionScope.race, race: race);
-    // 只有当前赛季已经完结时，下一赛季才作为改订目标出现；
-    // 正在进行的赛季不提示下一赛季，避免用户误订尚未开赛的内容。
-    final next = isNext ? null : widget.controller.nextSeason;
+    // The season that comes after the one the flow starts with. It is
+    // only offered when the flow starts with the season that is over, so
+    // the user is never asked to switch to the season he is already in.
+    final startsWithCurrent = data.season == controller.data?.season;
+    final next = startsWithCurrent ? controller.nextSeason : null;
     final result = await navigator.push<SubscribeFlowResult>(
       MaterialPageRoute<SubscribeFlowResult>(
         builder: (_) => SubscribeSchedulePage(
@@ -593,9 +692,11 @@ class _SchedulePageState extends State<SchedulePage>
           data: data!,
           initialSelection: selection,
           nextSeason: next,
-          onPrepareNextSeason:
-              (isNext || next == null) ? null : _prepareNextSeason,
-          now: () => widget.controller.now,
+          // The season that comes next can always be read on demand, so
+          // the flow can offer it even when its schedule is not in the
+          // store yet.
+          onPrepareNextSeason: startsWithCurrent ? _prepareNextSeason : null,
+          now: () => controller.now,
         ),
       ),
     );
@@ -606,6 +707,10 @@ class _SchedulePageState extends State<SchedulePage>
       data: result.season,
       result: result,
     );
+    if (!mounted) return;
+    // The subscription has been written, so the icon of the subscription
+    // has to follow it.
+    await _refreshSubscriptionState();
   }
 
   /// Reads the sessions of every weekend of the season that comes next.
@@ -613,8 +718,15 @@ class _SchedulePageState extends State<SchedulePage>
   /// The whole season is needed when the user subscribes to it, because
   /// every weekend of the season must carry its sessions.
   Future<SeasonData?> _prepareNextSeason() async {
-    await widget.controller.loadAllNextSeasonSessions();
-    return widget.controller.nextSeason;
+    final controller = widget.controller;
+    if (controller.nextSeason == null) {
+      // The schedule of the season that comes next is not in the store
+      // yet, so it is read now.
+      final year = int.tryParse(controller.data?.season ?? '');
+      if (year != null) await controller.loadNextSeason(year + 1);
+    }
+    await controller.loadAllNextSeasonSessions();
+    return controller.nextSeason;
   }
 
   /// Opens the details of a race.

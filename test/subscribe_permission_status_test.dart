@@ -140,6 +140,25 @@ void main() {
       find.textContaining('未获得系统日历读写权限'),
       findsNothing,
     );
+
+    // The step that picks the calendar says what every option means, so
+    // the user knows what is written where and what it costs.
+    await tester.tap(find.byKey(const Key('subscribe-step-next')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('subscribe-scope-season')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('subscribe-step-next')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('选择目标日历'), findsOneWidget);
+    expect(find.byKey(const Key('subscribe-calendar-help')), findsOneWidget);
+    expect(find.byKey(const Key('subscribe-calendar-manage')), findsOneWidget);
+    expect(
+      find.textContaining('所属账号：test@example.com'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('将写入 1 个赛事环节'), findsOneWidget);
+    expect(find.textContaining('开赛时提醒'), findsOneWidget);
   });
 }
 

@@ -53,6 +53,30 @@ class _TranslationSettingsPageState extends State<TranslationSettingsPage> {
     super.dispose();
   }
 
+  /// True when the channel of the reader needs more than it has.
+  ///
+  /// A service of the reader's own needs both an address and a key.
+  /// Without one of them the channel cannot be used, so the page says
+  /// so instead of letting the app quietly use another service.
+  bool get _customIncomplete =>
+      widget.controller.settings.channel ==
+          TranslationChannel.customService &&
+      (_baseUrlController.text.trim().isEmpty ||
+          _apiKeyController.text.trim().isEmpty);
+
+  /// The settings with the text of the fields.
+  ///
+  /// The fields hold the service of the reader. They are read when the
+  /// channel is chosen as well, so a service that was typed in is not
+  /// lost because the reader touched the channel before saving.
+  TranslationSettings _withFields(TranslationSettings next) {
+    return next.copyWith(
+      baseUrl: _baseUrlController.text.trim(),
+      apiKey: _apiKeyController.text.trim(),
+      model: _modelController.text.trim(),
+    );
+  }
+
   Future<void> _save(TranslationSettings next) async {
     await widget.controller.save(next);
     if (!mounted) return;
@@ -83,7 +107,9 @@ class _TranslationSettingsPageState extends State<TranslationSettingsPage> {
               message: '开箱即用，不需要账号；用量有每日上限。',
               selected: settings.channel == TranslationChannel.publicService,
               onTap: () => _save(
-                settings.copyWith(channel: TranslationChannel.publicService),
+                _withFields(
+                  settings.copyWith(channel: TranslationChannel.publicService),
+                ),
               ),
             ),
             const SizedBox(height: 8),
@@ -93,7 +119,9 @@ class _TranslationSettingsPageState extends State<TranslationSettingsPage> {
               message: '使用自己的服务与密钥，翻译质量更高。',
               selected: settings.channel == TranslationChannel.customService,
               onTap: () => _save(
-                settings.copyWith(channel: TranslationChannel.customService),
+                _withFields(
+                  settings.copyWith(channel: TranslationChannel.customService),
+                ),
               ),
             ),
             const SizedBox(height: 18),
@@ -102,6 +130,7 @@ class _TranslationSettingsPageState extends State<TranslationSettingsPage> {
                 key: const Key('translation-base-url'),
                 controller: _baseUrlController,
                 keyboardType: TextInputType.url,
+                onChanged: (_) => setState(() {}),
                 decoration: const InputDecoration(
                   labelText: '服务地址',
                   hintText: 'https://api.deepseek.com',
@@ -113,6 +142,7 @@ class _TranslationSettingsPageState extends State<TranslationSettingsPage> {
                 key: const Key('translation-api-key'),
                 controller: _apiKeyController,
                 obscureText: true,
+                onChanged: (_) => setState(() {}),
                 decoration: const InputDecoration(
                   labelText: '密钥',
                   helperText: '只保存在本机，不写入代码与交付包',
@@ -133,14 +163,27 @@ class _TranslationSettingsPageState extends State<TranslationSettingsPage> {
               FilledButton(
                 key: const Key('translation-save'),
                 onPressed: () => _save(
-                  settings.copyWith(
-                    baseUrl: _baseUrlController.text.trim(),
-                    apiKey: _apiKeyController.text.trim(),
-                    model: _modelController.text.trim(),
+                  _withFields(
+                    settings.copyWith(
+                      channel: TranslationChannel.customService,
+                    ),
                   ),
                 ),
                 child: const Text('保存'),
               ),
+              if (_customIncomplete)
+                Padding(
+                  padding: const EdgeInsets.only(top: ApexSpacing.gap12),
+                  child: Text(
+                    '缺少服务地址或密钥时，这个通道不会被使用；'
+                    '联网翻译会提示「自带服务地址未填写完整」。',
+                    key: const Key('translation-custom-incomplete'),
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: scheme.error,
+                      height: 1.5,
+                    ),
+                  ),
+                ),
               const SizedBox(height: 18),
             ],
             SwitchListTile(
@@ -163,10 +206,13 @@ class _TranslationSettingsPageState extends State<TranslationSettingsPage> {
               Padding(
                 padding: const EdgeInsets.only(top: ApexSpacing.gap12),
                 child: Text(
-                  '设置已保存，下一条新闻开始使用新的通道。',
+                  _customIncomplete
+                      ? '设置已保存，但自带服务地址还不完整，'
+                          '联网翻译会提示该通道未填写完整。'
+                      : '设置已保存，下一条新闻开始使用新的通道。',
                   key: const Key('translation-saved-note'),
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: scheme.primary,
+                    color: _customIncomplete ? scheme.error : scheme.primary,
                   ),
                 ),
               ),

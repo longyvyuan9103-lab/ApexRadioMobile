@@ -53,12 +53,63 @@ class PublicMemoryNewsTranslator extends OnlineNewsTranslator {
     final source = text.trim();
     if (source.isEmpty) return '';
     final data = await _get(source);
-    final response = data['responseData'];
+    return translatedOf(data);
+  }
+
+  /// The status the service named in its answer.
+  ///
+  /// The service writes the status as a number in most answers and as
+  /// text in some. Both are read the same way, so an answer that names
+  /// an error is not taken for a translation.
+  static int? statusOf(Map<String, dynamic> body) {
+    final raw = body['responseStatus'];
+    if (raw is int) return raw;
+    if (raw is String) return int.tryParse(raw.trim());
+    return null;
+  }
+
+  /// The reason the service gave, in the words of the reader.
+  ///
+  /// The service names its own errors in English. The reader is told
+  /// what happened instead of being shown those words as if they were
+  /// a translation.
+  static String failureOf(Map<String, dynamic> body, int? status) {
+    final details = body['responseDetails'];
+    final text = details is String ? details.trim() : '';
+    if (text.toUpperCase().contains('QUERY LENGTH LIMIT')) {
+      return '这段文字太长，公共翻译服务单次最多 500 字符。';
+    }
+    if (status != null) return '服务返回 $status。';
+    return '服务没有返回译文。';
+  }
+
+  /// The Chinese copy of an answer of the service.
+  ///
+  /// An answer that names an error carries the words of the service,
+  /// not a translation. Those words are never handed to the reader as
+  /// if they were Chinese.
+  static String translatedOf(Map<String, dynamic> body) {
+    final status = statusOf(body);
+    if (status != null && status != 200) {
+      throw NewsTranslationException(
+        NewsTranslationFailure.serviceError,
+        failureOf(body, status),
+      );
+    }
+    final response = body['responseData'];
     final translated = response is Map ? response['translatedText'] : null;
     if (translated is! String || translated.trim().isEmpty) {
       throw const NewsTranslationException(
         NewsTranslationFailure.serviceError,
-        '联网翻译服务没有返回译文。',
+        '服务没有返回译文。',
+      );
+    }
+    final details = body['responseDetails'];
+    if (details is String && details.trim() == translated.trim()) {
+      // The service repeated its own message instead of a translation.
+      throw NewsTranslationException(
+        NewsTranslationFailure.serviceError,
+        failureOf(body, status),
       );
     }
     return translated.trim();
@@ -74,7 +125,7 @@ class PublicMemoryNewsTranslator extends OnlineNewsTranslator {
     } on Object {
       throw const NewsTranslationException(
         NewsTranslationFailure.networkUnavailable,
-        '网络连接超时。',
+        '连接翻译服务超时。',
       );
     }
     try {
@@ -84,21 +135,21 @@ class PublicMemoryNewsTranslator extends OnlineNewsTranslator {
       if (response.statusCode != 200) {
         throw NewsTranslationException(
           NewsTranslationFailure.serviceError,
-          '联网翻译服务返回 ${response.statusCode}。',
+          '服务返回 ${response.statusCode}。',
         );
       }
       final decoded = jsonDecode(body);
       if (decoded is! Map<String, dynamic>) {
         throw const NewsTranslationException(
           NewsTranslationFailure.serviceError,
-          '联网翻译服务返回了无法识别的内容。',
+          '服务返回了无法识别的内容。',
         );
       }
-      final status = decoded['responseStatus'];
-      if (status is int && status != 200) {
-        throw const NewsTranslationException(
+      final status = statusOf(decoded);
+      if (status != null && status != 200) {
+        throw NewsTranslationException(
           NewsTranslationFailure.serviceError,
-          '联网翻译服务暂时不可用，请稍后重试。',
+          failureOf(decoded, status),
         );
       }
       return decoded;
@@ -107,17 +158,17 @@ class PublicMemoryNewsTranslator extends OnlineNewsTranslator {
     } on SocketException {
       throw const NewsTranslationException(
         NewsTranslationFailure.networkUnavailable,
-        '网络连接超时。',
+        '连接翻译服务超时。',
       );
     } on TimeoutException {
       throw const NewsTranslationException(
         NewsTranslationFailure.networkUnavailable,
-        '网络连接超时。',
+        '连接翻译服务超时。',
       );
     } on Object {
       throw const NewsTranslationException(
         NewsTranslationFailure.serviceError,
-        '联网翻译失败。',
+        '服务请求失败。',
       );
     }
   }
@@ -167,7 +218,7 @@ class CustomChatNewsTranslator extends OnlineNewsTranslator {
     } on Object {
       throw const NewsTranslationException(
         NewsTranslationFailure.networkUnavailable,
-        '网络连接超时。',
+        '连接翻译服务超时。',
       );
     }
     try {
@@ -188,14 +239,14 @@ class CustomChatNewsTranslator extends OnlineNewsTranslator {
       if (response.statusCode != 200) {
         throw NewsTranslationException(
           NewsTranslationFailure.serviceError,
-          '联网翻译服务返回 ${response.statusCode}。',
+          '服务返回 ${response.statusCode}。',
         );
       }
       final decoded = jsonDecode(body);
       if (decoded is! Map<String, dynamic>) {
         throw const NewsTranslationException(
           NewsTranslationFailure.serviceError,
-          '联网翻译服务返回了无法识别的内容。',
+          '服务返回了无法识别的内容。',
         );
       }
       final choices = decoded['choices'];
@@ -207,7 +258,7 @@ class CustomChatNewsTranslator extends OnlineNewsTranslator {
       if (answer is! String || answer.trim().isEmpty) {
         throw const NewsTranslationException(
           NewsTranslationFailure.serviceError,
-          '联网翻译服务没有返回译文。',
+          '服务没有返回译文。',
         );
       }
       return answer.trim();
@@ -216,17 +267,17 @@ class CustomChatNewsTranslator extends OnlineNewsTranslator {
     } on SocketException {
       throw const NewsTranslationException(
         NewsTranslationFailure.networkUnavailable,
-        '网络连接超时。',
+        '连接翻译服务超时。',
       );
     } on TimeoutException {
       throw const NewsTranslationException(
         NewsTranslationFailure.networkUnavailable,
-        '网络连接超时。',
+        '连接翻译服务超时。',
       );
     } on Object {
       throw const NewsTranslationException(
         NewsTranslationFailure.serviceError,
-        '联网翻译失败。',
+        '服务请求失败。',
       );
     }
   }
@@ -239,5 +290,35 @@ class CustomChatNewsTranslator extends OnlineNewsTranslator {
     if (base.endsWith('/chat/completions')) return Uri.parse(base);
     if (!base.endsWith('/v1')) base = '$base/v1';
     return Uri.parse('$base/chat/completions');
+  }
+}
+
+/// A service of the reader's own that was not finished yet.
+///
+/// The reader chose to bring a service, but the address or the key is
+/// missing. The public service is not used in its place without a word:
+/// the reader would then see the answer of another service and would be
+/// sent back to a place they had already filled in.
+class IncompleteCustomServiceTranslator extends OnlineNewsTranslator {
+  IncompleteCustomServiceTranslator();
+
+  /// The reason the reader is given.
+  static const reason = '自带服务地址未填写完整，缺少服务地址或密钥，'
+      '请在「翻译设置」中补全。';
+
+  @override
+  Future<void> prepare() async {
+    throw const NewsTranslationException(
+      NewsTranslationFailure.serviceError,
+      reason,
+    );
+  }
+
+  @override
+  Future<String> translate(String text) async {
+    throw const NewsTranslationException(
+      NewsTranslationFailure.serviceError,
+      reason,
+    );
   }
 }

@@ -189,6 +189,12 @@ class _SubscribeFlowViewState extends State<SubscribeFlowView>
   /// again on a later step.
   bool _askedAboutNextSeason = false;
 
+  /// True while the season that comes next is being read.
+  ///
+  /// The read can take a moment, because the sessions of a season come one
+  /// weekend at a time. The page says so instead of looking frozen.
+  bool _switchingSeason = false;
+
   @override
   void initState() {
     super.initState();
@@ -211,10 +217,10 @@ class _SubscribeFlowViewState extends State<SubscribeFlowView>
     if (_askedAboutNextSeason) return;
     _askedAboutNextSeason = true;
     if (!_progress.isSeasonFinished) return;
-    if (!_canSwitchToNextSeason) {
-      // There is no season to switch to, so the flow says so and stays
-      // open: the user can still read the page and leave it with the
-      // back button.
+    if (!_nextSeasonKnown) {
+      // The season that comes next is not published, so there is nothing
+      // to switch to. The flow says so and stays open: the user can still
+      // read the page and leave it with the back button.
       _showStatus(
         '${_season.season} 赛季所有赛程均已完结，下一赛季赛程尚未公布。',
         error: true,
@@ -262,8 +268,16 @@ class _SubscribeFlowViewState extends State<SubscribeFlowView>
       _leaveFlow();
       return;
     }
-    await _switchToNextSeason();
+    final switched = await _switchToNextSeason();
     if (!mounted) return;
+    if (!switched) {
+      // The season that comes next could not be read. The flow does not
+      // move on to the scope step of the season that is over: a scope of
+      // that season can never be subscribed, so it would only lead the
+      // user into a dead end. The page says what happened and the user
+      // leaves it with the back button.
+      return;
+    }
     // The scope step follows right away, so the user can pick the whole
     // season of the new one or a single weekend of it.
     setState(() => _step = SubscribeStep.scope);
@@ -490,27 +504,28 @@ class _SubscribeFlowViewState extends State<SubscribeFlowView>
 
   /// One scope option.
   ///
-  /// A scope that is already subscribed cannot be picked again. The tile
-  /// says so and points at the management page, where the existing
-  /// subscription can be changed or cancelled.
+  /// A scope that is already subscribed is marked as such, and a tap on it
+  /// says so instead of doing nothing. The management page is where an
+  /// existing subscription is changed or cancelled.
   Widget _scopeTile({
     required Key key,
     required String title,
     required String subtitle,
-    required SubscriptionScope scope,
-    required Race race,
     required bool selected,
+    required bool subscribed,
     required VoidCallback onPick,
-    RaceSession? session,
   }) {
-    final subscribed = _isSubscribed(scope, race, session);
     return _ChoiceTile(
       key: key,
       title: title,
-      subtitle: subscribed ? '已订阅：如需修改请到「管理订阅」页。' : subtitle,
+      subtitle: subscribed
+          ? '已订阅：如需修改或取消，请到「日历与提醒」页的订阅管理。'
+          : subtitle,
       selected: selected,
       badge: subscribed ? '已订阅' : null,
-      onTap: subscribed ? null : onPick,
+      // The tile answers every tap. A scope that is already subscribed
+      // says so when it is tapped, instead of doing nothing at all.
+      onTap: onPick,
     );
   }
 
@@ -532,45 +547,38 @@ class _SubscribeFlowViewState extends State<SubscribeFlowView>
       ];
     }
     final selection = _selection;
+    final seasonSelected = selection?.scope == SubscriptionScope.season;
+    final raceSelected = selection != null && !seasonSelected;
     return [
+      _ScopeSummary(
+        key: const Key('subscribe-scope-current'),
+        season: _season.season,
+        selection: selection,
+        count: selection == null ? 0 : _sessionCount(selection),
+      ),
+      const SizedBox(height: 12),
       _scopeTile(
         key: const Key('subscribe-scope-season'),
         title: '整个赛季',
         subtitle: _progress.isSeasonFinished
-            ? (_canSwitchToNextSeason
+            ? (_nextSeasonKnown
                 ? '${_season.season} 赛季已全部完结，将改为订阅下一赛季。'
                 : '${_season.season} 赛季已全部完结，本季已无可订阅的赛程。')
             : '${races.length} 场赛事的所有赛事环节。',
-        scope: SubscriptionScope.season,
-        race: races.first,
-        selected: selection?.scope == SubscriptionScope.season,
+        subscribed: _isSubscribed(SubscriptionScope.season, races.first),
+        selected: seasonSelected,
         onPick: _pickSeasonScope,
       ),
       const SizedBox(height: 10),
       _scopeTile(
         key: const Key('subscribe-scope-race-picker'),
         title: '选择某一站',
-        subtitle: selection != null && selection.scope != SubscriptionScope.season
-            ? '已选：${selection.label}'
-            : '按分站或单个赛事环节订阅。',
-        scope: SubscriptionScope.race,
-        race: selection?.race ?? races.first,
-        selected: selection != null && selection.scope != SubscriptionScope.season,
+        subtitle: raceSelected ? '已选：${selection.label}' : '按分站或单个赛事环节订阅。',
+        subscribed: raceSelected &&
+            _isSubscribed(selection.scope, selection.race, selection.session),
+        selected: raceSelected,
         onPick: _openRacePicker,
       ),
-      if (selection != null && selection.scope != SubscriptionScope.season) ...[
-        const SizedBox(height: 10),
-        _scopeTile(
-          key: const Key('subscribe-scope-change'),
-          title: '更改范围',
-          subtitle: '重新选择整个赛季或另一站赛事。',
-          scope: selection.scope,
-          race: selection.race,
-          session: selection.session,
-          selected: false,
-          onPick: _openRacePicker,
-        ),
-      ],
     ];
   }
 
@@ -584,15 +592,21 @@ class _SubscribeFlowViewState extends State<SubscribeFlowView>
   Future<void> _pickSeasonScope() async {
     final races = _season.races;
     if (races.isEmpty) return;
+    if (_isSubscribed(SubscriptionScope.season, races.first)) {
+      // The season is subscribed already. The tile says so, and the answer
+      // says where the subscription is changed.
+      _showStatus(
+        '${_season.season} 赛季已经订阅过了。如需修改或取消，'
+        '请到「日历与提醒」页的订阅管理里操作。',
+      );
+      return;
+    }
     final progress = _progress;
     if (progress.isSeasonFinished) {
-      // The season is over. The question about the season that comes next
-      // was already asked when the flow opened, so the flow only reports
-      // the state and does not ask a second time.
-      _showStatus(
-        '${_season.season} 赛季所有赛程均已完结，下一赛季赛程尚未公布。',
-        error: true,
-      );
+      // The season is over, so there is nothing left in it to subscribe.
+      // The way out is the season that comes next, so the flow offers it
+      // instead of only reporting the state.
+      await _offerNextSeason();
       return;
     }
     if (progress.hasStarted) {
@@ -607,12 +621,63 @@ class _SubscribeFlowViewState extends State<SubscribeFlowView>
     );
   }
 
+  /// Offers the season that comes next for a season that is over.
+  ///
+  /// A season that has run every race of its calendar has nothing left to
+  /// subscribe, so the only way out is the season that comes next. When
+  /// that season cannot be read, the page says so and names the next step
+  /// the user can take.
+  Future<void> _offerNextSeason() async {
+    final nextYear = widget.nextSeason?.season ?? _nextSeasonYear(_season.season);
+    if (!_canTryNextSeason) {
+      _showStatus(
+        '${_season.season} 赛季所有赛程均已完结，下一赛季赛程尚未公布，'
+        '暂时没有可订阅的赛程。下一赛季公布后，这里会直接显示可订阅的范围。',
+        error: true,
+      );
+      return;
+    }
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('本季赛程已全部结束'),
+        content: Text(
+          '${_season.season} 赛季的所有赛事环节都已结束，无法再订阅本季赛程。'
+          '是否改为订阅 $nextYear 赛季？',
+          style: Theme.of(context).textTheme.bodyMedium,
+        ),
+        actions: [
+          TextButton(
+            key: const Key('subscribe-season-switch-cancel'),
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('暂不订阅'),
+          ),
+          FilledButton(
+            key: const Key('subscribe-season-switch-next'),
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text('订阅 $nextYear 赛季'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    await _switchToNextSeason();
+  }
+
   /// True when a season that comes next can be subscribed instead.
   ///
   /// A season that is over has nothing left to subscribe, so the flow only
   /// offers the next season when it is actually known.
-  bool get _canSwitchToNextSeason =>
+  bool get _canTryNextSeason =>
       widget.nextSeason != null || widget.onPrepareNextSeason != null;
+
+  /// True when the season that comes next is known.
+  ///
+  /// The question at the start of the flow is only asked for a season that
+  /// is published, so the user is never asked to subscribe a season that
+  /// does not exist yet. A season that can only be read on request is
+  /// offered on the scope step, where the user asks for it.
+  bool get _nextSeasonKnown => widget.nextSeason != null;
 
   /// Closes the flow without a subscription.
   ///
@@ -641,20 +706,45 @@ class _SubscribeFlowViewState extends State<SubscribeFlowView>
   /// caller loads them before the flow offers the whole season. The scope
   /// of the season is selected right away, because that is what the user
   /// asked for.
-  Future<void> _switchToNextSeason() async {
+  Future<bool> _switchToNextSeason() async {
+    if (!mounted) return false;
+    if (_switchingSeason) return false;
+    final nextYear = widget.nextSeason?.season ?? _nextSeasonYear(_season.season);
+    setState(() {
+      _switchingSeason = true;
+      _status = '正在读取 $nextYear 赛季赛程…';
+      _statusIsError = false;
+    });
     var next = widget.nextSeason;
     final prepare = widget.onPrepareNextSeason;
     if (prepare != null) {
-      final prepared = await prepare();
-      if (prepared != null) next = prepared;
+      try {
+        final prepared = await prepare();
+        if (prepared != null) next = prepared;
+      } on Object catch (error) {
+        if (!mounted) return false;
+        setState(() {
+          _switchingSeason = false;
+          _status = '下一赛季赛程读取失败：$error';
+          _statusIsError = true;
+        });
+        return false;
+      }
     }
     final target = next;
     if (target == null || target.races.isEmpty) {
-      _showStatus('下一赛季赛程暂不可用，请稍后再试。', error: true);
-      return;
+      if (!mounted) return false;
+      setState(() {
+        _switchingSeason = false;
+        _status = '下一赛季赛程暂不可用，无法切换到下一赛季。'
+            '${_season.season} 赛季所有赛程均已完结，暂时没有可订阅的赛程。';
+        _statusIsError = true;
+      });
+      return false;
     }
-    if (!mounted) return;
+    if (!mounted) return false;
     setState(() {
+      _switchingSeason = false;
       _targetSeason = target;
       _selection = SubscribeSelection(
         scope: SubscriptionScope.season,
@@ -664,6 +754,7 @@ class _SubscribeFlowViewState extends State<SubscribeFlowView>
       _statusIsError = false;
     });
     await _reloadActiveSubscriptions();
+    return true;
   }
 
   /// Warns that only the races that have not started can be subscribed.
@@ -736,6 +827,7 @@ class _SubscribeFlowViewState extends State<SubscribeFlowView>
       builder: (context) => _RacePickerSheet(
         data: _season,
         isSubscribed: _isSubscribed,
+        now: widget.now?.call() ?? DateTime.now(),
         selected: _selection,
       ),
     );
@@ -785,15 +877,35 @@ class _SubscribeFlowViewState extends State<SubscribeFlowView>
         ),
       ];
     }
+    final selection = _selection;
+    final count = selection == null ? 0 : _sessionCount(selection);
+    final reminder = _useLeadMinutes ? '提前 $_leadMinutes 分钟提醒' : '开赛时提醒';
     return [
-      for (final calendar in _calendars)
+      const _FlowNote(
+        key: Key('subscribe-calendar-help'),
+        icon: Icons.info_outline_rounded,
+        text: '订阅后，下面选中的系统日历里会新增赛事日程：'
+            '每个赛事环节一条，标题是「分站 · 赛事环节」，并带上你设置的提醒。',
+      ),
+      const SizedBox(height: 12),
+      for (final calendar in _calendars) ...[
         _ChoiceTile(
           key: Key('subscribe-calendar-${calendar.id}'),
           title: calendar.displayName,
-          subtitle: calendar.accountName,
+          subtitle: '所属账号：${calendar.accountName}\n'
+              '将写入 $count 个赛事环节 · $reminder',
+          badge: calendar.isPrimary ? '默认' : null,
           selected: _calendarId == calendar.id,
           onTap: () => setState(() => _calendarId = calendar.id),
         ),
+        const SizedBox(height: 10),
+      ],
+      const _FlowNote(
+        key: Key('subscribe-calendar-manage'),
+        icon: Icons.tips_and_updates_outlined,
+        text: '这里只决定新订阅写入哪个日历。要更换日历或取消订阅，'
+            '请到「日历与提醒」页的订阅管理里操作。',
+      ),
     ];
   }
 
@@ -1104,6 +1216,11 @@ class _SubscribeFlowViewState extends State<SubscribeFlowView>
         if (reminderNow) _reminderEnabled = true;
         if (calendarNow) _calendarEnabled = true;
       });
+      if (calendarNow && _calendars.isEmpty) {
+        // The list of the calendars was empty while the permission was
+        // missing, so it is read again now that the permission is there.
+        await _loadCalendars();
+      }
     } on Object {
       // A permission state that cannot be read leaves the message in place.
     }
@@ -1119,6 +1236,7 @@ class _RacePickerSheet extends StatefulWidget {
   const _RacePickerSheet({
     required this.data,
     required this.isSubscribed,
+    required this.now,
     this.selected,
   });
 
@@ -1128,6 +1246,13 @@ class _RacePickerSheet extends StatefulWidget {
   /// Reports whether a scope is already subscribed.
   final bool Function(SubscriptionScope scope, Race race, [RaceSession? session])
       isSubscribed;
+
+  /// The clock the sheet judges the sessions with.
+  ///
+  /// A session that has started cannot be reminded any more, so it is not
+  /// offered. The sheet and the service apply the same rule, so the user
+  /// never picks something that the service refuses a moment later.
+  final DateTime now;
 
   /// The scope the user has picked so far.
   final SubscribeSelection? selected;
@@ -1139,9 +1264,30 @@ class _RacePickerSheet extends StatefulWidget {
 class _RacePickerSheetState extends State<_RacePickerSheet> {
   Race? _race;
 
+  /// The weekends of the season that still have something to subscribe.
+  ///
+  /// A weekend whose every session has started has nothing left, so it is
+  /// not offered. It is counted instead, so the user learns that it was
+  /// left out on purpose.
+  List<Race> get _openRaces {
+    final nowMillis = widget.now.toUtc().millisecondsSinceEpoch;
+    return widget.data.races
+        .where((item) => !RaceProgress.of(item, nowMillis).isCompleted)
+        .toList(growable: false);
+  }
+
+  /// True when a session of a weekend has already started.
+  bool _hasStarted(RaceSession session) {
+    final start = session.utcStartMillis;
+    if (start == null) return false;
+    return start <= widget.now.toUtc().millisecondsSinceEpoch;
+  }
+
   @override
   Widget build(BuildContext context) {
     final race = _race;
+    final openRaces = _openRaces;
+    final hidden = widget.data.races.length - openRaces.length;
     return DraggableScrollableSheet(
       expand: false,
       initialChildSize: 0.72,
@@ -1173,8 +1319,18 @@ class _RacePickerSheetState extends State<_RacePickerSheet> {
                   ],
                 ),
                 const SizedBox(height: 8),
+                if (race == null && openRaces.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.only(top: ApexSpacing.gap12),
+                    child: DataStatePanel(
+                      title: '本季赛程均已结束',
+                      message: '这个赛季的赛事环节都已开始或已结束，没有可以订阅的内容。'
+                          '请返回选择「整个赛季」，改为订阅下一赛季。',
+                      icon: Icons.event_busy_rounded,
+                    ),
+                  ),
                 if (race == null)
-                  for (final item in widget.data.races)
+                  for (final item in openRaces)
                     Padding(
                       padding: const EdgeInsets.only(bottom: ApexSpacing.gap8),
                       child: _PickerTile(
@@ -1194,15 +1350,25 @@ class _RacePickerSheetState extends State<_RacePickerSheet> {
                         onTap: () => setState(() => _race = item),
                       ),
                     ),
+                if (race == null && hidden > 0)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: ApexSpacing.gap8),
+                    child: _PickerNote(
+                      key: const Key('subscribe-picker-hidden'),
+                      text: '已结束 $hidden 站未显示：这些分站的赛事环节都已开始或已结束，'
+                          '无法再订阅。',
+                    ),
+                  ),
                 if (race != null) ...[
                   _PickerTile(
                     key: const Key('subscribe-picker-whole-race'),
                     title: '订阅本站全部赛事环节',
-                    subtitle: '${race.sessions.length} 个赛事环节',
-                    enabled: !widget.isSubscribed(
-                      SubscriptionScope.race,
-                      race,
-                    ),
+                    subtitle: '${race.sessions.where((s) => !_hasStarted(s)).length} 个赛事环节',
+                    enabled: race.sessions.any((s) => !_hasStarted(s)) &&
+                        !widget.isSubscribed(
+                          SubscriptionScope.race,
+                          race,
+                        ),
                     badge: widget.isSubscribed(
                       SubscriptionScope.race,
                       race,
@@ -1228,18 +1394,21 @@ class _RacePickerSheetState extends State<_RacePickerSheet> {
                         subtitle: session.hasExplicitTime
                             ? session.timeLabel
                             : '时间待定（源数据未给出具体时刻）',
-                        enabled: !widget.isSubscribed(
-                          SubscriptionScope.session,
-                          race,
-                          session,
-                        ),
-                        badge: widget.isSubscribed(
-                          SubscriptionScope.session,
-                          race,
-                          session,
-                        )
-                            ? '已订阅'
-                            : null,
+                        enabled: !_hasStarted(session) &&
+                            !widget.isSubscribed(
+                              SubscriptionScope.session,
+                              race,
+                              session,
+                            ),
+                        badge: _hasStarted(session)
+                            ? '已开始'
+                            : (widget.isSubscribed(
+                                  SubscriptionScope.session,
+                                  race,
+                                  session,
+                                )
+                                ? '已订阅'
+                                : null),
                         onTap: () => Navigator.of(context).pop(
                           SubscribeSelection(
                             scope: SubscriptionScope.session,
@@ -1255,6 +1424,112 @@ class _RacePickerSheetState extends State<_RacePickerSheet> {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// A short note in the picker sheet.
+class _PickerNote extends StatelessWidget {
+  const _PickerNote({super.key, required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: ApexSpacing.gap4),
+      child: Text(
+        text,
+        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
+      ),
+    );
+  }
+}
+
+/// The scope the flow subscribes right now.
+///
+/// The step tells the user what is picked, because the two cards below it
+/// only show a name. Without this line the user cannot tell which of the
+/// two is in force.
+class _ScopeSummary extends StatelessWidget {
+  const _ScopeSummary({
+    super.key,
+    required this.season,
+    required this.selection,
+    required this.count,
+  });
+
+  final String season;
+  final SubscribeSelection? selection;
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final current = selection;
+    final text = current == null
+        ? '尚未选择订阅范围：请点下面「整个赛季」或「选择某一站」其中一张卡片。'
+        : '当前选择：${current.label}\n$season 赛季 · $count 个赛事环节';
+    return Card(
+      elevation: 0,
+      child: Padding(
+        padding: const EdgeInsets.all(ApexSpacing.gap16),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(
+              current == null
+                  ? Icons.radio_button_unchecked_rounded
+                  : Icons.check_circle_rounded,
+              color: theme.colorScheme.primary,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                text,
+                style: current == null
+                    ? theme.textTheme.bodyMedium
+                    : theme.textTheme.bodyMedium
+                        ?.copyWith(fontWeight: FontWeight.w700),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A short explanation that belongs to a step.
+class _FlowNote extends StatelessWidget {
+  const _FlowNote({
+    super.key,
+    required this.icon,
+    required this.text,
+  });
+
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 18, color: theme.colorScheme.onSurfaceVariant),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            text,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

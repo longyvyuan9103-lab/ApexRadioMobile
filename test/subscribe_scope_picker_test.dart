@@ -79,21 +79,50 @@ void main() {
   });
 
   testWidgets('选择某一站会打开可滚动的分站选择弹窗', (tester) async {
-    await pumpFlow(tester, data: _season());
+    await pumpFlow(tester, data: _season(), clock: now);
 
     await goToScope(tester);
     await tester.tap(find.byKey(const Key('subscribe-scope-race-picker')));
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('subscribe-picker-race-1')), findsOneWidget);
+    // The weekend that is over is not offered: every one of its sessions
+    // has started, so there is nothing left to subscribe.
+    expect(find.byKey(const Key('subscribe-picker-race-1')), findsNothing);
     expect(find.byKey(const Key('subscribe-picker-race-2')), findsOneWidget);
+    // The left out weekend is counted, so the user learns about it.
+    expect(find.byKey(const Key('subscribe-picker-hidden')), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('subscribe-picker-race-1')));
+    await tester.tap(find.byKey(const Key('subscribe-picker-race-2')));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('subscribe-picker-whole-race')), findsOneWidget);
     expect(
-      find.byKey(const Key('subscribe-picker-session-1-Qualifying')),
+      find.byKey(const Key('subscribe-picker-session-2-Qualifying')),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.byKey(const Key('subscribe-picker-whole-race')));
+    await tester.pumpAndSettle();
+
+    // The step says what is picked, and the card of the choice is the one
+    // that is marked.
+    expect(find.byKey(const Key('subscribe-scope-current')), findsOneWidget);
+    expect(
+      find.textContaining('当前选择：第 2 轮 · 测试大奖赛 2'),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('subscribe-scope-season')),
+        matching: find.byIcon(Icons.check_circle_rounded),
+      ),
+      findsNothing,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('subscribe-scope-race-picker')),
+        matching: find.byIcon(Icons.check_circle_rounded),
+      ),
       findsOneWidget,
     );
   });

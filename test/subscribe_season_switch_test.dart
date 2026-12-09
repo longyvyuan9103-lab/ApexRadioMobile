@@ -41,12 +41,14 @@ void main() {
     SeasonData? next,
     Future<SeasonData?> Function()? prepare,
     VoidCallback? cancelled,
+    Key? flowKey,
   }) async {
     SubscribeFlowResult? result;
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
           body: SubscribeFlowView(
+            key: flowKey,
             service: service,
             data: data,
             asSheet: false,
@@ -106,6 +108,16 @@ void main() {
       find.text('24 场赛事的所有赛事环节。'),
       findsOneWidget,
     );
+    // The step says what is picked, so the user knows what will be
+    // subscribed and in which season.
+    expect(
+      find.textContaining('当前选择：整个赛季'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('2027 赛季 · 48 个赛事环节'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('选择下一赛季后可以在该赛季里选整季或分站', (tester) async {
@@ -156,6 +168,41 @@ void main() {
     // with the back button.
     expect(cancelled, isFalse);
     expect(find.text('当前赛季所有赛程均已完结'), findsNothing);
+    // The flow does not move on to the scope step of the season that is
+    // over: nothing in that season can be subscribed any more.
+    expect(find.text('选择订阅范围'), findsNothing);
+
+    // The season that comes next is not published, so the flow does not
+    // ask for it at the start.
+    await pumpFlow(
+      tester,
+      data: _finishedSeason(),
+      prepare: () async => null,
+      flowKey: const Key('flow-without-next-season'),
+    );
+    expect(find.text('选择订阅范围'), findsNothing);
+
+    // The user asks for the next season on the scope step. The read
+    // fails, so the flow says so and stays where it is instead of
+    // showing a scope of the season that is over.
+    await tester.tap(find.byKey(const Key('subscribe-feature-reminder')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('subscribe-step-next')));
+    await tester.pumpAndSettle();
+    expect(find.text('选择订阅范围'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('subscribe-scope-season')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('subscribe-season-switch-next')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('subscribe-season-switch-next')));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.textContaining('下一赛季赛程暂不可用'),
+      findsOneWidget,
+    );
+    expect(find.text('选择订阅范围'), findsOneWidget);
   });
 
   testWidgets('结果携带的是改订后的下一赛季', (tester) async {

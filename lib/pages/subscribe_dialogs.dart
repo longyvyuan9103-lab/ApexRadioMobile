@@ -101,9 +101,19 @@ Future<void> showFinishedScopeDialog(
     context: context,
     builder: (dialogContext) => AlertDialog(
       title: const Text('无需订阅'),
-      content: Text(
-        '「${error.scopeLabel}」的赛事环节都已开始或已结束，'
-        '不再写入系统日历，也不再安排提醒。',
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '「${error.scopeLabel}」的赛事环节都已开始或已结束，'
+            '不再写入系统日历，也不再安排提醒。',
+          ),
+          const SizedBox(height: 12),
+          const Text(
+            '请重新订阅时选择一场尚未开始的分站，或改为订阅下一个赛季。',
+          ),
+        ],
       ),
       actions: [
         TextButton(

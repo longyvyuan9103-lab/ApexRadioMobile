@@ -2,6 +2,7 @@ import 'package:apex_radio/data/calendar_gateway.dart';
 import 'package:apex_radio/data/calendar_service.dart';
 import 'package:apex_radio/data/race_result_repository.dart';
 import 'package:apex_radio/data/schedule_controller.dart';
+import 'package:apex_radio/domain/calendar.dart';
 import 'package:apex_radio/domain/race.dart';
 import 'package:apex_radio/domain/session_result.dart';
 import 'package:apex_radio/pages/schedule_page.dart';
@@ -19,6 +20,7 @@ import 'support/memory_app_store.dart';
 /// card of that weekend.
 void main() {
   late FakeCalendarPlatform platform;
+  late CalendarService service;
 
   final now = DateTime.utc(2026, 12, 8, 12);
 
@@ -104,17 +106,18 @@ void main() {
       multiSource: source,
       now: () => now,
     );
+    service = CalendarService(
+      store: MemoryAppStore(),
+      gateway: CalendarGateway(),
+      now: () => now,
+    );
     await controller.load();
     await tester.pumpWidget(
       MaterialApp(
         home: SchedulePage(
           controller: controller,
           resultRepository: _NoResultRepository(),
-          calendarService: CalendarService(
-            store: MemoryAppStore(),
-            gateway: CalendarGateway(),
-            now: () => now,
-          ),
+          calendarService: service,
         ),
       ),
     );
@@ -200,18 +203,55 @@ void main() {
   });
 
   testWidgets('右上角可以进入订阅赛程页面', (tester) async {
-    await pumpSchedule(
+    final controller = await pumpSchedule(
       tester,
       current: finishedSeason(),
       next: nextSeason(),
     );
 
     expect(find.byKey(const Key('schedule-open-subscribe')), findsOneWidget);
+    // The season on screen is not subscribed, so the bell opens the flow.
+    final open = tester.widget<IconButton>(
+      find.byKey(const Key('schedule-open-subscribe')),
+    );
+    expect(open.onPressed, isNotNull);
+
     await tester.tap(find.byKey(const Key('schedule-open-subscribe')));
     await tester.pumpAndSettle();
 
     expect(find.text('订阅赛程'), findsOneWidget);
     expect(find.byKey(const Key('subscribe-page-back')), findsOneWidget);
+
+    Navigator.of(
+      tester.element(find.byKey(const Key('subscribe-page-back'))),
+    ).pop();
+    await tester.pumpAndSettle();
+    expect(find.text('订阅赛程'), findsNothing);
+
+    // After the subscription the bell is marked and cannot be pressed
+    // any more, so the user does not walk into the flow again.
+    final season = nextSeason();
+    await service.subscribe(
+      scope: SubscriptionScope.season,
+      data: season,
+      race: season.races.first,
+      calendarId: 7,
+      calendarEnabled: true,
+    );
+    await controller.refresh();
+    await tester.pumpAndSettle();
+
+    final subscribed = tester.widget<IconButton>(
+      find.byKey(const Key('schedule-open-subscribe')),
+    );
+    expect(subscribed.onPressed, isNull);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('schedule-open-subscribe')),
+        matching: find.byIcon(Icons.notifications_active_rounded),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('每张分站卡片提供订阅本站入口', (tester) async {
