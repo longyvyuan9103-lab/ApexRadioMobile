@@ -2,21 +2,105 @@ import 'package:apex_radio/data/media_picker.dart';
 import 'package:apex_radio/data/news_repository.dart';
 import 'package:apex_radio/data/news_translator.dart';
 import 'package:apex_radio/data/race_repository.dart';
+import 'package:apex_radio/data/schedule_source.dart';
 import 'package:apex_radio/domain/news_article.dart';
 import 'package:apex_radio/domain/race.dart';
+import 'package:apex_radio/domain/schedule_verification.dart';
+import 'package:apex_radio/domain/source_agreement.dart';
 
 class FakeRaceRepository extends RaceRepository {
-  FakeRaceRepository({this.error});
+  FakeRaceRepository({this.error, this.season});
 
   Object? error;
+
+  /// The season the repository reports, when the test needs another one.
+  SeasonData? season;
   int callCount = 0;
+  int seasonCallCount = 0;
 
   @override
   Future<SeasonData> fetchCurrentSeason() async {
     callCount++;
     final failure = error;
     if (failure != null) throw failure;
-    return buildTestSeason();
+    return season ?? buildTestSeason();
+  }
+
+  /// The schedule of one season, as the racing data service reports it.
+  Future<SeasonData> fetchSeason(int year) async {
+    seasonCallCount++;
+    final failure = error;
+    if (failure != null) throw failure;
+    final current = season ?? buildTestSeason();
+    return SeasonData(
+      season: '$year',
+      races: current.races,
+      standings: const [],
+      fetchedAt: DateTime.now(),
+    );
+  }
+}
+
+/// A second source that answers with fixed seasons.
+///
+/// The schedule controller needs a source it can cross-check against, and
+/// the test needs one that answers without a network.
+class FakeScheduleSource implements ScheduleSource {
+  FakeScheduleSource({this.seasons = const {}, this.sessions = const {}});
+
+  /// The seasons the source knows, by year.
+  final Map<int, List<Race>> seasons;
+
+  /// The sessions of a weekend, by round.
+  final Map<int, List<RaceSession>> sessions;
+
+  int verifyCallCount = 0;
+  int seasonCallCount = 0;
+  final requestedRounds = <int>[];
+
+  @override
+  Future<VerifiedSeason> verifySeason(SeasonData data) async {
+    verifyCallCount++;
+    return VerifiedSeason(
+      season: data.season,
+      races: [
+        for (final race in data.races)
+          VerifiedRace(
+            race: race,
+            agreement: SourceAgreement.agreed,
+            reportedBy: const ['Jolpica F1', 'F1 官方'],
+            disputedBy: const [],
+          ),
+      ],
+      withheldRounds: const [],
+      sourceNames: const ['Jolpica F1', 'F1 官方'],
+    );
+  }
+
+  @override
+  Future<VerifiedSeason> fetchSeason(int season) async {
+    seasonCallCount++;
+    final races = seasons[season] ?? const <Race>[];
+    return VerifiedSeason(
+      season: '$season',
+      races: [
+        for (final race in races)
+          VerifiedRace(
+            race: race,
+            agreement: SourceAgreement.agreed,
+            reportedBy: const ['Jolpica F1', 'F1 官方'],
+            disputedBy: const [],
+          ),
+      ],
+      withheldRounds: const [],
+      sourceNames: const ['Jolpica F1', 'F1 官方'],
+    );
+  }
+
+  @override
+  Future<List<RaceSession>> fetchSessions(int season, int round) async {
+    requestedRounds.add(round);
+    return sessions[round] ?? const <RaceSession>[];
   }
 }
 
@@ -73,6 +157,9 @@ class FakeNewsRepository extends NewsRepository {
 
 class FakeNewsTranslator implements NewsTranslator {
   int callCount = 0;
+
+  @override
+  Future<void> prepare() async {}
 
   @override
   Future<String> translate(String text) async {
@@ -133,21 +220,29 @@ SeasonData buildTestSeason() {
       status: status,
       sessions: [
         RaceSession(
+          sessionKey: 'FirstPractice',
           name: '第一次练习',
           start: start.subtract(const Duration(days: 2)),
           hasExplicitTime: true,
         ),
         RaceSession(
+          sessionKey: 'SecondPractice',
           name: '第二次练习',
           start: start.subtract(const Duration(days: 2, hours: -4)),
           hasExplicitTime: true,
         ),
         RaceSession(
+          sessionKey: 'Qualifying',
           name: '排位赛',
           start: start.subtract(const Duration(days: 1)),
           hasExplicitTime: true,
         ),
-        RaceSession(name: '正赛', start: start, hasExplicitTime: true),
+        RaceSession(
+          sessionKey: 'Race',
+          name: '正赛',
+          start: start,
+          hasExplicitTime: true,
+        ),
       ],
     );
   }

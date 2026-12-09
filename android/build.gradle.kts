@@ -1,7 +1,9 @@
 allprojects {
     repositories {
-        maven("https://maven.aliyun.com/repository/google")
+        // The Central mirror is listed first, because artifacts that are
+        // published to Maven Central are missing from the Google mirror.
         maven("https://maven.aliyun.com/repository/central")
+        maven("https://maven.aliyun.com/repository/google")
         google()
         mavenCentral()
     }

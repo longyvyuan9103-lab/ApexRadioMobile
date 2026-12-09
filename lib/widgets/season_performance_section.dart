@@ -4,7 +4,8 @@ import '../data/driver_catalog.dart';
 import '../data/jolpica/jolpica_season_performance_repository.dart';
 import '../data/season_performance_repository.dart';
 import '../domain/season_performance.dart';
-import 'common.dart';
+import '../theme/apex_spacing.dart';
+import 'ui_primitives.dart';
 
 class SeasonPerformanceSection extends StatefulWidget {
   const SeasonPerformanceSection({
@@ -75,7 +76,7 @@ class _SeasonPerformanceSectionState extends State<SeasonPerformanceSection> {
                 return const Card(
                   elevation: 0,
                   child: Padding(
-                    padding: EdgeInsets.all(20),
+                    padding: EdgeInsets.all(ApexSpacing.gap20),
                     child: Column(
                       children: [
                         LinearProgressIndicator(),
@@ -91,7 +92,7 @@ class _SeasonPerformanceSectionState extends State<SeasonPerformanceSection> {
                 return Card(
                   elevation: 0,
                   child: Padding(
-                    padding: const EdgeInsets.all(18),
+                    padding: const EdgeInsets.all(ApexSpacing.gap18),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -205,7 +206,7 @@ class _Cell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+      padding: const EdgeInsets.symmetric(horizontal: ApexSpacing.gap12, vertical: ApexSpacing.gap14),
       child: Text(
         value,
         style: Theme.of(context).textTheme.bodySmall?.copyWith(

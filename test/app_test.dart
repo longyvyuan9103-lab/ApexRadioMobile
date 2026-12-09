@@ -33,7 +33,8 @@ void main() {
       find.text('中文：A real RSS summary returned by the fake repository.'),
       findsOneWidget,
     );
-    expect(find.text('Test paddock news'), findsNothing);
+    // The English original stays readable next to the Chinese copy.
+    expect(find.text('Test paddock news'), findsOneWidget);
     expect(find.text('最新 TR · 示例'), findsNothing);
   });
 
@@ -55,7 +56,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('大奖赛周末阶段'), findsOneWidget);
     expect(find.text('第二次练习'), findsOneWidget);
-    expect(find.textContaining('赛程与经纬度：Jolpica F1'), findsOneWidget);
+    expect(find.textContaining('赛程与赛道经纬度：Jolpica F1'), findsOneWidget);
   });
 
   testWidgets('赛程卡压缩高度并显示细化后的真实赛道轮廓', (tester) async {

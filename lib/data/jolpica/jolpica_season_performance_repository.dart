@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import '../api_client.dart';
 import '../../domain/season_performance.dart';
 import '../race_repository.dart';
 import '../season_performance_repository.dart';
@@ -10,10 +11,7 @@ import '../season_performance_repository.dart';
 class JolpicaSeasonPerformanceRepository
     implements SeasonPerformanceRepository {
   JolpicaSeasonPerformanceRepository({HttpClient? client})
-    : _client = client ?? HttpClient() {
-    _client.userAgent = 'ApexRadio/0.1.0';
-    _client.connectionTimeout = const Duration(seconds: 10);
-  }
+    : _client = createApiClient(client: client);
 
   static final _uri = Uri.parse(
     'https://api.jolpi.ca/ergast/f1/current/results.json?limit=100',

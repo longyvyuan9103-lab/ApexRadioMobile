@@ -2,9 +2,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/media_library_controller.dart';
 import '../domain/imported_media.dart';
+import '../theme/apex_spacing.dart';
 import '../theme/apex_theme.dart';
 import '../widgets/app_scroll_view.dart';
-import '../widgets/common.dart';
+import '../widgets/ui_primitives.dart';
 import '../widgets/source_badge.dart';
 import 'transcript_demo_page.dart';
 
@@ -27,13 +28,13 @@ class MediaPage extends StatelessWidget {
           body: SafeArea(
             child: ContentSurface(
               child: AppScrollView(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+                padding: ApexInsets.pageCompact,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Container(
                       width: double.infinity,
-                      padding: const EdgeInsets.all(24),
+                      padding: const EdgeInsets.all(ApexSpacing.gap24),
                       decoration: BoxDecoration(
                         color: scheme.surfaceContainerHigh,
                         borderRadius: BorderRadius.circular(16),
@@ -64,8 +65,8 @@ class MediaPage extends StatelessWidget {
                           ),
                           const SizedBox(height: 22),
                           Wrap(
-                            spacing: 12,
-                            runSpacing: 12,
+                            spacing: ApexSpacing.gap12,
+                            runSpacing: ApexSpacing.gap12,
                             children: [
                               FilledButton.icon(
                                 key: const Key('media-import'),
@@ -114,7 +115,7 @@ class MediaPage extends StatelessWidget {
                     else
                       for (final media in controller.items)
                         Padding(
-                          padding: const EdgeInsets.only(bottom: 12),
+                          padding: const EdgeInsets.only(bottom: ApexSpacing.gap12),
                           child: _ImportedMediaCard(media: media),
                         ),
                     const SizedBox(height: 20),
@@ -127,7 +128,7 @@ class MediaPage extends StatelessWidget {
                         borderRadius: BorderRadius.circular(16),
                       ),
                       child: ListTile(
-                        contentPadding: const EdgeInsets.all(16),
+                        contentPadding: const EdgeInsets.all(ApexSpacing.gap16),
                         leading: Container(
                           width: 52,
                           height: 52,
@@ -179,7 +180,7 @@ class MediaPage extends StatelessWidget {
       showDragHandle: true,
       builder: (context) => const SafeArea(
         child: Padding(
-          padding: EdgeInsets.fromLTRB(24, 0, 24, 28),
+          padding: EdgeInsets.fromLTRB(ApexSpacing.gap24, ApexSpacing.gap0, ApexSpacing.gap24, ApexSpacing.gap28),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -219,7 +220,7 @@ class _ImportMessage extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.only(top: 14),
+      padding: const EdgeInsets.only(top: ApexSpacing.gap14),
       child: Text(
         message,
         key: Key(isError ? 'media-import-error' : 'media-import-cancelled'),
@@ -246,7 +247,7 @@ class _EmptyMediaCard extends StatelessWidget {
         onTap: onImport,
         borderRadius: BorderRadius.circular(12),
         child: Padding(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.all(ApexSpacing.gap20),
           child: Row(
             children: [
               Icon(
@@ -290,7 +291,7 @@ class _ImportedMediaCard extends StatelessWidget {
       elevation: 0,
       color: scheme.surfaceContainer,
       child: Padding(
-        padding: const EdgeInsets.all(18),
+        padding: const EdgeInsets.all(ApexSpacing.gap18),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

@@ -6,7 +6,9 @@ import '../data/formula1/formula1_weekend_repository.dart';
 import '../data/race_header_images.dart';
 import '../domain/race.dart';
 import '../domain/weekend_schedule.dart';
+import '../theme/apex_spacing.dart';
 import '../theme/apex_theme.dart';
+import 'countdown_clock.dart';
 import 'network_media.dart';
 import 'race_summary_card.dart';
 
@@ -19,6 +21,7 @@ class WeekendLiveSection extends StatefulWidget {
     this.featured = true,
     this.showCountdown = true,
     this.now,
+    this.onSubscribe,
   });
 
   final Race race;
@@ -27,6 +30,9 @@ class WeekendLiveSection extends StatefulWidget {
   final bool featured;
   final bool showCountdown;
   final DateTime Function()? now;
+
+  /// Subscribes this race weekend, when the page offers it.
+  final VoidCallback? onSubscribe;
 
   @override
   State<WeekendLiveSection> createState() => _WeekendLiveSectionState();
@@ -92,7 +98,10 @@ class _WeekendLiveSectionState extends State<WeekendLiveSection> {
       _error = null;
     });
     try {
-      final schedule = await _repository.fetchForCircuit(widget.race.circuitId);
+      final schedule = await _repository.fetchForCircuit(
+        widget.race.circuitId,
+        season: widget.race.season,
+      );
       if (!mounted || generation != _generation) return;
       setState(() {
         _schedule = schedule;
@@ -142,6 +151,7 @@ class _WeekendLiveSectionState extends State<WeekendLiveSection> {
           onTap: widget.onTap,
           statusLabelOverride: snapshot?.statusLabel,
           statusColorOverride: snapshot?.isLive == true ? liveColor : null,
+          onSubscribe: widget.onSubscribe,
         ),
         if (widget.showCountdown) ...[
           const SizedBox(height: 8),
@@ -224,7 +234,7 @@ class _CountdownPanel extends StatelessWidget {
     if (current == null) return const SizedBox.shrink();
     final remaining = current.remainingAt(now);
     final accent = current.isLive ? scheme.primary : scheme.secondary;
-    final parts = _CountdownParts.from(remaining);
+    final parts = CountdownParts.from(remaining);
     final imageUrl = imageUrls.isEmpty ? null : imageUrls[imageIndex];
     return ClipRRect(
       key: const Key('weekend-countdown'),
@@ -234,56 +244,64 @@ class _CountdownPanel extends StatelessWidget {
           border: Border.all(color: accent.withAlpha(105)),
           borderRadius: BorderRadius.circular(16),
         ),
-        child: SizedBox(
-          height: 156,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 92),
           child: Stack(
-            fit: StackFit.expand,
+            fit: StackFit.loose,
             children: [
-              AnimatedSwitcher(
-                duration: const Duration(milliseconds: 900),
-                switchInCurve: Curves.easeOutCubic,
-                switchOutCurve: Curves.easeInCubic,
-                transitionBuilder: (child, animation) {
-                  final incoming = child.key == ValueKey(imageUrl);
-                  return SlideTransition(
-                    position: Tween<Offset>(
-                      begin: Offset(incoming ? 1 : -1, 0),
-                      end: Offset.zero,
-                    ).animate(animation),
-                    child: FadeTransition(opacity: animation, child: child),
-                  );
-                },
-                child: SizedBox.expand(
-                  key: ValueKey(imageUrl),
-                  child: NetworkMedia(
-                    key: const Key('weekend-countdown-photo'),
-                    url: imageUrl,
-                    fallbackUrl: fallbackImageUrl == imageUrl
-                        ? null
-                        : fallbackImageUrl,
-                    fallbackIcon: Icons.sports_motorsports_rounded,
-                    fit: BoxFit.cover,
-                    maxCacheWidth: 1600,
+              Positioned.fill(
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 900),
+                  switchInCurve: Curves.easeOutCubic,
+                  switchOutCurve: Curves.easeInCubic,
+                  transitionBuilder: (child, animation) {
+                    final incoming = child.key == ValueKey(imageUrl);
+                    return SlideTransition(
+                      position: Tween<Offset>(
+                        begin: Offset(incoming ? 1 : -1, 0),
+                        end: Offset.zero,
+                      ).animate(animation),
+                      child: FadeTransition(
+                        opacity: animation,
+                        child: child,
+                      ),
+                    );
+                  },
+                  child: SizedBox.expand(
+                    key: ValueKey(imageUrl),
+                    child: NetworkMedia(
+                      key: const Key('weekend-countdown-photo'),
+                      url: imageUrl,
+                      fallbackUrl: fallbackImageUrl == imageUrl
+                          ? null
+                          : fallbackImageUrl,
+                      fallbackIcon: Icons.sports_motorsports_rounded,
+                      fit: BoxFit.cover,
+                      maxCacheWidth: 1600,
+                    ),
                   ),
                 ),
               ),
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      ApexColors.background.withAlpha(220),
-                      ApexColors.background.withAlpha(145),
-                      ApexColors.background.withAlpha(202),
-                    ],
-                    stops: const [0, 0.48, 1],
+              Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        ApexColors.background.withAlpha(220),
+                        ApexColors.background.withAlpha(145),
+                        ApexColors.background.withAlpha(202),
+                      ],
+                      stops: const [0, 0.48, 1],
+                    ),
                   ),
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
+                padding: const EdgeInsets.fromLTRB(ApexSpacing.gap14, ApexSpacing.gap8, ApexSpacing.gap14, ApexSpacing.gap6),
                 child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
@@ -293,22 +311,22 @@ class _CountdownPanel extends StatelessWidget {
                               ? Icons.sensors_rounded
                               : Icons.timer_outlined,
                           color: accent,
-                          size: 19,
+                          size: 16,
                         ),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: 6),
                         Expanded(
                           child: Text(
                             current.title,
                             key: const Key('weekend-countdown-title'),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context).textTheme.titleMedium
-                                ?.copyWith(fontWeight: FontWeight.w900),
+                            style: Theme.of(context).textTheme.titleSmall
+                                ?.copyWith(fontWeight: FontWeight.w800),
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 5),
                     Semantics(
                       key: const Key('weekend-countdown-value'),
                       label: remaining == null
@@ -318,40 +336,44 @@ class _CountdownPanel extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
                           Expanded(
-                            child: _CountdownDigit(
+                            child: CountdownDigit(
                               value: parts.days,
                               label: '天',
                               valueKey: const Key('weekend-countdown-days'),
+                              compact: true,
                             ),
                           ),
-                          _CountdownDivider(color: accent),
+                          CountdownDivider(color: accent, compact: true),
                           Expanded(
-                            child: _CountdownDigit(
+                            child: CountdownDigit(
                               value: parts.hours,
                               label: '小时',
                               valueKey: const Key('weekend-countdown-hours'),
+                              compact: true,
                             ),
                           ),
-                          _CountdownDivider(color: accent),
+                          CountdownDivider(color: accent, compact: true),
                           Expanded(
-                            child: _CountdownDigit(
+                            child: CountdownDigit(
                               value: parts.minutes,
                               label: '分钟',
                               valueKey: const Key('weekend-countdown-minutes'),
+                              compact: true,
                             ),
                           ),
-                          _CountdownDivider(color: accent),
+                          CountdownDivider(color: accent, compact: true),
                           Expanded(
-                            child: _CountdownDigit(
+                            child: CountdownDigit(
                               value: parts.seconds,
                               label: '秒',
                               valueKey: const Key('weekend-countdown-seconds'),
+                              compact: true,
                             ),
                           ),
                         ],
                       ),
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 3),
                     Align(
                       alignment: Alignment.centerRight,
                       child: Text(
@@ -394,37 +416,44 @@ class _CountdownStateCard extends StatelessWidget {
           border: Border.all(color: accent.withAlpha(105)),
           borderRadius: BorderRadius.circular(16),
         ),
-        child: SizedBox(
-          height: 156,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 120),
           child: Stack(
-            fit: StackFit.expand,
+            fit: StackFit.loose,
             children: [
-              NetworkMedia(
-                key: const Key('weekend-countdown-fallback-photo'),
-                url: imageUrl,
-                fallbackIcon: Icons.sports_motorsports_rounded,
-                fit: BoxFit.cover,
-                maxCacheWidth: 1600,
+              Positioned.fill(
+                child: NetworkMedia(
+                  key: const Key('weekend-countdown-fallback-photo'),
+                  url: imageUrl,
+                  fallbackIcon: Icons.sports_motorsports_rounded,
+                  fit: BoxFit.cover,
+                  maxCacheWidth: 1600,
+                ),
               ),
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      ApexColors.background.withAlpha(226),
-                      ApexColors.background.withAlpha(178),
-                      ApexColors.background.withAlpha(218),
-                    ],
+              Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        ApexColors.background.withAlpha(226),
+                        ApexColors.background.withAlpha(178),
+                        ApexColors.background.withAlpha(218),
+                      ],
+                    ),
                   ),
                 ),
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 12,
+                  horizontal: ApexSpacing.gap14,
+                  vertical: ApexSpacing.gap12,
                 ),
-                child: child,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 96),
+                  child: Center(child: child),
+                ),
               ),
             ],
           ),
@@ -434,85 +463,3 @@ class _CountdownStateCard extends StatelessWidget {
   }
 }
 
-class _CountdownParts {
-  const _CountdownParts({
-    required this.days,
-    required this.hours,
-    required this.minutes,
-    required this.seconds,
-  });
-
-  factory _CountdownParts.from(Duration? duration) {
-    final safe = duration ?? Duration.zero;
-    return _CountdownParts(
-      days: safe.inDays,
-      hours: safe.inHours.remainder(24),
-      minutes: safe.inMinutes.remainder(60),
-      seconds: safe.inSeconds.remainder(60),
-    );
-  }
-
-  final int days;
-  final int hours;
-  final int minutes;
-  final int seconds;
-}
-
-class _CountdownDigit extends StatelessWidget {
-  const _CountdownDigit({
-    required this.value,
-    required this.label,
-    required this.valueKey,
-  });
-
-  final int value;
-  final String label;
-  final Key valueKey;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(
-            value.toString().padLeft(2, '0'),
-            key: valueKey,
-            maxLines: 1,
-            style: Theme.of(context).textTheme.displaySmall?.copyWith(
-              color: Colors.white,
-              fontWeight: FontWeight.w900,
-              height: 1,
-              fontFeatures: const [FontFeature.tabularFigures()],
-            ),
-          ),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          label,
-          style: Theme.of(context).textTheme.labelMedium?.copyWith(
-            color: Colors.white.withAlpha(180),
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _CountdownDivider extends StatelessWidget {
-  const _CountdownDivider({required this.color});
-
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 1,
-      height: 48,
-      margin: const EdgeInsets.symmetric(horizontal: 6),
-      color: color.withAlpha(90),
-    );
-  }
-}

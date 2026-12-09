@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/f1db/f1db_poc_repository.dart';
+import '../theme/apex_spacing.dart';
 
 class F1dbPocPage extends StatefulWidget {
   const F1dbPocPage({super.key, this.runner});
@@ -63,7 +64,7 @@ class _F1dbPocPageState extends State<F1dbPocPage> {
       appBar: AppBar(title: const Text('F1DB Android POC')),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.all(ApexSpacing.gap20),
           child: _loading
               ? const _LoadingView()
               : _error != null
@@ -197,7 +198,7 @@ class _Section extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 20),
+      padding: const EdgeInsets.only(bottom: ApexSpacing.gap20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -208,7 +209,7 @@ class _Section extends StatelessWidget {
           const SizedBox(height: 8),
           for (final row in rows)
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 3),
+              padding: const EdgeInsets.symmetric(vertical: ApexSpacing.gap3),
               child: SelectableText(row),
             ),
         ],

@@ -1,3 +1,4 @@
+import '../core/time_format.dart';
 import 'race.dart';
 
 class ArchiveChampion {
@@ -95,26 +96,32 @@ class ArchiveRace {
     final qualifyingStart = this.qualifyingStart;
     return Race(
       round: round,
+      season: '$year',
       name: grandPrixName,
       circuit: circuitName,
       circuitId: circuitId.replaceAll('-', '_'),
       location: placeName,
       country: countryName,
-      start: raceStart ?? DateTime.tryParse(date),
+      start: raceStart,
       hasExplicitTime: raceStart != null,
+      dateText: date,
       status: RaceStatus.completed,
       latitude: latitude,
       longitude: longitude,
       sessions: [
         RaceSession(
+          sessionKey: 'Qualifying',
           name: '排位赛',
           start: qualifyingStart,
           hasExplicitTime: qualifyingStart != null,
+          dateText: qualifyingDate,
         ),
         RaceSession(
+          sessionKey: 'Race',
           name: '正赛',
-          start: raceStart ?? DateTime.tryParse(date),
+          start: raceStart,
           hasExplicitTime: raceStart != null,
+          dateText: date,
         ),
       ],
     );
@@ -143,13 +150,6 @@ class ArchiveRace {
   }
 
   static String _utcLabel(DateTime value) {
-    final date =
-        '${value.year.toString().padLeft(4, '0')}-'
-        '${value.month.toString().padLeft(2, '0')}-'
-        '${value.day.toString().padLeft(2, '0')}';
-    final time =
-        '${value.hour.toString().padLeft(2, '0')}:'
-        '${value.minute.toString().padLeft(2, '0')}';
-    return '$date $time UTC';
+    return '${formatIsoDate(value)} ${formatClockTime(value)} UTC';
   }
 }

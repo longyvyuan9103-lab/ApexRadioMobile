@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../core/time_format.dart';
 import '../data/circuit_catalog.dart';
 import '../data/circuit_images.dart';
 import '../data/circuit_records.dart';
@@ -12,11 +13,12 @@ import '../data/team_catalog.dart';
 import '../domain/archive.dart';
 import '../domain/race.dart';
 import '../domain/session_result.dart';
+import '../theme/apex_spacing.dart';
 import '../theme/apex_theme.dart';
 import '../widgets/app_scroll_view.dart';
 import '../widgets/bilingual_text.dart';
 import '../widgets/circuit_outline.dart';
-import '../widgets/common.dart';
+import '../widgets/ui_primitives.dart';
 import '../widgets/race_display.dart';
 import '../widgets/race_time.dart';
 import '../widgets/source_badge.dart';
@@ -129,7 +131,7 @@ class _ArchivePageState extends State<ArchivePage> {
         child: ContentSurface(
           child: AppScrollView(
             onRefresh: _ready ? _reloadRaces : null,
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+            padding: ApexInsets.page,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -181,7 +183,7 @@ class _ArchivePageState extends State<ArchivePage> {
                   if (!_loadingRaces)
                     for (final race in _races)
                       Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
+                        padding: const EdgeInsets.only(bottom: ApexSpacing.gap12),
                         child: _RaceCard(
                           race: race,
                           onTap: () => _openRace(race),
@@ -222,7 +224,7 @@ class _PrepareCard extends StatelessWidget {
     return Card(
       elevation: 0,
       child: Padding(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(ApexSpacing.gap20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -283,7 +285,7 @@ class _ArchiveReadyBanner extends StatelessWidget {
     return Container(
       key: const Key('archive-ready-status'),
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: ApexSpacing.gap12, vertical: ApexSpacing.gap10),
       decoration: BoxDecoration(
         color: success.withAlpha(18),
         borderRadius: BorderRadius.circular(8),
@@ -322,7 +324,7 @@ class _ErrorCard extends StatelessWidget {
         side: BorderSide(color: scheme.error.withAlpha(110)),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(18),
+        padding: const EdgeInsets.all(ApexSpacing.gap18),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -403,7 +405,7 @@ class _ChampionCard extends StatelessWidget {
     return Card(
       elevation: 0,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(ApexSpacing.gap16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -460,7 +462,7 @@ class _RaceCard extends StatelessWidget {
       margin: EdgeInsets.zero,
       child: ListTile(
         key: Key('archive-race-${race.year}-${race.round}'),
-        contentPadding: const EdgeInsets.all(12),
+        contentPadding: const EdgeInsets.all(ApexSpacing.gap12),
         visualDensity: VisualDensity.compact,
         leading: CircleAvatar(child: Text('${race.round}')),
         title: BilingualText(
@@ -502,9 +504,9 @@ class ArchiveRacePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final circuitId = race.circuitId.replaceAll('-', '_');
     final modernCircuitImage = race.year >= 2018
-        ? officialDetailedCircuitImage(circuitId)
+        ? officialDetailedCircuitImage(circuitId, season: '${race.year}')
         : null;
-    final facts = circuitFactsFor(circuitId);
+    final facts = circuitFactsFor(circuitId, season: '${race.year}');
     final record = circuitRaceLapRecord(circuitId);
     final currentRace = race.toRace();
     return Scaffold(
@@ -512,7 +514,7 @@ class ArchiveRacePage extends StatelessWidget {
       body: SafeArea(
         child: ContentSurface(
           child: AppScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+            padding: ApexInsets.page,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -633,7 +635,7 @@ class ArchiveRacePage extends StatelessWidget {
                   ),
                 ],
                 const SizedBox(height: 20),
-                const SectionHeader('快速查看赛段'),
+                const SectionHeader('快速查看赛事环节'),
                 const SizedBox(height: 8),
                 Row(
                   children: [
@@ -768,7 +770,7 @@ class _ArchiveCircuitVisual extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+      padding: const EdgeInsets.fromLTRB(ApexSpacing.gap12, ApexSpacing.gap10, ApexSpacing.gap12, ApexSpacing.gap12),
       decoration: BoxDecoration(
         color: scheme.surfaceContainer,
         borderRadius: BorderRadius.circular(16),
@@ -833,8 +835,8 @@ class _ArchiveCircuitStats extends StatelessWidget {
       builder: (context, constraints) {
         final width = (constraints.maxWidth - 8) / 2;
         return Wrap(
-          spacing: 8,
-          runSpacing: 8,
+          spacing: ApexSpacing.gap8,
+          runSpacing: ApexSpacing.gap8,
           children: [
             SizedBox(
               width: width,
@@ -877,7 +879,7 @@ class _ArchiveStat extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
+      padding: const EdgeInsets.symmetric(vertical: ApexSpacing.gap14, horizontal: ApexSpacing.gap8),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surfaceContainer,
         borderRadius: BorderRadius.circular(12),
@@ -939,13 +941,8 @@ String _archiveTimingDescription(
     return '$label时间：未查询到具体时刻（F1DB 日期 $date）';
   }
   final normalizedCircuitId = circuitId.replaceAll('-', '_');
-  final utcDate =
-      '${start.year.toString().padLeft(4, '0')}-'
-      '${start.month.toString().padLeft(2, '0')}-'
-      '${start.day.toString().padLeft(2, '0')}';
-  final utcTime =
-      '${start.hour.toString().padLeft(2, '0')}:'
-      '${start.minute.toString().padLeft(2, '0')}';
+  final utcDate = formatIsoDate(start);
+  final utcTime = formatClockTime(start);
   return '$label时间：$utcDate $utcTime UTC\n'
       '赛道当地：${circuitTimeLabel(start, normalizedCircuitId)}\n'
       '北京时间：${beijingTimeLabel(start)}';
@@ -959,7 +956,7 @@ class _ArchiveLicenseCard extends StatelessWidget {
     return const Card(
       elevation: 0,
       child: Padding(
-        padding: EdgeInsets.all(16),
+        padding: EdgeInsets.all(ApexSpacing.gap16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

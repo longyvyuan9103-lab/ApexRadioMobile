@@ -8,10 +8,17 @@ class DriverPhotoCarousel extends StatelessWidget {
     super.key,
     required this.driverId,
     this.height = 300,
+    this.immersive = false,
   });
 
   final String driverId;
   final double height;
+
+  /// True when the photo becomes the background of the card.
+  ///
+  /// The picture is then cropped to the upper body and fills the whole
+  /// card, so the text of the page can lie on the lower half of it.
+  final bool immersive;
 
   @override
   Widget build(BuildContext context) {
@@ -21,6 +28,9 @@ class DriverPhotoCarousel extends StatelessWidget {
       galleryKey: const Key('driver-image-gallery'),
       imageKeyPrefix: 'driver-image',
       height: height,
+      fit: immersive ? BoxFit.cover : BoxFit.contain,
+      alignment: immersive ? Alignment.topCenter : Alignment.bottomCenter,
+      counterAtTop: immersive,
     );
   }
 }

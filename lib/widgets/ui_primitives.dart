@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/apex_spacing.dart';
 import '../theme/apex_theme.dart';
 
 class DemoBadge extends StatelessWidget {
@@ -9,7 +10,7 @@ class DemoBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final semantic = context.apexSemanticColors;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: ApexSpacing.gap10, vertical: ApexSpacing.gap6),
       decoration: BoxDecoration(
         color: semantic.warning.withAlpha(24),
         border: Border.all(color: semantic.warning.withAlpha(110)),
@@ -88,7 +89,7 @@ class StatusPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+      padding: const EdgeInsets.symmetric(horizontal: ApexSpacing.gap9, vertical: ApexSpacing.gap5),
       decoration: BoxDecoration(
         color: color.withAlpha(24),
         border: Border.all(color: color.withAlpha(95)),

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import '../api_client.dart';
 import '../../domain/session_result.dart';
 import '../f1_media_catalog.dart';
 import '../race_repository.dart';
@@ -12,10 +13,7 @@ import '../race_result_repository.dart';
 /// race and sprint authority; this repository handles no other session types.
 class OpenF1PracticeRepository implements RaceResultRepository {
   OpenF1PracticeRepository({HttpClient? client})
-    : _client = client ?? HttpClient() {
-    _client.userAgent = 'ApexRadio/0.1.0';
-    _client.connectionTimeout = const Duration(seconds: 10);
-  }
+    : _client = createApiClient(client: client);
 
   static final _baseUri = Uri.parse('https://api.openf1.org/v1/');
   final HttpClient _client;

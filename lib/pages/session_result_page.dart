@@ -12,11 +12,12 @@ import '../domain/race.dart';
 import '../domain/session_result.dart';
 import '../widgets/app_scroll_view.dart';
 import '../widgets/bilingual_text.dart';
-import '../widgets/common.dart';
+import '../widgets/ui_primitives.dart';
 import '../widgets/driver_avatar.dart';
 import '../widgets/race_display.dart';
 import '../widgets/race_time.dart';
 import '../widgets/source_badge.dart';
+import '../theme/apex_spacing.dart';
 
 class SessionResultPage extends StatefulWidget {
   const SessionResultPage({
@@ -103,7 +104,7 @@ class _SessionResultPageState extends State<SessionResultPage> {
         child: ContentSurface(
           child: AppScrollView(
             onRefresh: _refresh,
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+            padding: ApexInsets.pageNarrow,
             child: FutureBuilder<SessionResult>(
               future: _result,
               builder: (context, snapshot) {
@@ -161,7 +162,7 @@ class _SessionResultPageState extends State<SessionResultPage> {
         Card(
           elevation: 0,
           child: Padding(
-            padding: const EdgeInsets.all(22),
+            padding: const EdgeInsets.all(ApexSpacing.gap22),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -252,7 +253,7 @@ class StatusMessage extends StatelessWidget {
     return Card(
       elevation: 0,
       child: Padding(
-        padding: const EdgeInsets.all(22),
+        padding: const EdgeInsets.all(ApexSpacing.gap22),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -637,7 +638,7 @@ class _ResultsScrollHint extends StatelessWidget {
     return Container(
       key: const Key('session-results-scroll-hint'),
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+      padding: const EdgeInsets.symmetric(horizontal: ApexSpacing.gap12, vertical: ApexSpacing.gap9),
       decoration: BoxDecoration(
         color: scheme.surfaceContainerLow,
         borderRadius: BorderRadius.circular(8),
@@ -721,7 +722,7 @@ class _DriverCell extends StatelessWidget {
           child: SizedBox(
             height: _resultRowHeight(context),
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(6, 6, 7, 6),
+              padding: const EdgeInsets.fromLTRB(ApexSpacing.gap6, ApexSpacing.gap6, ApexSpacing.gap7, ApexSpacing.gap6),
               child: Row(
                 children: [
                   DriverAvatar(
@@ -787,7 +788,7 @@ class _TeamCell extends StatelessWidget {
     return SizedBox(
       height: _resultRowHeight(context),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: ApexSpacing.gap8, vertical: ApexSpacing.gap6),
         child: Row(
           children: [
             Container(
@@ -852,7 +853,7 @@ class _Cell extends StatelessWidget {
     return SizedBox(
       height: header ? _resultHeaderHeight(context) : _resultRowHeight(context),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+        padding: const EdgeInsets.symmetric(horizontal: ApexSpacing.gap8, vertical: ApexSpacing.gap5),
         child: Align(
           alignment: Alignment.centerLeft,
           child: Text(

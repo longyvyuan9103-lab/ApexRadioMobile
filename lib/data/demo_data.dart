@@ -39,7 +39,7 @@ const demoRadioMessages = <RadioMessage>[
     position: 50,
     timeLabel: '00:50',
     original: 'The car is sliding a lot in the final sector.',
-    translation: '赛车在最后一个赛段滑动得很厉害。',
+    translation: '赛车在最后一个分段滑动得很厉害。',
   ),
   RadioMessage(
     driver: 'Race Engineer',

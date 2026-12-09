@@ -17,8 +17,22 @@ void main() {
     expect(result.races.first.status, RaceStatus.completed);
     expect(result.nextRace?.round, 23);
     expect(result.nextRace?.name, 'Abu Dhabi Grand Prix');
-    expect(result.nextRace?.start, DateTime.utc(2026, 12, 6, 13).toLocal());
+    // Times are kept as UTC instants so calendar and reminder code never
+    // depends on the device time zone.
+    expect(result.nextRace?.start, DateTime.utc(2026, 12, 6, 13));
+    expect(result.nextRace?.utcStartMillis, DateTime.utc(2026, 12, 6, 13).millisecondsSinceEpoch);
+    expect(result.nextRace?.season, '2026');
     expect(result.nextRace?.sessions.map((item) => item.name), contains('排位赛'));
+    expect(
+      result.nextRace?.sessions.map((item) => item.sessionKey),
+      contains('Qualifying'),
+    );
+    expect(
+      result.nextRace?.sessions
+          .firstWhere((item) => item.sessionKey == 'Qualifying')
+          .utcStartMillis,
+      isNotNull,
+    );
     expect(result.standings, hasLength(1));
     expect(result.standings.single.displayName, 'M. Verstappen');
     expect(result.standings.single.pointsLabel, '316');

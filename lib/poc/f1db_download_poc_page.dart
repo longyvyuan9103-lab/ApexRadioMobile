@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/f1db/f1db_download_repository.dart';
 import '../data/f1db/f1db_poc_repository.dart';
+import '../theme/apex_spacing.dart';
 
 class F1dbDownloadPocPage extends StatefulWidget {
   const F1dbDownloadPocPage({super.key, this.downloader, this.verifier});
@@ -76,7 +77,7 @@ class _F1dbDownloadPocPageState extends State<F1dbDownloadPocPage> {
       appBar: AppBar(title: const Text('F1DB 按需下载 POC')),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.all(ApexSpacing.gap20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -174,7 +175,7 @@ class _LicenseView extends StatelessWidget {
   Widget build(BuildContext context) {
     return const Card(
       child: Padding(
-        padding: EdgeInsets.all(16),
+        padding: EdgeInsets.all(ApexSpacing.gap16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

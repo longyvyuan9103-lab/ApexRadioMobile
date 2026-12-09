@@ -87,6 +87,9 @@ class _StubTranslator implements NewsTranslator {
   String? lastInput;
 
   @override
+  Future<void> prepare() async {}
+
+  @override
   Future<String> translate(String text) async {
     lastInput = text;
     if (failOn != null && text.contains(failOn!)) {

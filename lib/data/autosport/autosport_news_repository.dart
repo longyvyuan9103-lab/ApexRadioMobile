@@ -5,15 +5,13 @@ import 'dart:typed_data';
 
 import 'package:xml/xml.dart';
 
+import '../api_client.dart';
 import '../../domain/news_article.dart';
 import '../news_repository.dart';
 
 class AutosportNewsRepository extends NewsRepository {
   AutosportNewsRepository({HttpClient? client})
-    : _client = client ?? HttpClient() {
-    _client.userAgent = 'ApexRadio/0.1.0';
-    _client.connectionTimeout = const Duration(seconds: 10);
-  }
+    : _client = createApiClient(client: client);
 
   static final _feedUri = Uri.parse('https://www.autosport.com/rss/f1/news/');
   final HttpClient _client;

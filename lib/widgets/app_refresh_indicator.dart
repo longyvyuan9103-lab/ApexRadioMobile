@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../theme/apex_spacing.dart';
 
 const appRefreshTriggerDistance = 240.0;
 
@@ -84,8 +85,8 @@ class _AppRefreshIndicatorState extends State<AppRefreshIndicator> {
                 child: Center(
                   child: Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 9,
+                      horizontal: ApexSpacing.gap14,
+                      vertical: ApexSpacing.gap9,
                     ),
                     decoration: BoxDecoration(
                       color: Theme.of(context).colorScheme.surfaceContainerHigh,

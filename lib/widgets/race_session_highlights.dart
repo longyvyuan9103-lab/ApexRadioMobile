@@ -4,6 +4,7 @@ import '../data/f1_media_catalog.dart';
 import '../data/race_result_repository.dart';
 import '../domain/race.dart';
 import '../domain/session_result.dart';
+import '../theme/apex_spacing.dart';
 import 'network_media.dart';
 
 class PolePositionCard extends StatefulWidget {
@@ -188,7 +189,7 @@ class _SeasonFastestLapCardState extends State<SeasonFastestLapCard> {
           return best;
         });
         return Padding(
-          padding: const EdgeInsets.only(top: 12),
+          padding: const EdgeInsets.only(top: ApexSpacing.gap12),
           child: _HighlightShell(
             icon: Icons.speed_rounded,
             title: '本赛季本站正赛最快圈',
@@ -229,7 +230,7 @@ class _HighlightShell extends StatelessWidget {
       margin: EdgeInsets.zero,
       color: Theme.of(context).colorScheme.surfaceContainer,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(ApexSpacing.gap16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

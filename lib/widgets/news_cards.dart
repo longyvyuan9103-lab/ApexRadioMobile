@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/time_format.dart';
 import '../data/formula1/formula1_article_repository.dart';
 import '../data/news_article_repository.dart';
 import '../data/news_controller.dart';
@@ -7,9 +8,11 @@ import '../data/news_localization_controller.dart';
 import '../data/news_translator.dart';
 import '../domain/news_article.dart';
 import '../domain/news_article_content.dart';
+import '../theme/apex_spacing.dart';
 import 'app_scroll_view.dart';
 import 'media_viewer.dart';
 import 'network_media.dart';
+import 'verification_tag.dart';
 
 class NewsCard extends StatelessWidget {
   const NewsCard({
@@ -17,17 +20,26 @@ class NewsCard extends StatelessWidget {
     required this.article,
     required this.onTap,
     this.translation,
+    this.onRetryTranslation,
   });
 
   final NewsArticle article;
   final VoidCallback onTap;
   final NewsCardTranslation? translation;
 
+  /// Asks the engine for the Chinese copy of this article again.
+  final VoidCallback? onRetryTranslation;
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final title = translation?.title ?? article.title;
-    final summary = translation?.summary ?? article.summary;
+    // The Chinese title is shown above the English one when the translation
+    // is ready. The English original always stays readable, so a reader
+    // without a translation still gets the whole story.
+    final translatedTitle = translation?.title;
+    final translatedSummary = translation?.summary;
+    final hasTitle = translatedTitle != null && translatedTitle.isNotEmpty;
+    final hasSummary = translatedSummary != null && translatedSummary.isNotEmpty;
     return Card(
       elevation: 0,
       margin: EdgeInsets.zero,
@@ -41,7 +53,7 @@ class NewsCard extends StatelessWidget {
           children: [
             if (article.imageUrl != null)
               SizedBox(
-                height: 168,
+                height: 132,
                 width: double.infinity,
                 child: NetworkMedia(
                   url: article.imageUrl.toString(),
@@ -49,7 +61,7 @@ class NewsCard extends StatelessWidget {
                 ),
               ),
             Padding(
-              padding: const EdgeInsets.all(18),
+              padding: const EdgeInsets.all(ApexSpacing.gap12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -81,17 +93,73 @@ class NewsCard extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 12),
-                  Text(
-                    title,
-                    key: Key('news-card-title-${article.id}'),
-                    style: Theme.of(context).textTheme.titleMedium
-                        ?.copyWith(fontWeight: FontWeight.w800, height: 1.35),
+                  const SizedBox(height: 8),
+                  VerificationTag(
+                    key: Key('news-card-verification-${article.id}'),
+                    label: article.crossChecked ? '已核实' : '未验证',
+                    tone: article.crossChecked
+                        ? VerificationTone.verified
+                        : VerificationTone.unverified,
+                    tagKey: Key(
+                      article.crossChecked
+                          ? 'news-card-verified-tag-${article.id}'
+                          : 'news-card-unverified-tag-${article.id}',
+                    ),
                   ),
-                  if (summary.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  if (hasTitle) ...[
+                    Text(
+                      translatedTitle,
+                      key: Key('news-card-title-${article.id}'),
+                      style: Theme.of(context).textTheme.titleMedium
+                          ?.copyWith(fontWeight: FontWeight.w800, height: 1.35),
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
+                      article.title,
+                      key: Key('news-card-title-english-${article.id}'),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                        height: 1.4,
+                      ),
+                    ),
+                  ] else
+                    Text(
+                      article.title,
+                      key: Key('news-card-title-${article.id}'),
+                      style: Theme.of(context).textTheme.titleMedium
+                          ?.copyWith(fontWeight: FontWeight.w800, height: 1.35),
+                    ),
+                  if (hasSummary) ...[
                     const SizedBox(height: 8),
                     Text(
-                      summary,
+                      translatedSummary,
+                      key: Key('news-card-summary-${article.id}'),
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        height: 1.5,
+                      ),
+                    ),
+                    if (article.summary.isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        article.summary,
+                        key: Key('news-card-summary-english-${article.id}'),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                          height: 1.45,
+                        ),
+                      ),
+                    ],
+                  ] else if (article.summary.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      article.summary,
                       key: Key('news-card-summary-${article.id}'),
                       maxLines: 3,
                       overflow: TextOverflow.ellipsis,
@@ -99,6 +167,54 @@ class NewsCard extends StatelessWidget {
                         color: scheme.onSurfaceVariant,
                         height: 1.5,
                       ),
+                    ),
+                  ],
+                  if (translation?.isTranslating == true) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      '中文译文正在生成…',
+                      key: Key('news-card-translating-${article.id}'),
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                  if (translation?.failed == true) ...[
+                    const SizedBox(height: 8),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(
+                          Icons.translate_rounded,
+                          size: 13,
+                          color: scheme.onSurfaceVariant,
+                        ),
+                        const SizedBox(width: 5),
+                        Expanded(
+                          child: Text(
+                            translation?.failureMessage ??
+                                '中文译文暂不可用，已保留英文原文。',
+                            key: Key('news-card-translation-failed-${article.id}'),
+                            style: Theme.of(context)
+                                .textTheme
+                                .labelSmall
+                                ?.copyWith(color: scheme.onSurfaceVariant),
+                          ),
+                        ),
+                        if (onRetryTranslation != null)
+                          TextButton(
+                            key: Key('news-card-translation-retry-${article.id}'),
+                            onPressed: onRetryTranslation,
+                            style: TextButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: ApexSpacing.gap8,
+                              ),
+                              minimumSize: const Size(0, 28),
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            ),
+                            child: const Text('重试'),
+                          ),
+                      ],
                     ),
                   ],
                   const SizedBox(height: 10),
@@ -128,7 +244,7 @@ class NewsLoadMoreIndicator extends StatelessWidget {
   Widget build(BuildContext context) {
     if (controller.isLoadingMore) {
       return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 18),
+        padding: EdgeInsets.symmetric(vertical: ApexSpacing.gap18),
         child: Column(
           children: [
             LinearProgressIndicator(),
@@ -140,7 +256,7 @@ class NewsLoadMoreIndicator extends StatelessWidget {
     }
     if (controller.loadMoreError != null) {
       return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 12),
+        padding: const EdgeInsets.symmetric(vertical: ApexSpacing.gap12),
         child: Column(
           children: [
             Text(
@@ -159,7 +275,7 @@ class NewsLoadMoreIndicator extends StatelessWidget {
       );
     }
     return Padding(
-      padding: const EdgeInsets.only(top: 4, bottom: 8),
+      padding: const EdgeInsets.only(top: ApexSpacing.gap4, bottom: ApexSpacing.gap8),
       child: Text(
         controller.hasMore
             ? '继续上滑加载更多不同新闻'
@@ -302,7 +418,7 @@ class _NewsArticlePageState extends State<NewsArticlePage> {
             final content = snapshot.data;
             final imageUrl = content?.imageUrl ?? widget.article.imageUrl;
             return AppScrollView(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+              padding: ApexInsets.page,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -403,7 +519,7 @@ class _NewsArticlePageState extends State<NewsArticlePage> {
         Card(
           elevation: 0,
           child: Padding(
-            padding: const EdgeInsets.all(18),
+            padding: const EdgeInsets.all(ApexSpacing.gap18),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -430,7 +546,7 @@ class _NewsArticlePageState extends State<NewsArticlePage> {
       if (_showTranslations) ...[
         Container(
           key: const Key('news-machine-translation-notice'),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+          padding: const EdgeInsets.symmetric(horizontal: ApexSpacing.gap12, vertical: ApexSpacing.gap9),
           decoration: BoxDecoration(
             color: Theme.of(context).colorScheme.surfaceContainerLow,
             borderRadius: BorderRadius.circular(8),
@@ -484,7 +600,7 @@ class _NewsArticlePageState extends State<NewsArticlePage> {
       ),
       if (_translationError != null)
         Padding(
-          padding: const EdgeInsets.only(top: 12),
+          padding: const EdgeInsets.only(top: ApexSpacing.gap12),
           child: Text(
             _translationError!,
             key: const Key('news-translation-error'),
@@ -503,7 +619,7 @@ class _NewsArticlePageState extends State<NewsArticlePage> {
             const SizedBox(height: 10),
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.all(14),
+              padding: const EdgeInsets.all(ApexSpacing.gap14),
               decoration: BoxDecoration(
                 color: Theme.of(context).colorScheme.surfaceContainerLow,
                 borderRadius: BorderRadius.circular(8),
@@ -530,9 +646,8 @@ class _NewsArticlePageState extends State<NewsArticlePage> {
   static String _fullDateLabel(DateTime? value) {
     if (value == null) return '发布时间以原文为准';
     final local = value.toLocal();
-    final hour = local.hour.toString().padLeft(2, '0');
-    final minute = local.minute.toString().padLeft(2, '0');
-    return '${local.year}年${local.month}月${local.day}日 $hour:$minute（设备本地时间）';
+    return '${local.year}年${local.month}月${local.day}日 '
+        '${formatClockTime(local)}（设备本地时间）';
   }
 }
 

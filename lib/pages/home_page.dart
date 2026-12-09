@@ -1,16 +1,21 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../data/network_status.dart';
 import '../data/news_controller.dart';
 import '../data/news_localization_controller.dart';
 import '../data/race_result_repository.dart';
+import '../data/translation_settings.dart';
 import '../data/schedule_controller.dart';
 import '../domain/race.dart';
 import '../widgets/app_scroll_view.dart';
-import '../widgets/common.dart';
+import '../widgets/ui_primitives.dart';
 import '../widgets/data_states.dart';
 import '../widgets/news_cards.dart';
+import '../widgets/race_countdown_card.dart';
+import '../widgets/race_summary_card.dart';
 import '../widgets/source_badge.dart';
 import '../widgets/weekend_live_section.dart';
+import '../theme/apex_spacing.dart';
 import 'news_page.dart';
 import 'race_detail_page.dart';
 
@@ -22,6 +27,8 @@ class HomePage extends StatelessWidget {
     required this.localizationController,
     required this.resultRepository,
     required this.onOpenSchedule,
+    this.networkStatusService,
+    this.translationSettings,
   });
 
   final ScheduleController controller;
@@ -29,6 +36,12 @@ class HomePage extends StatelessWidget {
   final NewsLocalizationController localizationController;
   final RaceResultRepository resultRepository;
   final VoidCallback onOpenSchedule;
+
+  /// The service that says whether the device is online.
+  final NetworkStatusService? networkStatusService;
+
+  /// The settings of the translation, so the page can offer them.
+  final TranslationSettingsController? translationSettings;
 
   @override
   Widget build(BuildContext context) {
@@ -65,7 +78,7 @@ class HomePage extends StatelessWidget {
               child: AppScrollView(
                 onRefresh: _refresh,
                 onLoadMore: newsController.loadMore,
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+                padding: const EdgeInsets.fromLTRB(ApexSpacing.gap16, ApexSpacing.gap0, ApexSpacing.gap16, ApexSpacing.gap20),
                 slivers: [
                   SliverToBoxAdapter(
                     child: Column(
@@ -106,7 +119,20 @@ class HomePage extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 6),
-                        if (featuredRace != null)
+                        if (featuredRace != null && controller.showsNextSeason)
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              RaceSummaryCard(
+                                race: featuredRace,
+                                featured: true,
+                                onTap: () => _openRace(context, featuredRace),
+                              ),
+                              const SizedBox(height: 8),
+                              RaceCountdownCard(race: featuredRace),
+                            ],
+                          )
+                        else if (featuredRace != null)
                           WeekendLiveSection(
                             race: featuredRace,
                             onTap: () => _openRace(context, featuredRace),
@@ -122,11 +148,11 @@ class HomePage extends StatelessWidget {
                         else
                           const Card(
                             child: Padding(
-                              padding: EdgeInsets.all(24),
+                              padding: EdgeInsets.all(ApexSpacing.gap24),
                               child: Text('正在加载大奖赛赛程…'),
                             ),
                           ),
-                        const SizedBox(height: 18),
+                        const SizedBox(height: 14),
                         SectionHeader(
                           'F1 围场新闻',
                           action: TextButton(
@@ -134,17 +160,22 @@ class HomePage extends StatelessWidget {
                             child: const Text('全部新闻'),
                           ),
                         ),
-                        if (localizationController.hasPendingTranslations)
+                        if (localizationController.isOfflineTranslation)
                           const Padding(
-                            padding: EdgeInsets.only(bottom: 8),
+                            padding: EdgeInsets.only(bottom: ApexSpacing.gap8),
+                            child: Text('网络不可用，当前使用设备端离线机翻。'),
+                          )
+                        else if (localizationController.hasPendingTranslations)
+                          const Padding(
+                            padding: EdgeInsets.only(bottom: ApexSpacing.gap8),
                             child: Text('中文标题与摘要正在逐条翻译…'),
                           )
                         else if (localizationController.hasFailures)
                           const Padding(
-                            padding: EdgeInsets.only(bottom: 8),
+                            padding: EdgeInsets.only(bottom: ApexSpacing.gap8),
                             child: Text('部分中文翻译暂不可用，已保留英文原文。'),
                           ),
-                        const SizedBox(height: 10),
+                        const SizedBox(height: 8),
                       ],
                     ),
                   ),
@@ -162,7 +193,16 @@ class HomePage extends StatelessWidget {
     await Future.wait<void>([controller.refresh(), newsController.refresh()]);
   }
 
+  /// The race the home page shows at the top.
+  ///
+  /// While the season runs it is the next race. When the season is over it
+  /// is the opener of the season that comes next, because the last race of
+  /// a finished season is not something the user can act on.
   Race? _featuredRace(SeasonData? data) {
+    final next = controller.nextSeason;
+    if (controller.showsNextSeason && next != null && next.races.isNotEmpty) {
+      return next.races.first;
+    }
     if (data == null || data.races.isEmpty) return null;
     return data.nextRace ?? data.races.last;
   }
@@ -182,18 +222,23 @@ class HomePage extends StatelessWidget {
         builder: (_) => NewsPage(
           controller: newsController,
           localizationController: localizationController,
+          networkStatusService: networkStatusService,
+          translationSettings: translationSettings,
         ),
       ),
     );
   }
 
   List<Widget> _buildNewsSlivers(BuildContext context) {
+    // Every article is listed, and the ones that only one source reported
+    // carry a small tag. Nothing is folded away and nothing is counted.
+    final articles = newsController.articles;
     if (newsController.articles.isNotEmpty) {
       return [
         if (newsController.status == NewsLoadStatus.error)
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.only(bottom: 10),
+              padding: const EdgeInsets.only(bottom: ApexSpacing.gap10),
               child: DataStateBanner(
                 title: '新闻刷新失败，正在显示上次内容',
                 message: '已获取文章仍可阅读，联网后可重试刷新。',
@@ -205,15 +250,16 @@ class HomePage extends StatelessWidget {
             ),
           ),
         SliverList.builder(
-          itemCount: newsController.articles.length,
+          itemCount: articles.length,
           itemBuilder: (context, index) {
-            final article = newsController.articles[index];
+            final article = articles[index];
             return Padding(
-              padding: const EdgeInsets.only(bottom: 12),
+              padding: const EdgeInsets.only(bottom: ApexSpacing.gap12),
               child: NewsCard(
                 article: article,
                 translation: localizationController.translationFor(article),
                 onTap: () => openNewsArticle(context, article),
+                onRetryTranslation: () => localizationController.retry(article),
               ),
             );
           },
@@ -276,7 +322,7 @@ class _ScheduleMessageCard extends StatelessWidget {
       elevation: 0,
       color: Theme.of(context).colorScheme.surfaceContainer,
       child: Padding(
-        padding: const EdgeInsets.all(22),
+        padding: const EdgeInsets.all(ApexSpacing.gap22),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

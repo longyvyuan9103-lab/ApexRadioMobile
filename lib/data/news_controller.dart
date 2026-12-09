@@ -21,6 +21,30 @@ class NewsController extends ChangeNotifier {
 
   NewsLoadStatus get status => _status;
   List<NewsArticle> get articles => _articles;
+
+  /// The articles more than one source reported.
+  ///
+  /// The application does not publish a news item that only one source
+  /// reported, because a single source can be wrong and the reader has no
+  /// way to tell. These articles are the ones the main list shows.
+  List<NewsArticle> get crossCheckedArticles => [
+    for (final article in _articles)
+      if (article.crossChecked) article,
+  ];
+
+  /// The articles only one source reported.
+  ///
+  /// They are not thrown away: they stay in the application and are shown in
+  /// a separate section that says how many sources reported them.
+  List<NewsArticle> get singleSourceArticles => [
+    for (final article in _articles)
+      if (!article.crossChecked) article,
+  ];
+
+  /// The names of the sources that reported the news.
+  Set<String> get sources => {
+    for (final article in _articles) article.source,
+  };
   DateTime? get fetchedAt => _fetchedAt;
   String? get errorMessage => _errorMessage;
   String? get loadMoreError => _loadMoreError;

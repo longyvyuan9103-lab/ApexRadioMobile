@@ -1,3 +1,5 @@
+import '../core/time_format.dart';
+
 class WeekendSessionWindow {
   const WeekendSessionWindow({
     required this.name,
@@ -149,9 +151,9 @@ String formatCountdownClock(Duration duration) {
   final hours = safe.inHours;
   final minutes = safe.inMinutes.remainder(60);
   final seconds = safe.inSeconds.remainder(60);
-  return '${hours.toString().padLeft(2, '0')}:'
-      '${minutes.toString().padLeft(2, '0')}:'
-      '${seconds.toString().padLeft(2, '0')}';
+  return '${formatTwoDigits(hours)}:'
+      '${formatTwoDigits(minutes)}:'
+      '${formatTwoDigits(seconds)}';
 }
 
 String countdownDayContext(Duration duration) {

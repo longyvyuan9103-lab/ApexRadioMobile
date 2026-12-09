@@ -1,6 +1,7 @@
 import 'package:apex_radio/data/circuit_catalog.dart';
 import 'package:apex_radio/data/race_header_images.dart';
 import 'package:apex_radio/widgets/apex_backdrop.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:network_image_mock/network_image_mock.dart';
@@ -128,7 +129,7 @@ void main() {
     expect(find.text('大奖赛周末阶段'), findsOneWidget);
   });
 
-  test('当前赛历 23 条赛道均有官方参数与本地轮廓清单', () {
+  test('全部 27 条赛道均有官方参数与本地轮廓清单', () async {
     const ids = {
       'albert_park',
       'shanghai',
@@ -146,6 +147,10 @@ void main() {
       'madring',
       'baku',
       'sepang',
+      'bahrain',
+      'jeddah',
+      'portimao',
+      'istanbul',
       'marina_bay',
       'americas',
       'rodriguez',
@@ -166,6 +171,8 @@ void main() {
         startsWith('https://media.formula1.com/'),
         reason: id,
       );
+      final outline = await rootBundle.loadString(facts.outlineAsset);
+      expect(outline, isNotEmpty, reason: id);
     }
     expect(circuitFactsFor('unknown'), isNull);
   });

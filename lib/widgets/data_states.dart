@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/apex_spacing.dart';
 import '../theme/apex_theme.dart';
 
 enum DataStateTone { neutral, info, success, warning, danger }
@@ -46,7 +47,7 @@ class DataStatePanel extends StatelessWidget {
         side: BorderSide(color: color.withAlpha(90)),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(ApexSpacing.gap20),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -117,7 +118,7 @@ class DataStateBanner extends StatelessWidget {
     final color = _stateColor(context, tone);
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
+      padding: const EdgeInsets.fromLTRB(ApexSpacing.gap12, ApexSpacing.gap10, ApexSpacing.gap8, ApexSpacing.gap10),
       decoration: BoxDecoration(
         color: color.withAlpha(16),
         borderRadius: BorderRadius.circular(8),
@@ -167,7 +168,7 @@ class DataLoadingPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(32),
+        padding: const EdgeInsets.all(ApexSpacing.gap32),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -196,7 +197,7 @@ class DataErrorPanel extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(28),
+        padding: const EdgeInsets.all(ApexSpacing.gap28),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../theme/apex_spacing.dart';
 
 class SourceBadge extends StatelessWidget {
   const SourceBadge(this.label, {super.key});
@@ -9,7 +10,7 @@ class SourceBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: ApexSpacing.gap10, vertical: ApexSpacing.gap6),
       decoration: BoxDecoration(
         color: scheme.surfaceContainerHigh,
         border: Border.all(color: scheme.outlineVariant),

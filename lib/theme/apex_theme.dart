@@ -110,7 +110,7 @@ ThemeData buildApexTheme() {
   final textTheme = base.textTheme.copyWith(
     headlineSmall: base.textTheme.headlineSmall?.copyWith(
       color: ApexColors.textPrimary,
-      fontSize: 26,
+      fontSize: 22,
       height: 1.23,
       fontWeight: FontWeight.w800,
       letterSpacing: -0.3,

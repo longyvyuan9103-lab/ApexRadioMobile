@@ -1,4 +1,5 @@
 import '../../domain/race.dart';
+import '../circuit_timezones.dart';
 import '../race_repository.dart';
 
 abstract final class JolpicaMapper {
@@ -23,20 +24,21 @@ abstract final class JolpicaMapper {
         final race = _requiredMap(row, 'race');
         final circuit = _requiredMap(race['Circuit'], 'Circuit');
         final location = _requiredMap(circuit['Location'], 'Location');
+        final circuitId = circuit['circuitId'] as String? ?? '';
+        final circuitZone = circuitTimeZoneFor(circuitId);
         final parsedStart = _parseDateTime(race);
         final sessions =
             <RaceSession>[
               for (final definition in _sessionDefinitions)
                 if (race[definition.key] case final Map<String, dynamic> value)
-                  RaceSession(
-                    name: definition.label,
-                    start: _parseDateTime(value).value,
-                    hasExplicitTime: _parseDateTime(value).hasExplicitTime,
-                  ),
+                  _sessionFrom(definition, _parseDateTime(value), circuitZone),
               RaceSession(
+                sessionKey: 'Race',
                 name: '正赛',
                 start: parsedStart.value,
                 hasExplicitTime: parsedStart.hasExplicitTime,
+                dateText: parsedStart.dateText,
+                tzName: circuitZone,
               ),
             ]..sort((a, b) {
               if (a.start == null) return 1;
@@ -49,13 +51,15 @@ abstract final class JolpicaMapper {
             round: _parseInt(race['round'], 'round'),
             name: _requiredString(race['raceName'], 'raceName'),
             circuit: _requiredString(circuit['circuitName'], 'circuitName'),
-            circuitId: circuit['circuitId'] as String? ?? '',
+            circuitId: circuitId,
             location: _requiredString(location['locality'], 'locality'),
             country: _requiredString(location['country'], 'country'),
             latitude: _parseOptionalDouble(location['lat'], 'lat'),
             longitude: _parseOptionalDouble(location['long'], 'long'),
             start: parsedStart.value,
             hasExplicitTime: parsedStart.hasExplicitTime,
+            dateText: parsedStart.dateText,
+            tzName: circuitZone,
             sessions: sessions,
           ),
         );
@@ -70,6 +74,9 @@ abstract final class JolpicaMapper {
             name: race.name,
             circuit: race.circuit,
             circuitId: race.circuitId,
+            season: season,
+            dateText: race.dateText,
+            tzName: race.tzName,
             location: race.location,
             country: race.country,
             latitude: race.latitude,
@@ -207,17 +214,37 @@ abstract final class JolpicaMapper {
     return _requiredMap(lists.first, 'StandingsLists[0]');
   }
 
+  /// Parses a source date/time pair into a UTC instant.
+  ///
+  /// When the source publishes no time, [value] stays null and only the raw
+  /// date text is kept. A local midnight is never substituted, because that
+  /// would present a fabricated instant as a real start time.
   static _ParsedDateTime _parseDateTime(Map<String, dynamic> value) {
     final date = _requiredString(value['date'], 'date');
     final time = value['time'] as String?;
-    final text = time == null ? date : '${date}T$time';
+    if (time == null) {
+      return _ParsedDateTime(null, date, false);
+    }
+    final text = '${date}T$time';
     final parsed = DateTime.tryParse(text);
     if (parsed == null) {
       throw RaceDataException('赛事时间格式无法识别：$text');
     }
-    return _ParsedDateTime(
-      time == null ? parsed : parsed.toLocal(),
-      time != null,
+    return _ParsedDateTime(parsed.toUtc(), date, true);
+  }
+
+  static RaceSession _sessionFrom(
+    ({String key, String label}) definition,
+    _ParsedDateTime parsed,
+    String? circuitZone,
+  ) {
+    return RaceSession(
+      sessionKey: definition.key,
+      name: definition.label,
+      start: parsed.value,
+      hasExplicitTime: parsed.hasExplicitTime,
+      dateText: parsed.dateText,
+      tzName: circuitZone,
     );
   }
 
@@ -274,6 +301,8 @@ const _sessionDefinitions = [
 class _PendingRace {
   const _PendingRace({
     required this.round,
+    required this.dateText,
+    required this.tzName,
     required this.name,
     required this.circuit,
     required this.circuitId,
@@ -296,12 +325,19 @@ class _PendingRace {
   final double? longitude;
   final DateTime? start;
   final bool hasExplicitTime;
+  final String dateText;
+  final String? tzName;
   final List<RaceSession> sessions;
 }
 
 class _ParsedDateTime {
-  const _ParsedDateTime(this.value, this.hasExplicitTime);
+  const _ParsedDateTime(this.value, this.dateText, this.hasExplicitTime);
 
-  final DateTime value;
+  /// UTC instant, or null when the source publishes no explicit time.
+  final DateTime? value;
+
+  /// Raw `YYYY-MM-DD` date published by the source.
+  final String dateText;
+
   final bool hasExplicitTime;
 }

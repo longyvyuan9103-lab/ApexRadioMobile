@@ -12,6 +12,11 @@ class CircuitRaceLapRecord {
 
 /// Formula 1 circuit pages label this field "Fastest lap time". It is the
 /// official race lap record, not an all-time qualifying or practice record.
+///
+/// The values of the circuits the season of 2027 races on were read from the
+/// race pages of that season on 2026-12-08, and the pages of the three
+/// circuits the season adds were read from the pages of the last race held
+/// on each of them.
 CircuitRaceLapRecord? circuitRaceLapRecord(String circuitId) =>
     _raceLapRecords[circuitId];
 
@@ -95,6 +100,26 @@ const _raceLapRecords = <String, CircuitRaceLapRecord>{
     driver: 'Sebastian Vettel',
     lapTime: '1:34.080',
     year: 2017,
+  ),
+  'bahrain': CircuitRaceLapRecord(
+    driver: 'Pedro de la Rosa',
+    lapTime: '1:31.447',
+    year: 2005,
+  ),
+  'jeddah': CircuitRaceLapRecord(
+    driver: 'Lewis Hamilton',
+    lapTime: '1:30.734',
+    year: 2021,
+  ),
+  'portimao': CircuitRaceLapRecord(
+    driver: 'Lewis Hamilton',
+    lapTime: '1:18.750',
+    year: 2020,
+  ),
+  'istanbul': CircuitRaceLapRecord(
+    driver: 'Juan Pablo Montoya',
+    lapTime: '1:24.770',
+    year: 2005,
   ),
   'marina_bay': CircuitRaceLapRecord(
     driver: 'Lewis Hamilton',

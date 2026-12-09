@@ -3,14 +3,12 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'api_client.dart';
 import 'f1_media_catalog.dart';
 
 class DriverEditorialRepository {
   DriverEditorialRepository({HttpClient? client})
-    : _client = client ?? HttpClient() {
-    _client.userAgent = 'ApexRadio/0.1.0';
-    _client.connectionTimeout = const Duration(seconds: 10);
-  }
+    : _client = createApiClient(client: client);
 
   final HttpClient _client;
   final _cache = <String, List<String>>{};

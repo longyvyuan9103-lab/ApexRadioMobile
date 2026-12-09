@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:ui';
 
 import 'package:material_ui/material_ui.dart';
+import '../theme/apex_spacing.dart';
 
 import 'network_media.dart';
 
@@ -122,8 +123,8 @@ class _MediaViewerPageState extends State<MediaViewerPage> {
                           ),
                           child: const Padding(
                             padding: EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 8,
+                              horizontal: ApexSpacing.gap16,
+                              vertical: ApexSpacing.gap8,
                             ),
                             child: Text(
                               '双击放大 · 再次双击还原 · 左右滑动切换',

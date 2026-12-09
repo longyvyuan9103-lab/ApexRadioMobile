@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../theme/apex_spacing.dart';
 
 import 'media_viewer.dart';
 import 'network_media.dart';
@@ -13,6 +14,7 @@ class OfficialProfileGallery extends StatefulWidget {
     this.height = 300,
     this.fit = BoxFit.contain,
     this.alignment = Alignment.bottomCenter,
+    this.counterAtTop = false,
   });
 
   final List<String> images;
@@ -22,6 +24,12 @@ class OfficialProfileGallery extends StatefulWidget {
   final double height;
   final BoxFit fit;
   final Alignment alignment;
+
+  /// True when the counter of the images sits at the top of the card.
+  ///
+  /// The immersive card leaves its lower half to the text that lies on
+  /// it, so the counter moves up.
+  final bool counterAtTop;
 
   @override
   State<OfficialProfileGallery> createState() => _OfficialProfileGalleryState();
@@ -94,7 +102,8 @@ class _OfficialProfileGalleryState extends State<OfficialProfileGallery> {
           ),
           Positioned(
             right: 12,
-            bottom: 10,
+            top: widget.counterAtTop ? 10 : null,
+            bottom: widget.counterAtTop ? null : 10,
             child: IgnorePointer(
               child: DecoratedBox(
                 decoration: BoxDecoration(
@@ -103,8 +112,8 @@ class _OfficialProfileGalleryState extends State<OfficialProfileGallery> {
                 ),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 9,
-                    vertical: 4,
+                    horizontal: ApexSpacing.gap9,
+                    vertical: ApexSpacing.gap4,
                   ),
                   child: Text(
                     '${_index + 1} / ${images.length}',

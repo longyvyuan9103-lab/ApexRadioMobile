@@ -4,7 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/demo_data.dart';
 import '../widgets/app_scroll_view.dart';
-import '../widgets/common.dart';
+import '../widgets/ui_primitives.dart';
+import '../theme/apex_spacing.dart';
 
 class TranscriptDemoPage extends StatefulWidget {
   const TranscriptDemoPage({super.key, this.initialPosition = 0});
@@ -81,13 +82,13 @@ class _TranscriptDemoPageState extends State<TranscriptDemoPage> {
       body: SafeArea(
         child: ContentSurface(
           child: AppScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+            padding: ApexInsets.pageCompact,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.all(24),
+                  padding: const EdgeInsets.all(ApexSpacing.gap24),
                   decoration: BoxDecoration(
                     color: const Color(0xFF17181E),
                     borderRadius: BorderRadius.circular(16),
@@ -169,7 +170,7 @@ class _TranscriptDemoPageState extends State<TranscriptDemoPage> {
                 const SizedBox(height: 14),
                 for (final message in demoRadioMessages)
                   Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
+                    padding: const EdgeInsets.only(bottom: ApexSpacing.gap12),
                     child: _TranscriptCard(
                       message: message,
                       active: message == active,
@@ -179,7 +180,7 @@ class _TranscriptDemoPageState extends State<TranscriptDemoPage> {
                   ),
                 const SizedBox(height: 12),
                 Container(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(ApexSpacing.gap16),
                   decoration: BoxDecoration(
                     color: scheme.secondaryContainer,
                     borderRadius: BorderRadius.circular(12),
@@ -246,7 +247,7 @@ class _TranscriptCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(18),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(18),
+          padding: const EdgeInsets.all(ApexSpacing.gap18),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

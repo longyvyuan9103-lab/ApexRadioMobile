@@ -6,31 +6,49 @@ import 'dart:typed_data';
 import 'package:html/dom.dart' as dom;
 import 'package:html/parser.dart' as html_parser;
 
+import '../api_client.dart';
 import '../../domain/weekend_schedule.dart';
 import '../circuit_catalog.dart';
 
 abstract interface class WeekendScheduleRepository {
-  Future<OfficialWeekendSchedule> fetchForCircuit(String circuitId);
+  /// Reads the official weekend schedule of a circuit.
+  ///
+  /// The season names the season of the race, because the official site
+  /// publishes one page per race per season and the page of the season of
+  /// the race is the one that carries its sessions and its photos.
+  Future<OfficialWeekendSchedule> fetchForCircuit(
+    String circuitId, {
+    String season = '',
+  });
 
   void dispose();
 }
 
 class Formula1WeekendRepository implements WeekendScheduleRepository {
   Formula1WeekendRepository({HttpClient? client})
-    : _client = client ?? HttpClient() {
-    _client.userAgent = 'ApexRadio/0.1.0';
-    _client.connectionTimeout = const Duration(seconds: 10);
-  }
+    : _client = createApiClient(client: client);
 
   final HttpClient _client;
 
+  /// The official page of a circuit for the season of the race.
+  ///
+  /// The official site publishes one page per race per season, so the
+  /// season decides which page the app reads. A circuit the app does not
+  /// know has no page and returns nothing.
+  static String? officialUrlFor(String circuitId, String season) =>
+      circuitFactsFor(circuitId.replaceAll('-', '_'), season: season)
+          ?.officialUrl;
+
   @override
-  Future<OfficialWeekendSchedule> fetchForCircuit(String circuitId) async {
-    final facts = circuitFactsFor(circuitId.replaceAll('-', '_'));
-    if (facts == null) {
+  Future<OfficialWeekendSchedule> fetchForCircuit(
+    String circuitId, {
+    String season = '',
+  }) async {
+    final url = officialUrlFor(circuitId, season);
+    if (url == null) {
       throw const WeekendDataException('当前赛道没有已核实的 Formula 1 官方赛程页。');
     }
-    final uri = Uri.parse(facts.officialUrl);
+    final uri = Uri.parse(url);
     try {
       final request = await _client.getUrl(uri);
       request.headers.set(HttpHeaders.acceptHeader, 'text/html');
@@ -55,6 +73,7 @@ class Formula1WeekendRepository implements WeekendScheduleRepository {
       final schedule = parseOfficialWeekend(
         utf8.decode(bytes.takeBytes()),
         sourceUrl: uri.toString(),
+        season: season,
       );
       if (schedule.sessions.isEmpty) {
         throw const WeekendDataException('Formula 1 官方赛程页没有返回周末阶段。');
@@ -73,9 +92,15 @@ class Formula1WeekendRepository implements WeekendScheduleRepository {
     }
   }
 
+  /// Reads the weekend schedule and the photos of an official race page.
+  ///
+  /// The season names the season of the race. When it is not given, the
+  /// season is read from the address of the page, because the official
+  /// site writes the season of the race into its path.
   static OfficialWeekendSchedule parseOfficialWeekend(
     String source, {
     required String sourceUrl,
+    String season = '',
   }) {
     final document = html_parser.parse(source);
     final sessions = <WeekendSessionWindow>[];
@@ -94,8 +119,22 @@ class Formula1WeekendRepository implements WeekendScheduleRepository {
     return OfficialWeekendSchedule(
       sourceUrl: sourceUrl,
       sessions: List.unmodifiable(sessions),
-      backgroundImageUrls: _weekendPhotos(document, source, raceName),
+      backgroundImageUrls: _weekendPhotos(
+        document,
+        source,
+        raceName,
+        season.isNotEmpty ? season : _seasonOfPage(sourceUrl),
+      ),
     );
+  }
+
+  /// The season the official page of a race belongs to.
+  ///
+  /// The path of the page names the season of the race, so the photos of
+  /// that page are the photos of that season.
+  static String _seasonOfPage(String sourceUrl) {
+    final match = RegExp(r'/racing/(\d{4})/').firstMatch(sourceUrl);
+    return match?.group(1) ?? '';
   }
 
   static String? _raceNameFromSessions(dom.Document document) {
@@ -126,6 +165,7 @@ class Formula1WeekendRepository implements WeekendScheduleRepository {
     dom.Document document,
     String source,
     String? raceName,
+    String season,
   ) {
     if (raceName == null || raceName.isEmpty) return const [];
     final raceLabel = raceName.split(' Grand Prix').first;
@@ -167,13 +207,14 @@ class Formula1WeekendRepository implements WeekendScheduleRepository {
       ).firstMatch(candidate);
       final assetId = assetMatch?.group(1) ?? candidate;
       final current = bestByAsset[assetId];
-      if (current == null || _photoScore(candidate) > _photoScore(current)) {
+      if (current == null ||
+          _photoScore(candidate, season) > _photoScore(current, season)) {
         bestByAsset[assetId] = candidate;
       }
     }
     final ordered = bestByAsset.values.toList()
       ..sort((a, b) {
-        final score = _photoScore(b).compareTo(_photoScore(a));
+        final score = _photoScore(b, season).compareTo(_photoScore(a, season));
         if (score != 0) return score;
         return _photoVersion(b).compareTo(_photoVersion(a));
       });
@@ -182,9 +223,14 @@ class Formula1WeekendRepository implements WeekendScheduleRepository {
     return List.unmodifiable(ordered.take(20));
   }
 
-  static int _photoScore(String url) {
+  /// The score of a photo of the official site.
+  ///
+  /// The official site keeps the photos of a race under the season of that
+  /// race, so the photo of the season of the race is the one that matches
+  /// and the photos of the other seasons do not.
+  static int _photoScore(String url, String season) {
     var score = 0;
-    if (url.contains('/2026/')) score += 4;
+    if (season.isNotEmpty && url.contains('/$season/')) score += 4;
     if (url.contains('/f_auto/')) score += 2;
     if (!url.contains('w_352')) score += 1;
     return score;

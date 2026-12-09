@@ -1,3 +1,5 @@
+import '../core/time_format.dart';
+
 enum SessionResultType {
   race,
   qualifying,
@@ -103,8 +105,7 @@ String formatRaceDuration(int milliseconds) {
       (milliseconds % Duration.millisecondsPerMinute) ~/
       Duration.millisecondsPerSecond;
   final millis = milliseconds % Duration.millisecondsPerSecond;
-  final minuteText = hours > 0
-      ? minutes.toString().padLeft(2, '0')
-      : minutes.toString();
-  return '$hours:$minuteText:${seconds.toString().padLeft(2, '0')}.${millis.toString().padLeft(3, '0')}';
+  final minuteText = hours > 0 ? formatTwoDigits(minutes) : minutes.toString();
+  return '$hours:$minuteText:${formatTwoDigits(seconds)}.'
+      '${millis.toString().padLeft(3, '0')}';
 }

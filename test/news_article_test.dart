@@ -206,6 +206,9 @@ class _FakeTranslator implements NewsTranslator {
   final bool fail;
 
   @override
+  Future<void> prepare() async {}
+
+  @override
   Future<String> translate(String text) async {
     if (fail) throw StateError('model unavailable');
     return '译文：$text';

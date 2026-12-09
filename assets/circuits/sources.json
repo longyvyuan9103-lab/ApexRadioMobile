@@ -94,6 +94,22 @@
     "yas_marina": {
       "source": "https://raw.githubusercontent.com/bacinger/f1-circuits/fda4a2f74728fa033c81ba8d3b628966a4a095d2/circuits/ae-2009.geojson",
       "sha256": "91ea23fc8bdcdbc1e23b007f99910c84fc0ff595663b3bf5c9954f54f882caa3"
+    },
+    "bahrain": {
+      "source": "https://raw.githubusercontent.com/bacinger/f1-circuits/fda4a2f74728fa033c81ba8d3b628966a4a095d2/circuits/bh-2002.geojson",
+      "sha256": "6bac0f8f1f870faedb0cda06f04f6de3e98445d5b27f32c351bdddae105c3864"
+    },
+    "jeddah": {
+      "source": "https://raw.githubusercontent.com/bacinger/f1-circuits/fda4a2f74728fa033c81ba8d3b628966a4a095d2/circuits/sa-2021.geojson",
+      "sha256": "4500c0f47b9329cc9359d75a397b39c00e4646a318d5c54edbf30d28d59b5df5"
+    },
+    "portimao": {
+      "source": "https://raw.githubusercontent.com/bacinger/f1-circuits/fda4a2f74728fa033c81ba8d3b628966a4a095d2/circuits/pt-2008.geojson",
+      "sha256": "01e1a31d5b5a97842ef633c1cc808719138b554841d9d6f0b512b363ec7b1c5e"
+    },
+    "istanbul": {
+      "source": "https://raw.githubusercontent.com/bacinger/f1-circuits/fda4a2f74728fa033c81ba8d3b628966a4a095d2/circuits/tr-2005.geojson",
+      "sha256": "a1d1fb676a3bc24ae0ba16491459ffec0285027338ce71699a229f3cc9be9706"
     }
   }
 }

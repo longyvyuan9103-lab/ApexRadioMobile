@@ -2,9 +2,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/race_header_images.dart';
 import '../domain/race.dart';
+import '../theme/apex_spacing.dart';
 import '../theme/apex_theme.dart';
 import 'circuit_outline.dart';
-import 'common.dart';
+import 'ui_primitives.dart';
 import 'network_media.dart';
 import 'race_display.dart';
 import 'race_time.dart';
@@ -17,6 +18,7 @@ class RaceSummaryCard extends StatelessWidget {
     this.featured = false,
     this.statusLabelOverride,
     this.statusColorOverride,
+    this.onSubscribe,
   });
 
   final Race race;
@@ -24,6 +26,12 @@ class RaceSummaryCard extends StatelessWidget {
   final bool featured;
   final String? statusLabelOverride;
   final Color? statusColorOverride;
+
+  /// Subscribes this race weekend, when the page offers it.
+  ///
+  /// The action is optional, so every other place that shows a card is
+  /// unchanged.
+  final VoidCallback? onSubscribe;
 
   @override
   Widget build(BuildContext context) {
@@ -51,7 +59,7 @@ class RaceSummaryCard extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: SizedBox(
-          height: featured ? 240 : 100,
+          height: featured ? 176 : 96,
           child: Stack(
             children: [
               Positioned.fill(
@@ -103,10 +111,10 @@ class RaceSummaryCard extends StatelessWidget {
               Positioned.fill(
                 child: Padding(
                   padding: EdgeInsets.fromLTRB(
-                    featured ? 20 : 18,
-                    featured ? 16 : 10,
-                    featured ? 16 : 12,
-                    featured ? 16 : 10,
+                    featured ? ApexSpacing.gap16 : ApexSpacing.gap14,
+                    featured ? ApexSpacing.gap12 : ApexSpacing.gap8,
+                    featured ? ApexSpacing.gap14 : ApexSpacing.gap10,
+                    featured ? ApexSpacing.gap12 : ApexSpacing.gap8,
                   ),
                   child: LayoutBuilder(
                     builder: (context, constraints) {
@@ -162,7 +170,7 @@ class RaceSummaryCard extends StatelessWidget {
                                                             .titleLarge
                                                       : Theme.of(context)
                                                             .textTheme
-                                                            .titleSmall)
+                                                            .titleMedium)
                                                   ?.copyWith(
                                                     fontWeight: FontWeight.w900,
                                                   ),
@@ -171,7 +179,7 @@ class RaceSummaryCard extends StatelessWidget {
                                     ),
                                   ],
                                 ),
-                                SizedBox(height: featured ? 10 : 4),
+                                SizedBox(height: featured ? 8 : 4),
                                 Text(
                                   featured
                                       ? '当地 ${circuitTimeLabel(race.start, race.circuitId, hasExplicitTime: race.hasExplicitTime, includeOffset: false)}\n'
@@ -181,8 +189,8 @@ class RaceSummaryCard extends StatelessWidget {
                                   style: Theme.of(context).textTheme.bodySmall
                                       ?.copyWith(
                                         color: scheme.onSurfaceVariant,
-                                        height: featured ? 1.45 : 1.28,
-                                        fontSize: featured ? 13 : null,
+                                        height: featured ? 1.4 : 1.3,
+                                        fontSize: 12,
                                       ),
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
@@ -193,6 +201,24 @@ class RaceSummaryCard extends StatelessWidget {
                           if (!featured) ...[
                             const SizedBox(width: 8),
                             StatusPill(label, color: color),
+                          ],
+                          if (onSubscribe != null) ...[
+                            const SizedBox(width: 4),
+                            IconButton(
+                              key: Key('race-subscribe-${race.round}'),
+                              onPressed: onSubscribe,
+                              tooltip: '订阅本站',
+                              icon: const Icon(
+                                Icons.notifications_active_outlined,
+                                size: 19,
+                              ),
+                              visualDensity: VisualDensity.compact,
+                              padding: EdgeInsets.zero,
+                              constraints: const BoxConstraints(
+                                minWidth: 34,
+                                minHeight: 34,
+                              ),
+                            ),
                           ],
                           const SizedBox(width: 4),
                           const Icon(Icons.chevron_right_rounded),

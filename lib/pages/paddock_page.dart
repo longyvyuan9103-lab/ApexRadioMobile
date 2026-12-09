@@ -7,8 +7,10 @@ import '../data/schedule_controller.dart';
 import '../data/team_catalog.dart';
 import '../data/team_roster.dart';
 import '../domain/race.dart';
+import '../theme/apex_spacing.dart';
+import '../theme/apex_theme.dart';
 import '../widgets/app_scroll_view.dart';
-import '../widgets/common.dart';
+import '../widgets/ui_primitives.dart';
 import '../widgets/data_states.dart';
 import '../widgets/driver_editorial_gallery.dart';
 import '../widgets/network_media.dart';
@@ -47,7 +49,7 @@ class _PaddockPageState extends State<PaddockPage> {
             child: ContentSurface(
               child: AppScrollView(
                 onRefresh: widget.controller.refresh,
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+                padding: ApexInsets.page,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -142,7 +144,7 @@ class _PaddockPageState extends State<PaddockPage> {
       return [
         for (final driver in data.standings)
           Padding(
-            padding: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.only(bottom: ApexSpacing.gap12),
             child: _DriverCard(
               driver: driver,
               onTap: () => Navigator.of(context).push(
@@ -171,7 +173,7 @@ class _PaddockPageState extends State<PaddockPage> {
     return [
       for (final team in data.constructorStandings)
         Padding(
-          padding: const EdgeInsets.only(bottom: 14),
+          padding: const EdgeInsets.only(bottom: ApexSpacing.gap14),
           child: _TeamCard(
             team: team,
             onTap: () => Navigator.of(context).push(
@@ -400,7 +402,7 @@ class DriverDetailPage extends StatelessWidget {
       body: SafeArea(
         child: ContentSurface(
           child: AppScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+            padding: ApexInsets.page,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -413,55 +415,95 @@ class DriverDetailPage extends StatelessWidget {
                     ),
                     borderRadius: BorderRadius.circular(16),
                   ),
-                  child: Column(
-                    children: [
-                      DriverPhotoCarousel(driverId: driver.driverId),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(22, 8, 22, 22),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    driver.name,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .headlineSmall
-                                        ?.copyWith(fontWeight: FontWeight.w900),
-                                  ),
-                                  if (driverChineseName(driver.driverId)
-                                      .isNotEmpty)
-                                    Text(
-                                      driverChineseName(driver.driverId),
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .bodyMedium
-                                          ?.copyWith(
-                                            color: Theme.of(context)
-                                                .colorScheme
-                                                .onSurfaceVariant,
-                                          ),
-                                    ),
-                                ],
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(16),
+                    child: Stack(
+                      children: [
+                        // The two official portraits are the background
+                        // of the card. The picture is cropped to the
+                        // upper body, and the lower half fades into
+                        // the page, so the text lies on the picture
+                        // instead of below it.
+                        DriverPhotoCarousel(
+                          driverId: driver.driverId,
+                          height: 320,
+                          immersive: true,
+                        ),
+                        Positioned.fill(
+                          child: IgnorePointer(
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                  colors: [
+                                    Colors.transparent,
+                                    Colors.transparent,
+                                    ApexColors.background.withAlpha(150),
+                                    ApexColors.background.withAlpha(235),
+                                  ],
+                                  stops: const [0, 0.4, 0.78, 1],
+                                ),
                               ),
                             ),
-                            if (driver.number.isNotEmpty)
-                              Text(
-                                '#${driver.number}',
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .headlineMedium
-                                    ?.copyWith(
-                                      color: Colors.white70,
-                                      fontWeight: FontWeight.w900,
-                                    ),
-                              ),
-                          ],
+                          ),
                         ),
-                      ),
-                    ],
+                        Positioned(
+                          left: 22,
+                          right: 22,
+                          bottom: 18,
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      driver.name,
+                                      key: const Key('driver-detail-name'),
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .headlineSmall
+                                          ?.copyWith(
+                                            fontWeight: FontWeight.w900,
+                                            color: Colors.white,
+                                          ),
+                                    ),
+                                    if (driverChineseName(driver.driverId)
+                                        .isNotEmpty)
+                                      Text(
+                                        driverChineseName(driver.driverId),
+                                        key: const Key(
+                                          'driver-detail-chinese-name',
+                                        ),
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .bodyMedium
+                                            ?.copyWith(
+                                              color: Colors.white70,
+                                            ),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                              if (driver.number.isNotEmpty)
+                                Text(
+                                  '#${driver.number}',
+                                  key: const Key('driver-detail-number'),
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .headlineMedium
+                                      ?.copyWith(
+                                        color: Colors.white70,
+                                        fontWeight: FontWeight.w900,
+                                      ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
                 const SizedBox(height: 24),
@@ -538,12 +580,12 @@ class TeamDetailPage extends StatelessWidget {
       body: SafeArea(
         child: ContentSurface(
           child: AppScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+            padding: ApexInsets.page,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Container(
-                  padding: const EdgeInsets.all(18),
+                  padding: const EdgeInsets.all(ApexSpacing.gap18),
                   decoration: BoxDecoration(
                     color: color.withAlpha(25),
                     borderRadius: BorderRadius.circular(16),
@@ -719,7 +761,7 @@ class _StatsRow extends StatelessWidget {
           if (index > 0) const SizedBox(width: 10),
           Expanded(
             child: Container(
-              padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 8),
+              padding: const EdgeInsets.symmetric(vertical: ApexSpacing.gap18, horizontal: ApexSpacing.gap8),
               decoration: BoxDecoration(
                 color: Theme.of(context).colorScheme.surfaceContainer,
                 borderRadius: BorderRadius.circular(18),
@@ -759,7 +801,7 @@ class _InfoList extends StatelessWidget {
             ListTile(
               title: Text(entry.$1),
               subtitle: Padding(
-                padding: const EdgeInsets.only(top: 4),
+                padding: const EdgeInsets.only(top: ApexSpacing.gap4),
                 child: Text(entry.$2),
               ),
             ),

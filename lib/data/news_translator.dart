@@ -3,8 +3,45 @@ import 'package:google_mlkit_translation/google_mlkit_translation.dart';
 import 'driver_catalog.dart';
 import 'f1_media_catalog.dart';
 
+/// Why a translation could not be produced.
+///
+/// The reasons are kept apart, because they need different answers: a
+/// missing model asks the reader to let the device download it, while a
+/// failing engine asks for a retry.
+enum NewsTranslationFailure {
+  /// The language model is not on the device yet.
+  modelUnavailable,
+
+  /// The engine ran but did not return a usable translation.
+  engineError,
+
+  /// The device could not reach the network.
+  networkUnavailable,
+
+  /// The service answered, but not with a translation.
+  serviceError,
+}
+
+/// A translation that did not happen, with the reason why.
+class NewsTranslationException implements Exception {
+  const NewsTranslationException(this.reason, this.message);
+
+  final NewsTranslationFailure reason;
+  final String message;
+
+  @override
+  String toString() => message;
+}
+
 abstract class NewsTranslator {
   Future<String> translate(String text);
+
+  /// Makes sure the engine can translate before the first call.
+  ///
+  /// A translator that needs no preparation does nothing here. The
+  /// controller uses it to tell the reader that a model has to be
+  /// downloaded before a translation can appear.
+  Future<void> prepare() async {}
 
   void close() {}
 }
@@ -17,12 +54,54 @@ class MlKitNewsTranslator implements NewsTranslator {
     : _translator = OnDeviceTranslator(
         sourceLanguage: TranslateLanguage.english,
         targetLanguage: TranslateLanguage.chinese,
-      );
+      ),
+      _models = OnDeviceTranslatorModelManager();
 
   final OnDeviceTranslator _translator;
 
+  /// The manager that puts the language models on the device.
+  final OnDeviceTranslatorModelManager _models;
+
+  /// The languages the news is translated between.
+  static const _languages = ['en', 'zh'];
+
   @override
-  Future<String> translate(String text) => _translator.translateText(text);
+  Future<void> prepare() async {
+    for (final language in _languages) {
+      try {
+        if (await _models.isModelDownloaded(language)) continue;
+        final downloaded = await _models.downloadModel(
+          language,
+          isWifiRequired: false,
+        );
+        if (!downloaded) {
+          throw const NewsTranslationException(
+            NewsTranslationFailure.modelUnavailable,
+            '翻译模型未下载完成，请联网后重试。',
+          );
+        }
+      } on NewsTranslationException {
+        rethrow;
+      } on Object {
+        throw const NewsTranslationException(
+          NewsTranslationFailure.modelUnavailable,
+          '翻译模型未下载完成，请联网后重试。',
+        );
+      }
+    }
+  }
+
+  @override
+  Future<String> translate(String text) async {
+    try {
+      return await _translator.translateText(text);
+    } on Object {
+      throw const NewsTranslationException(
+        NewsTranslationFailure.engineError,
+        '翻译引擎未能完成翻译，请稍后重试。',
+      );
+    }
+  }
 
   @override
   void close() {
@@ -38,6 +117,9 @@ class F1NewsTranslator implements NewsTranslator {
     : _delegate = delegate ?? MlKitNewsTranslator();
 
   final NewsTranslator _delegate;
+
+  @override
+  Future<void> prepare() => _delegate.prepare();
 
   @override
   Future<String> translate(String text) async {

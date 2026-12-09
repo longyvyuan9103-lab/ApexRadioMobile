@@ -6,7 +6,7 @@ import '../data/formula1/formula1_weekend_repository.dart';
 import '../data/race_header_images.dart';
 import '../domain/race.dart';
 import '../domain/weekend_schedule.dart';
-import 'common.dart';
+import 'ui_primitives.dart';
 import 'media_viewer.dart';
 import 'network_media.dart';
 
@@ -54,7 +54,10 @@ class _WeekendTrackSnapshotState extends State<WeekendTrackSnapshot> {
     final generation = ++_generation;
     if (_schedule == null) setState(() => _loading = true);
     try {
-      final schedule = await _repository.fetchForCircuit(widget.race.circuitId);
+      final schedule = await _repository.fetchForCircuit(
+        widget.race.circuitId,
+        season: widget.race.season,
+      );
       if (!mounted || generation != _generation) return;
       setState(() {
         _schedule = schedule;

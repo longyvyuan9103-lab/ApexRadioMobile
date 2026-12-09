@@ -8,11 +8,12 @@ import '../domain/race.dart';
 import '../domain/session_result.dart';
 import '../widgets/app_scroll_view.dart';
 import '../widgets/circuit_outline.dart';
-import '../widgets/common.dart';
+import '../widgets/ui_primitives.dart';
 import '../widgets/network_media.dart';
 import '../widgets/race_display.dart';
 import '../widgets/race_session_highlights.dart';
 import '../widgets/race_time.dart';
+import '../theme/apex_spacing.dart';
 import 'session_result_page.dart';
 
 class RaceDetailPage extends StatelessWidget {
@@ -30,15 +31,19 @@ class RaceDetailPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final facts = circuitFactsFor(race.circuitId);
+    final facts = circuitFactsFor(race.circuitId, season: race.season);
     final record = circuitRaceLapRecord(race.circuitId);
-    final detailedImage = officialDetailedCircuitImage(race.circuitId);
+    final detailedImage = officialDetailedCircuitImage(
+      race.circuitId,
+      season: race.season,
+    );
+    final raceSeason = int.tryParse(race.season) ?? 0;
     return Scaffold(
       appBar: AppBar(title: const Text('大奖赛详情')),
       body: SafeArea(
         child: ContentSurface(
           child: AppScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+            padding: ApexInsets.page,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -79,7 +84,7 @@ class RaceDetailPage extends StatelessWidget {
                       ),
                       const SizedBox(width: 8),
                       Text(
-                        '快速查看赛段',
+                        '快速查看赛事环节',
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                     ],
@@ -135,7 +140,7 @@ class RaceDetailPage extends StatelessWidget {
                 ],
                 if (facts != null)
                   Container(
-                    padding: const EdgeInsets.fromLTRB(14, 8, 14, 12),
+                    padding: const EdgeInsets.fromLTRB(ApexSpacing.gap14, ApexSpacing.gap8, ApexSpacing.gap14, ApexSpacing.gap12),
                     decoration: BoxDecoration(
                       color: scheme.surfaceContainer,
                       borderRadius: BorderRadius.circular(16),
@@ -151,7 +156,7 @@ class RaceDetailPage extends StatelessWidget {
                 else
                   const Card(
                     child: Padding(
-                      padding: EdgeInsets.all(20),
+                      padding: EdgeInsets.all(ApexSpacing.gap20),
                       child: Text('这条赛道的轮廓与官方技术参数待核验。'),
                     ),
                   ),
@@ -170,7 +175,7 @@ class RaceDetailPage extends StatelessWidget {
                 ],
                 const SizedBox(height: 16),
                 if (facts != null) ...[
-                  _CircuitStats(facts: facts),
+                  _CircuitStats(facts: facts, season: raceSeason),
                   const SizedBox(height: 12),
                 ],
                 if (record != null) ...[
@@ -181,7 +186,7 @@ class RaceDetailPage extends StatelessWidget {
                       leading: const Icon(Icons.military_tech_outlined),
                       title: const Text('官方正赛最快圈纪录'),
                       subtitle: Padding(
-                        padding: const EdgeInsets.only(top: 6),
+                        padding: const EdgeInsets.only(top: ApexSpacing.gap6),
                         child: Text(
                           '${record.driver} · ${record.lapTime} · ${record.year} 年',
                           key: const Key('circuit-race-lap-record'),
@@ -237,7 +242,7 @@ class RaceDetailPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 14),
                 Text(
-                  '“已完赛”与“未开始”来自当前赛历日期分类；实时比赛中、延迟开赛和赛会状态尚未接入，不依据计划时间推断。赛程与经纬度：Jolpica F1；练习赛：OpenF1；官方技术参数、正赛最快圈纪录与彩色赛道图：Formula 1，核验于 2026-12-03。',
+                  '“已完赛”与“未开始”来自当前赛历日期分类；实时比赛中、延迟开赛和赛会状态尚未接入，不依据计划时间推断。赛程与赛道经纬度：Jolpica F1；练习赛：OpenF1；官方技术参数、正赛最快圈纪录与彩色赛道图：Formula 1，核验于 2026-12-08。',
                   style: Theme.of(context).textTheme.bodySmall
                       ?.copyWith(color: scheme.onSurfaceVariant, height: 1.55),
                 ),
@@ -408,19 +413,47 @@ class _SessionTile extends StatelessWidget {
 }
 
 class _CircuitStats extends StatelessWidget {
-  const _CircuitStats({required this.facts});
+  const _CircuitStats({required this.facts, required this.season});
 
   final CircuitFacts facts;
 
+  /// The season of the race the values are shown for.
+  final int season;
+
+  /// True when the lap count and the race distance come from an earlier
+  /// season, because the official page of the season does not publish them
+  /// yet.
+  bool get _isFromEarlierSeason =>
+      season > 0 &&
+      facts.lapsDistanceSeason > 0 &&
+      facts.lapsDistanceSeason != season;
+
   @override
   Widget build(BuildContext context) {
-    return Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Expanded(child: _Stat('赛道长度', facts.lengthLabel)),
-        const SizedBox(width: 8),
-        Expanded(child: _Stat('正赛圈数', '${facts.laps} 圈')),
-        const SizedBox(width: 8),
-        Expanded(child: _Stat('官方总里程', facts.raceDistanceLabel)),
+        Row(
+          children: [
+            Expanded(child: _Stat('赛道长度', facts.lengthLabel)),
+            const SizedBox(width: 8),
+            Expanded(child: _Stat('正赛圈数', facts.lapsLabel)),
+            const SizedBox(width: 8),
+            Expanded(child: _Stat('官方总里程', facts.raceDistanceLabel)),
+          ],
+        ),
+        if (_isFromEarlierSeason) ...[
+          const SizedBox(height: 8),
+          Text(
+            '圈数与正赛距离取自 ${facts.lapsDistanceSeason} 赛季官方页公布值，'
+            '$season 赛季官方页尚未公布。',
+            key: const Key('circuit-laps-distance-source'),
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+              height: 1.5,
+            ),
+          ),
+        ],
       ],
     );
   }
@@ -435,7 +468,7 @@ class _Stat extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 6),
+      padding: const EdgeInsets.symmetric(vertical: ApexSpacing.gap16, horizontal: ApexSpacing.gap6),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surfaceContainer,
         borderRadius: BorderRadius.circular(12),

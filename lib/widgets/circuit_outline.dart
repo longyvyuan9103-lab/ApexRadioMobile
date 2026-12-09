@@ -79,6 +79,11 @@ class _CircuitOutlineState extends State<CircuitOutline> {
   @override
   Widget build(BuildContext context) {
     final color = widget.color ?? Theme.of(context).colorScheme.primary;
+    // 缎带各层颜色都在 build 里基于主题色算出，再交给 painter，避免 painter 内取主题。
+    final edgeColor = Color.lerp(color, Colors.black, 0.55) ?? color;
+    final highlightColor = Color.lerp(color, Colors.white, 0.72) ?? color;
+    final shadowColor =
+        (Color.lerp(color, Colors.black, 0.72) ?? color).withAlpha(97);
     return FutureBuilder<List<List<Offset>>>(
       future: _outline,
       builder: (context, snapshot) {
@@ -92,9 +97,12 @@ class _CircuitOutlineState extends State<CircuitOutline> {
             : Semantics(
                 label: '真实赛道轮廓，非官方示意图',
                 child: CustomPaint(
-                  painter: _CircuitPainter(
+                  painter: CircuitOutlinePainter(
                     lines: lines,
                     color: color,
+                    edgeColor: edgeColor,
+                    highlightColor: highlightColor,
+                    shadowColor: shadowColor,
                     showStartMarker: widget.showCaption,
                   ),
                   child: const SizedBox.expand(),
@@ -124,16 +132,56 @@ class _CircuitOutlineState extends State<CircuitOutline> {
   }
 }
 
-class _CircuitPainter extends CustomPainter {
-  const _CircuitPainter({
+/// 把赛道轮廓画成有厚度的缎带：投影 + 外层暗边 + 主体 + 内层亮芯。
+///
+/// 该类保持公开，方便在单元测试中直接驱动绘制层；
+/// 应用代码仍应通过 [CircuitOutline] 使用。
+class CircuitOutlinePainter extends CustomPainter {
+  const CircuitOutlinePainter({
     required this.lines,
     required this.color,
+    required this.edgeColor,
+    required this.highlightColor,
+    required this.shadowColor,
     required this.showStartMarker,
   });
 
+  /// 投影轮廓的点序列，每条线应为闭合路径。
   final List<List<Offset>> lines;
+
+  /// 中层主体颜色（主题色）。
   final Color color;
+
+  /// 外层暗边颜色。
+  final Color edgeColor;
+
+  /// 内层亮芯颜色。
+  final Color highlightColor;
+
+  /// 柔和投影颜色。
+  final Color shadowColor;
+
+  /// 是否绘制起跑点白点。
   final bool showStartMarker;
+
+  /// 按绘制区域最小边长推导各层线宽。
+  ///
+  /// 返回 `(edge, body, core, shadowOffset)`：依次为外层暗边、中层主体、
+  /// 内层亮芯的线宽以及投影的垂直偏移。外层描边在小尺寸下依然至少 3.2px，
+  /// 避免退化成难以辨认的细线。
+  static ({double edge, double body, double core, double shadowOffset})
+      strokeWidthsFor(double minDimension) {
+    final body = (minDimension * 0.048).clamp(2.0, 7.0);
+    final edge = (body * 1.7).clamp(3.2, 12.0);
+    final core = (body * 0.4).clamp(0.9, 3.0);
+    final shadowOffset = (minDimension * 0.025).clamp(1.0, 2.0);
+    return (
+      edge: edge,
+      body: body,
+      core: core,
+      shadowOffset: shadowOffset,
+    );
+  }
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -164,8 +212,9 @@ class _CircuitPainter extends CustomPainter {
     );
 
     final minDimension = math.min(size.width, size.height);
-    final strokeWidth = (minDimension * 0.034).clamp(1.15, 2.8);
-    final haloWidth = strokeWidth + (minDimension * 0.035).clamp(1.2, 2.5);
+    final widths = strokeWidthsFor(minDimension);
+    final shadowBlur = (minDimension * 0.022).clamp(1.0, 2.5);
+
     for (final line in lines) {
       if (line.length < 2) continue;
       final path = Path()
@@ -174,28 +223,65 @@ class _CircuitPainter extends CustomPainter {
         final projected = project(point);
         path.lineTo(projected.dx, projected.dy);
       }
+
+      // 1) 柔和投影：整条路径下移一小段距离并模糊，制造悬浮感。
+      canvas.save();
+      canvas.translate(0, widths.shadowOffset);
       canvas.drawPath(
         path,
         Paint()
-          ..color = color.withAlpha(35)
+          ..color = shadowColor
           ..style = PaintingStyle.stroke
-          ..strokeWidth = haloWidth
+          ..strokeWidth = widths.edge
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round
+          ..maskFilter = MaskFilter.blur(BlurStyle.normal, shadowBlur),
+      );
+      canvas.restore();
+
+      // 2) 外层暗边：比主题色更暗、更粗，构成轮廓的厚度与阴影侧。
+      canvas.drawPath(
+        path,
+        Paint()
+          ..color = edgeColor
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = widths.edge
           ..strokeCap = StrokeCap.round
           ..strokeJoin = StrokeJoin.round,
       );
+
+      // 3) 中层主体：主题色的粗描边。
       canvas.drawPath(
         path,
         Paint()
           ..color = color
           ..style = PaintingStyle.stroke
-          ..strokeWidth = strokeWidth
+          ..strokeWidth = widths.body
           ..strokeCap = StrokeCap.round
           ..strokeJoin = StrokeJoin.round,
       );
+
+      // 4) 内层亮芯：更细更亮的一条线，形成路面高光错觉。
+      canvas.drawPath(
+        path,
+        Paint()
+          ..color = highlightColor
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = widths.core
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round,
+      );
+
       if (showStartMarker) {
+        final markerRadius = (widths.body * 1.3).clamp(2.4, 5.0);
         canvas.drawCircle(
           project(line.first),
-          (strokeWidth * 1.35).clamp(2.2, 4.2),
+          markerRadius + 1.0,
+          Paint()..color = edgeColor,
+        );
+        canvas.drawCircle(
+          project(line.first),
+          markerRadius,
           Paint()..color = Colors.white,
         );
       }
@@ -203,9 +289,27 @@ class _CircuitPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _CircuitPainter oldDelegate) {
-    return oldDelegate.lines != lines ||
+  bool shouldRepaint(covariant CircuitOutlinePainter oldDelegate) {
+    return !_sameLines(oldDelegate.lines, lines) ||
         oldDelegate.color != color ||
+        oldDelegate.edgeColor != edgeColor ||
+        oldDelegate.highlightColor != highlightColor ||
+        oldDelegate.shadowColor != shadowColor ||
         oldDelegate.showStartMarker != showStartMarker;
+  }
+
+  static bool _sameLines(List<List<Offset>> a, List<List<Offset>> b) {
+    if (identical(a, b)) return true;
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      final lineA = a[i];
+      final lineB = b[i];
+      if (identical(lineA, lineB)) continue;
+      if (lineA.length != lineB.length) return false;
+      for (var j = 0; j < lineA.length; j++) {
+        if (lineA[j] != lineB[j]) return false;
+      }
+    }
+    return true;
   }
 }

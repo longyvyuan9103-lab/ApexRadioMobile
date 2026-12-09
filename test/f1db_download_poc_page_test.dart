@@ -1,7 +1,7 @@
 import 'package:apex_radio/data/f1db/f1db_asset_installer.dart';
 import 'package:apex_radio/data/f1db/f1db_download_repository.dart';
 import 'package:apex_radio/data/f1db/f1db_poc_repository.dart';
-import 'package:apex_radio/pages/f1db_download_poc_page.dart';
+import 'package:apex_radio/poc/f1db_download_poc_page.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

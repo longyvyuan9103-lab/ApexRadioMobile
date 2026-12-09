@@ -190,11 +190,11 @@ void main() {
       expect(find.byKey(const Key('weekend-countdown')), findsOneWidget);
       expect(
         tester.getSize(find.byKey(const Key('home-featured-race'))).height,
-        240,
+        176,
       );
       expect(
         tester.getSize(find.byKey(const Key('weekend-countdown'))).height,
-        156,
+        98,
       );
       expect(find.byKey(const Key('weekend-countdown-photo')), findsOneWidget);
       expect(
@@ -240,7 +240,10 @@ class _FakeWeekendRepository implements WeekendScheduleRepository {
   final OfficialWeekendSchedule schedule;
 
   @override
-  Future<OfficialWeekendSchedule> fetchForCircuit(String circuitId) async {
+  Future<OfficialWeekendSchedule> fetchForCircuit(
+    String circuitId, {
+    String season = '',
+  }) async {
     return schedule;
   }
 

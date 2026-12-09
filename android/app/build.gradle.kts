@@ -82,6 +82,12 @@ gradle.taskGraph.whenReady {
     }
 }
 
+dependencies {
+    // The rebuild rules carry no Android types, so they are covered by a
+    // plain JVM unit test that needs neither a device nor an emulator.
+    testImplementation("junit:junit:4.12")
+}
+
 kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
