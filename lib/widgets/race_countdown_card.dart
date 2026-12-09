@@ -156,46 +156,51 @@ class _RaceCountdownCardState extends State<RaceCountdownCard> {
                     label: remaining.isNegative
                         ? '比赛已开始'
                         : '剩余 ${formatCountdownClock(remaining)}',
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Expanded(
-                          child: CountdownDigit(
-                            value: parts.days,
-                            label: '天',
-                            valueKey: const Key('race-countdown-days'),
-                            compact: true,
+                    // A race that has started has no countdown left, so
+                    // the digits are not rendered: a row of zeros would
+                    // say the opposite of what the label says.
+                    child: remaining.isNegative
+                        ? const SizedBox.shrink()
+                        : Row(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Expanded(
+                                child: CountdownDigit(
+                                  value: parts.days,
+                                  label: '天',
+                                  valueKey: const Key('race-countdown-days'),
+                                  compact: true,
+                                ),
+                              ),
+                              CountdownDivider(color: accent, compact: true),
+                              Expanded(
+                                child: CountdownDigit(
+                                  value: parts.hours,
+                                  label: '小时',
+                                  valueKey: const Key('race-countdown-hours'),
+                                  compact: true,
+                                ),
+                              ),
+                              CountdownDivider(color: accent, compact: true),
+                              Expanded(
+                                child: CountdownDigit(
+                                  value: parts.minutes,
+                                  label: '分钟',
+                                  valueKey: const Key('race-countdown-minutes'),
+                                  compact: true,
+                                ),
+                              ),
+                              CountdownDivider(color: accent, compact: true),
+                              Expanded(
+                                child: CountdownDigit(
+                                  value: parts.seconds,
+                                  label: '秒',
+                                  valueKey: const Key('race-countdown-seconds'),
+                                  compact: true,
+                                ),
+                              ),
+                            ],
                           ),
-                        ),
-                        CountdownDivider(color: accent, compact: true),
-                        Expanded(
-                          child: CountdownDigit(
-                            value: parts.hours,
-                            label: '小时',
-                            valueKey: const Key('race-countdown-hours'),
-                            compact: true,
-                          ),
-                        ),
-                        CountdownDivider(color: accent, compact: true),
-                        Expanded(
-                          child: CountdownDigit(
-                            value: parts.minutes,
-                            label: '分钟',
-                            valueKey: const Key('race-countdown-minutes'),
-                            compact: true,
-                          ),
-                        ),
-                        CountdownDivider(color: accent, compact: true),
-                        Expanded(
-                          child: CountdownDigit(
-                            value: parts.seconds,
-                            label: '秒',
-                            valueKey: const Key('race-countdown-seconds'),
-                            compact: true,
-                          ),
-                        ),
-                      ],
-                    ),
                   ),
                   const SizedBox(height: 1),
                   Align(

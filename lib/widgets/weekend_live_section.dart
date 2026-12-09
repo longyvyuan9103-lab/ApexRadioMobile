@@ -331,47 +331,55 @@ class _CountdownPanel extends StatelessWidget {
                       key: const Key('weekend-countdown-value'),
                       label: remaining == null
                           ? '剩余时间未知'
-                          : '剩余 ${formatCountdownClock(remaining)}',
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          Expanded(
-                            child: CountdownDigit(
-                              value: parts.days,
-                              label: '天',
-                              valueKey: const Key('weekend-countdown-days'),
-                              compact: true,
+                          : remaining == Duration.zero
+                              ? '比赛已开始'
+                              : '剩余 ${formatCountdownClock(remaining)}',
+                      // There is no countdown left to show when the stage
+                      // has started or when the source states no moment,
+                      // so the digits are left out instead of showing a
+                      // row of zeros.
+                      child: remaining == null || remaining == Duration.zero
+                          ? const SizedBox.shrink()
+                          : Row(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                Expanded(
+                                  child: CountdownDigit(
+                                    value: parts.days,
+                                    label: '天',
+                                    valueKey: const Key('weekend-countdown-days'),
+                                    compact: true,
+                                  ),
+                                ),
+                                CountdownDivider(color: accent, compact: true),
+                                Expanded(
+                                  child: CountdownDigit(
+                                    value: parts.hours,
+                                    label: '小时',
+                                    valueKey: const Key('weekend-countdown-hours'),
+                                    compact: true,
+                                  ),
+                                ),
+                                CountdownDivider(color: accent, compact: true),
+                                Expanded(
+                                  child: CountdownDigit(
+                                    value: parts.minutes,
+                                    label: '分钟',
+                                    valueKey: const Key('weekend-countdown-minutes'),
+                                    compact: true,
+                                  ),
+                                ),
+                                CountdownDivider(color: accent, compact: true),
+                                Expanded(
+                                  child: CountdownDigit(
+                                    value: parts.seconds,
+                                    label: '秒',
+                                    valueKey: const Key('weekend-countdown-seconds'),
+                                    compact: true,
+                                  ),
+                                ),
+                              ],
                             ),
-                          ),
-                          CountdownDivider(color: accent, compact: true),
-                          Expanded(
-                            child: CountdownDigit(
-                              value: parts.hours,
-                              label: '小时',
-                              valueKey: const Key('weekend-countdown-hours'),
-                              compact: true,
-                            ),
-                          ),
-                          CountdownDivider(color: accent, compact: true),
-                          Expanded(
-                            child: CountdownDigit(
-                              value: parts.minutes,
-                              label: '分钟',
-                              valueKey: const Key('weekend-countdown-minutes'),
-                              compact: true,
-                            ),
-                          ),
-                          CountdownDivider(color: accent, compact: true),
-                          Expanded(
-                            child: CountdownDigit(
-                              value: parts.seconds,
-                              label: '秒',
-                              valueKey: const Key('weekend-countdown-seconds'),
-                              compact: true,
-                            ),
-                          ),
-                        ],
-                      ),
                     ),
                     const SizedBox(height: 3),
                     Align(

@@ -1,6 +1,8 @@
 import 'package:apex_radio/data/formula1/formula1_weekend_repository.dart';
+import 'package:apex_radio/domain/race.dart';
 import 'package:apex_radio/domain/weekend_schedule.dart';
 import 'package:apex_radio/widgets/network_media.dart';
+import 'package:apex_radio/widgets/race_countdown_card.dart';
 import 'package:apex_radio/widgets/weekend_live_section.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -227,6 +229,78 @@ void main() {
       expect(find.text('小时'), findsOneWidget);
       expect(find.text('分钟'), findsOneWidget);
       expect(find.text('秒'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      // A race that has started has no countdown left, so the card shows
+      // the state instead of a row of zeros.
+      final started = Race(
+        round: race.round,
+        name: race.name,
+        circuit: race.circuit,
+        circuitId: race.circuitId,
+        location: race.location,
+        country: race.country,
+        latitude: race.latitude,
+        longitude: race.longitude,
+        start: now.subtract(const Duration(hours: 3)),
+        hasExplicitTime: true,
+        status: race.status,
+        sessions: race.sessions,
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(useMaterial3: true, brightness: Brightness.dark),
+          home: Scaffold(
+            body: RaceCountdownCard(race: started, now: () => now),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.byKey(const Key('race-countdown')), findsOneWidget);
+      expect(find.byKey(const Key('race-countdown-days')), findsNothing);
+      expect(find.byKey(const Key('race-countdown-hours')), findsNothing);
+      expect(find.byKey(const Key('race-countdown-minutes')), findsNothing);
+      expect(find.byKey(const Key('race-countdown-seconds')), findsNothing);
+      expect(find.textContaining('已经开赛'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      // A weekend that is over has no countdown either.
+      final finishedRepository = _FakeWeekendRepository(
+        OfficialWeekendSchedule(
+          sourceUrl:
+              'https://www.formula1.com/en/racing/2026/united-arab-emirates',
+          sessions: [
+            WeekendSessionWindow(
+              name: '正赛',
+              start: now.subtract(const Duration(days: 2)),
+              end: now.subtract(const Duration(hours: 47)),
+            ),
+          ],
+        ),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(useMaterial3: true, brightness: Brightness.dark),
+          home: Scaffold(
+            body: WeekendLiveSection(
+              race: race,
+              repository: finishedRepository,
+              now: () => now,
+              onTap: () {},
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+
+      expect(find.byKey(const Key('weekend-countdown')), findsOneWidget);
+      expect(find.byKey(const Key('weekend-countdown-days')), findsNothing);
+      expect(find.byKey(const Key('weekend-countdown-hours')), findsNothing);
+      expect(find.byKey(const Key('weekend-countdown-minutes')), findsNothing);
+      expect(find.byKey(const Key('weekend-countdown-seconds')), findsNothing);
+      expect(find.text('本站周末已结束'), findsOneWidget);
       expect(tester.takeException(), isNull);
 
       await tester.pumpWidget(const SizedBox.shrink());

@@ -263,3 +263,13 @@ gradlew.bat assembleDebug '-Pkotlin.incremental=false' --no-daemon
 > 最终 Release APK：`build/app/outputs/flutter-apk/app-release.apk`，**106,670,308 字节**，SHA-256 `F61FA1EA94652E60DD3A321E37AC99ED224505808FDD40E13BB44B89A5DF4023`（签名证书不变，SHA-256 `ca465bd0cbacf9117521c5470f8cfdedc6104ec44ff1c58eed0f4d78fcf07e03`）。
 > 交付包 `build/delivery/ApexRadio-0.1.0-release-2026-12-09/`：源码快照 269 个条目，`SHA256SUMS.txt` **11/11 自校验通过**（截图增至 7 张），源码快照与交付 zip 的 `zipfile.testzip()` 均为 None，密钥扫描 0 命中。
 > 外层包 `build/delivery/ApexRadio-0.1.0-release-2026-12-09.zip`，**55,412,973 字节**，SHA-256 `F10BC6873D2CF30D3446BB769FDB056F86A4CD1E83071B0DDAABF65595FA6E7C`。
+
+### 8.12 已开赛赛事的倒计时不再显示归零数字行（2026-12-09 第三轮）
+
+| 现象 | 根因 | 处理 |
+|---|---|---|
+| 首页大奖赛周末卡片与周末面板在比赛开赛后仍显示 `00天/00小时/00分钟/00秒`，与同一屏的「比赛已开始」文案自相矛盾 | `RaceCountdownCard` 的 Semantics 标签在剩余时间为负时已改成「比赛已开始」，但其下的数字行仍按 `CountdownParts.from(...)` 渲染（负值被归零）；`weekend_live_section.dart` 的面板同理（`remainingAt` 把负值夹成 0） | 剩余时间为负（或未知）时不再渲染数字行，只保留状态文案；剩余时间为正时倒计时渲染与既有断言不变 |
+
+> 覆盖扩展既有用例（`test/weekend_schedule_test.dart` 的「阶段进行中时首页卡片改为进行中并实时显示倒计时」，在同一用例内追加「已开赛的分站卡片」与「已结束的周末面板」两段场景），**未新增用例**，自动化测试仍为 **356 项**，`dart analyze lib test` 为 No issues found!。
+> 模拟器 AVD `Pixel_10` 实测：首页当前展示 2027 揭幕战，倒计时正常显示「2221:01:07」（92 天 13 小时 01 分钟 07 秒），未回归。
+> 最终 Release APK：`build/app/outputs/flutter-apk/app-release.apk`，**106,686,692 字节**，SHA-256 `9EB271A2DFA5A9D9CF4C9A16B46F5ACC6B8DF7B7B8D07DBC7BEE6F43B2C98CA3`（签名证书 SHA-256 `ca465bd0cbacf9117521c5470f8cfdedc6104ec44ff1c58eed0f4d78fcf07e03` 不变）。
