@@ -528,7 +528,7 @@ class ArchiveRacePage extends StatelessWidget {
                       ),
                     ),
                     const Spacer(),
-                    const StatusPill('F1DB 已收录', color: Color(0xFF35D6CE)),
+                    const StatusPill('F1DB 已收录', color: Color(0xFFE10600)),
                   ],
                 ),
                 const SizedBox(height: 10),

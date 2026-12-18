@@ -1,19 +1,19 @@
 import 'package:material_ui/material_ui.dart';
 
 abstract final class ApexColors {
-  static const background = Color(0xFF06111B);
-  static const surfaceLow = Color(0xFF091A24);
-  static const surface = Color(0xFF0D2230);
-  static const surfaceHigh = Color(0xFF12303E);
-  static const surfaceHighest = Color(0xFF1D4552);
-  static const primary = Color(0xFF35D6CE);
-  static const onPrimary = Color(0xFF061315);
-  static const secondary = Color(0xFFFF7043);
+  static const background = Color(0xFF0E1114);
+  static const surfaceLow = Color(0xFF14171B);
+  static const surface = Color(0xFF171A1F);
+  static const surfaceHigh = Color(0xFF1F242A);
+  static const surfaceHighest = Color(0xFF262B31);
+  static const primary = Color(0xFFE10600);
+  static const onPrimary = Color(0xFFFFFFFF);
+  static const secondary = Color(0xFFFFB020);
   static const onSecondary = Color(0xFF240B02);
   static const textPrimary = Color(0xFFF2F5F8);
   static const textSecondary = Color(0xFFB7C2CC);
   static const textTertiary = Color(0xFF87939E);
-  static const outline = Color(0xFF30404D);
+  static const outline = Color(0xFF2C323A);
   static const success = Color(0xFF3DDC97);
   static const warning = Color(0xFFF4B860);
   static const danger = Color(0xFFFF647C);
@@ -76,12 +76,12 @@ ThemeData buildApexTheme() {
       ).copyWith(
         primary: ApexColors.primary,
         onPrimary: ApexColors.onPrimary,
-        primaryContainer: const Color(0xFF0D3A3A),
-        onPrimaryContainer: const Color(0xFFB9FFF8),
+        primaryContainer: const Color(0xFF3A0D0A),
+        onPrimaryContainer: const Color(0xFFFFD9D4),
         secondary: ApexColors.secondary,
         onSecondary: ApexColors.onSecondary,
-        secondaryContainer: const Color(0xFF432015),
-        onSecondaryContainer: const Color(0xFFFFD9CD),
+        secondaryContainer: const Color(0xFF3D2E0A),
+        onSecondaryContainer: const Color(0xFFFFE6BF),
         tertiary: ApexColors.info,
         onTertiary: const Color(0xFF031321),
         surface: ApexColors.surface,
@@ -167,6 +167,7 @@ ThemeData buildApexTheme() {
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: false,
+      toolbarHeight: 48,
       titleTextStyle: TextStyle(
         color: ApexColors.textPrimary,
         fontSize: 18,

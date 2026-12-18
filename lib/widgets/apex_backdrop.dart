@@ -28,7 +28,7 @@ class _ApexBackdropPainter extends CustomPainter {
       ..shader = const LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [Color(0xFF07121C), Color(0xFF091F2D), Color(0xFF050B13)],
+        colors: [Color(0xFF0E1114), Color(0xFF171A1F), Color(0xFF08090B)],
         stops: [0, 0.48, 1],
       ).createShader(bounds);
     canvas.drawRect(bounds, base);
@@ -37,7 +37,7 @@ class _ApexBackdropPainter extends CustomPainter {
       ..shader = const RadialGradient(
         center: Alignment(0.78, -0.55),
         radius: 1.05,
-        colors: [Color(0x3335D6CE), Color(0x00112B36)],
+        colors: [Color(0x33E10600), Color(0x00201816)],
       ).createShader(bounds);
     canvas.drawRect(bounds, cyanGlow);
 
@@ -53,7 +53,7 @@ class _ApexBackdropPainter extends CustomPainter {
       ..shader = const RadialGradient(
         center: Alignment(-0.8, 0.92),
         radius: 0.62,
-        colors: [Color(0x1CFF7043), Color(0x00FF7043)],
+        colors: [Color(0x1CFFB020), Color(0x00FFB020)],
       ).createShader(bounds);
     canvas.drawRect(bounds, orangeGlow);
 
