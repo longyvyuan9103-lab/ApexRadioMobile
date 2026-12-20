@@ -50,7 +50,7 @@ flutter build apk --release
 - **数据源选择与口径校对** —— 5 个在线源 + 本地 F1DB 的分工、字段与时间口径对齐
 - **架构与分层约束** —— 规定 `lib/data` → `lib/` → `lib/ui` 的依赖方向与接口契约
 - **验收标准与测试覆盖** —— 每个对外数字都能回到一条测试或一条实测记录
-- **构建与发布验证** —— Release 签名包的指纹、模拟器安装与启动冒烟
+- **构建与发布验证** —— Release 签名包的指纹、真机（Android + 鸿蒙 4.2）与模拟器安装启动冒烟
 
 协作方式（决策记录、上下文管理、证据化验收、复核机制）沉淀在
 **[ai-delivery-playbook](https://github.com/longyvyuan9103-lab/ai-delivery-playbook)**。
