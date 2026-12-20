@@ -29,7 +29,7 @@ Gemini 阅读该资料包后，应当能够理解：
 
 正式工程目录：
 
-D:\ApexRadio
+<项目根目录>
 
 先检查：
 
@@ -68,7 +68,7 @@ D:\ApexRadio
 
 在工程中创建独立目录：
 
-D:\ApexRadio\docs\ai-handoff\gemini\
+<项目根目录>\docs\ai-handoff\gemini\
 
 至少包含以下文件。
 
@@ -407,7 +407,7 @@ docs/ai-handoff/gemini/screenshots/
 
 如果某段源码对理解页面确实必要，可以单独复制经过检查的相关文件，并在资料包中说明用途。
 
-不要直接把整个 D:\ApexRadio 工程打包。
+不要直接把整个 <项目根目录> 工程打包。
 
 不要把 `.git`、构建缓存、依赖缓存和无关文件放入 ZIP。
 
@@ -436,11 +436,11 @@ docs/ai-handoff/gemini/screenshots/
 
 请将完整资料整理到：
 
-D:\ApexRadio\docs\ai-handoff\gemini\
+<项目根目录>\docs\ai-handoff\gemini\
 
 然后在：
 
-D:\ApexRadio\
+<项目根目录>\
 
 下生成压缩包：
 

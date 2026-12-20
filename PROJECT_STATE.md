@@ -12,7 +12,7 @@
 
 ## 当前功能与架构
 
-- 正式工程根目录：`D:\ApexRadio`；协作规则版本 V1.1.4。
+- 正式工程根目录：`<项目根目录>`；协作规则版本 V1.1.4。
 - Flutter 单工程，Android Studio 打开根目录；`android/` 是同一工程的 Android／Gradle 模块。
 - `BrandSplashPage` 默认展示 1500 ms，再以 300 ms 淡入 `MainShell`。
 - `MainShell` 使用 `IndexedStack` 保留四个主页面状态，统一持有赛程、新闻、媒体和共享成绩仓库。
@@ -93,14 +93,14 @@
 
 ## 最终验证与交付
 
-- `flutter analyze`：`No issues found! (ran in 71.4s)`（2026-12-07 第一阶段整改轮实跑）。
-- `flutter test`：**217／217** 通过（`All tests passed!`），其中日历与提醒专项 **75** 项（赛程改期重算 8 项 + 提醒归属 4 项）。
+- `flutter analyze`：`No issues found!`（**2026-12-08 13:5x 实跑，11.6 s**；此前 2026-12-07 第一阶段整改轮实跑为 71.4 s）。
+- `flutter test`：**245／245** 通过（`00:08 +245: All tests passed!`，**2026-12-08 13:5x 实跑**；此前记录 217／217 为更早时点值），其中日历与提醒专项 **103** 项（`test/` 下文件名含 calendar 或 reminder 的 **11** 个测试文件；此前记录的 75／96 项为更早时点值）。
 - **构建命令（2026-12-07 21:49 再次更正）**：旧版本写「`flutter build apk --debug` 在本机**必然失败**」，该结论已被**干净克隆**对照实测证伪——干净克隆中 `flutter build apk --debug`（exit 0，89.1 s，219,160,027 B）与 `flutter build apk --release`（exit 0，225.6 s，105,222,895 B）**都成功**，Release 产物 `apksigner verify --print-certs` 退出码 0、证书 SHA-256 `ca465bd0cbacf9117521c5470f8cfdedc6104ec44ff1c58eed0f4d78fcf07e03`，与 `docs/INSTALLATION.md` §5.4 记录值逐字符一致。真实原因是工作副本 `build/` 目录 3.75 GB 的陈旧构建状态（仅清 `build\<模块>\kotlin` 无效），不是源码缺陷，也不是 Flutter / Kotlin 2.4.20 的必然限制。绕开方式按序为：用干净工作树 → 移走整个 `build/` → 兜底 `cd android && gradlew.bat assembleDebug '-Pkotlin.incremental=false' --no-daemon`（PowerShell 5.1 必须给 `-P` 参数加引号）。详见 `docs/INSTALLATION.md` 第 3、5.3、8 节。
 - API 25 x86_64：`adb install -r` 返回 `Success`，真实 F1DB 成绩固定列横滑实测通过，Flutter 日志未报告异常。
 - 当前 APK（构建产物）：`build/app/outputs/flutter-apk/app-debug.apk`。
-- 大小：254,227,776 字节（APP-01 修复轮按修复后源码重建）。
-- SHA-256：`6DB8BA870CB0C5D0ED1CF3E187D80EE110E7CEE59F4BE83F375A07978426DBDE`。
-- 交付副本：`DELIVERY_2026_12_07\apk\ApexRadio-0.1.0-p0-1-debug.apk`，与构建产物逐字节一致（同一 SHA-256；2026-12-07 22:00 复核实测 254,227,776 字节 / `6DB8BA87…`，与记录一致）。
+- 大小：**254,250,828 字节**（**2026-12-08 14:36 按第十三轮源码重建**，含订阅重复添加防护、订阅结果反馈与已结束赛事拦截）。
+- SHA-256：**`3214F002ECD88DFDCBF093F3B0C3039FF5586FB9E4C3854AC5BA66DF6440AE02`**（此前记录的 254,227,776 字节 / `6DB8BA87…` 为 APP-01 修复轮的旧值）。
+- 交付副本：`DELIVERY_2026_12_07\apk\ApexRadio-0.1.0-p0-1-debug.apk`，与构建产物**逐字节一致**（同一 SHA-256；**第十三轮已追平**，v8 归档 `ApexRadio_DELIVERY_2026_12_07_v8.zip`）。
 - **2026-12-07 21:43 该构建产物已被并发会话再次重建为 219,133,643 字节**（535 个条目，只带 x86_64 `libflutter.so`，缺 `lib/arm64-v8a/libflutter.so` 与 `lib/armeabi-v7a/libflutter.so`），**在 ARM 真机上无法启动，不可对外交付**；对外交付仍以交付包内的那份为准。
 - 历史 APK：`deliverables/` 目录已随交付清理，**文件不再存在于磁盘**；下列体积仅供追溯，**不得**再作为「当前 APK」引用：
   - `ApexRadio-0.1.0-archive-ui-debug.apk`：231,652,458 字节（原「当前 APK」，已废弃）。
@@ -115,7 +115,7 @@
 - Flutter 3.50.0 stable、Dart 3.14.0；SDK 位于 `.tooling/sdk/flutter`，不执行 `flutter upgrade`。
 - Pub 缓存：`.tooling/pub-cache`；Gradle 缓存：`.tooling/gradle-home`。
 - Gradle 9.5.0、AGP 9.3.1、Kotlin 2.4.20、NDK 28.2.13676358；Android Kotlin／Java 编译目标 JVM 17。
-- 构建使用 Android Studio bundled JDK；Android SDK 为 `C:\Users\Lenovo\AppData\Local\Android\Sdk`。
+- 构建使用 Android Studio bundled JDK；Android SDK 为 `%LOCALAPPDATA%\Android\Sdk`。
 - 验证模拟器：`ApexRadio_API_25_x64`，Android 7.1.1／API 25 x86_64。
 - App 不是 Web 服务，不监听 localhost 开发端口；ADB daemon 为 `127.0.0.1:5037`，外部数据使用 HTTPS 443。
 - 主工程 Maven 与项目专用 Gradle init 使用阿里云镜像；未修改用户级或系统级 Gradle 配置。

@@ -5,7 +5,7 @@
 
 ## 1. 工程事实
 
-正式根目录只有：`D:\ApexRadio`。
+正式根目录只有：`<项目根目录>`。
 
 | 内容 | 位置或事实 |
 |---|---|
@@ -33,20 +33,20 @@
 
 ### Android Studio
 
-1. 用 Android Studio 的 **Open** 直接打开 `D:\ApexRadio`。
+1. 用 Android Studio 的 **Open** 直接打开 `<项目根目录>`。
 2. 不要另建同名 Flutter 工程，也不要只把 `android/` 当成独立原生 App 修改。
 3. 等待 Flutter／Dart 与 Gradle 索引完成；运行入口选择 `lib/main.dart`。
 4. 设备选择 `ApexRadio_API_25_x64` 对应的 `emulator-5554`。
-5. 若 IDE 没识别项目内 Flutter SDK，将 Flutter SDK 路径设为 `D:\ApexRadio\.tooling\sdk\flutter`。
-6. 当前仅验证 Android Debug；不要把 IDE 能打开描述成真机、Release 或多版本兼容通过。
+5. 若 IDE 没识别项目内 Flutter SDK，将 Flutter SDK 路径设为 `<项目根目录>\.tooling\sdk\flutter`。
+6. 当前已验证 Debug 与 Release 构建（Release 已正式签名，证书 CN=Apex Radio）；仍不要把 IDE 能打开或模拟器安装描述成物理真机或多版本兼容通过。
 
 ### Git Bash 命令
 
 ```bash
 cd /d/ApexRadio
-export PUB_CACHE="D:\ApexRadio\.tooling\pub-cache"
-export GRADLE_USER_HOME="D:\ApexRadio\.tooling\gradle-home"
-export PATH="D:\ApexRadio\.tooling\sdk\flutter\bin:$PATH"
+export PUB_CACHE="<项目根目录>\.tooling\pub-cache"
+export GRADLE_USER_HOME="<项目根目录>\.tooling\gradle-home"
+export PATH="<项目根目录>\.tooling\sdk\flutter\bin:$PATH"
 flutter pub get
 flutter analyze
 flutter test -j 1 --timeout=30s
@@ -108,7 +108,7 @@ adb shell monkey -p dev.apexradio.apex_radio 1
 ```text
 你是 Apex Radio 的授权辅助开发工程师，不是主工程负责人。Kimi Work 负责架构、正式契约、共享状态、集成和 Git 管理。
 
-正式工程根目录：D:\ApexRadio。只允许在这个工程及明确授权的关联 Worktree 工作。
+正式工程根目录：<项目根目录>。只允许在这个工程及明确授权的关联 Worktree 工作。
 
 开始前必须：
 1. 确认实际路径，执行 git status --short --branch。
@@ -141,16 +141,16 @@ adb shell monkey -p dev.apexradio.apex_radio 1
 ```text
 你是 Apex Radio 的独立技术审查者。你只读审查，不直接修改正式工程，不替代实际测试，也不因他人报告 PASS 就直接批准。
 
-项目根目录为 D:\ApexRadio。优先审查以下实际材料：AGENTS.md、PROJECT_STATE.md、DECISIONS.md、SESSION_HANDOFF.md、docs/API_CONTRACT.md、docs/AI_COLLABORATION_PROMPTS.md，以及与本次审查相关的最小源码和测试证据。没有实际文件时必须明确说未审查，不得假装访问了工程。
+项目根目录为 <项目根目录>。优先审查以下实际材料：AGENTS.md、PROJECT_STATE.md、DECISIONS.md、SESSION_HANDOFF.md、docs/API_CONTRACT.md、docs/AI_COLLABORATION_PROMPTS.md，以及与本次审查相关的最小源码和测试证据。没有实际文件时必须明确说未审查，不得假装访问了工程。
 
 技术背景：
 - Flutter 单工程，DTO 经 Mapper 进入 Domain／UI。
 - Jolpica 提供赛程、积分、正赛、冲刺和赛季正赛累计；OpenF1 提供练习赛和排位赛；二者都不是官方实时计时。
-- Formula 1 官方 RSS 和文章页提供新闻，设备端 ML Kit 提供英中逐段翻译；人物、赛车和赛道素材是官网远程图片，开放许可未确认。
+- Formula 1 官方 RSS 和文章页提供新闻，英中翻译联网优先、失败自动回落设备端 ML Kit 逐段机翻；人物、赛车和赛道素材是官网远程图片，开放许可未确认。
 - 双时区使用 IANA 赛道时区和 Asia/Shanghai。
 - 成绩缓存是 MainShell 持有的进程内缓存，force 强制联网，刷新失败保留旧快照；不是磁盘离线缓存。
-- 下拉阈值 240 逻辑像素，鼠标滚轮不累计刷新距离。
-- 当前证据为 48 项自动化测试、Debug APK 和 API 25 模拟器，包含真实新闻全文和设备端翻译；真机、现代多版本、Release、天气、实时状态、ASR 和 TR 音频链路未验收。
+- 下拉刷新用平台手势判定（触发线为视口 25%），指示器是自绘的 36px 圆圈；鼠标滚轮不触发刷新。
+- 当前证据为 356 项自动化测试全部通过、Debug 与 Release 包构建并正式签名、API 25 与 Android 16（API 36）模拟器安装与冒烟，包含真实新闻全文和设备端翻译；物理真机、现代多版本、天气、实时状态、ASR 和 TR 音频链路未验收。
 
 本轮请审查：
 1. 架构和 DTO／Domain 边界是否一致。
@@ -192,7 +192,7 @@ adb shell monkey -p dev.apexradio.apex_radio 1
 
 本轮建议审查以下主题之一：
 1. lib/widgets/race_time.dart：绝对时间、IANA 赛道时区、北京时间和夏令时。
-2. lib/widgets/app_refresh_indicator.dart：240 逻辑像素阈值、触摸／鼠标区别、顶部判断和异步刷新状态。
+2. lib/widgets/app_refresh_indicator.dart：平台手势的触发线、圆圈指示器的显隐、顶部判断和异步刷新状态。
 3. lib/data/cached_race_result_repository.dart：同 key 并发、force 刷新、旧快照、dispose 和底层 HTTP 生命周期。
 4. lib/pages/main_shell.dart 与成绩页：共享仓库的创建和释放是否唯一对应。
 

@@ -3,7 +3,7 @@
 本文件是对已验收交接文档 `README_HANDOFF.md` 与 `GEMINI_HANDOFF_2026-12-08.md` 的**补充**，不修改那两份文档的任何正文。
 凡两份文档与本文件不一致处，以本文件的实测值为准。
 
-- 工程目录：`D:\ApexRadio`（唯一正式工程目录）
+- 工程目录：`<项目根目录>`（唯一正式工程目录）
 - 分支 / HEAD：`main` @ `5e6f7087d64223a23dd6fa4d074081bb26df6239`，无 remote
 - 复测时间：2026-12-09 00:30–01:50（三轮修复后重新实测）
 
@@ -73,7 +73,7 @@
 ## 4. 重建 Debug APK 的唯一有效命令
 
 ```
-cd D:\ApexRadio\android
+cd <项目根目录>\android
 gradlew.bat assembleDebug '-Pkotlin.incremental=false' --no-daemon
 ```
 
@@ -84,16 +84,16 @@ gradlew.bat assembleDebug '-Pkotlin.incremental=false' --no-daemon
 | 文件 | 大小 | SHA-256 | 说明 |
 |---|---|---|---|
 | `build\app\outputs\flutter-apk\app-debug.apk` | 254,583,135 B | `B95FE9A5…` | **当前基线**，与本文件第 1 项一致 |
-| `D:\ApexRadio-Deliveries\ApexRadio-0.1.0-debug_B95FE9A5.apk` | 254,583,135 B | `B95FE9A5…` | 与当前基线逐字节一致，供手机安装 |
-| `D:\ApexRadio-Deliveries\ApexRadio-0.1.0-debug_430A3B5B.apk` | 254,581,624 B | `430A3B5B…` | 第二轮修复产物，仅供追溯 |
-| `D:\ApexRadio-Deliveries\ApexRadio-0.1.0-debug_C1C09F1A.apk` | 219,322,984 B | `C1C09F1A…` | 第一轮修复产物，仅供追溯 |
-| `D:\ApexRadio-Deliveries\ApexRadio-0.1.0-debug_E04DB1E7.apk` | 254,372,305 B | `E04DB1E7…` | 三轮修复前的产物，仅供追溯 |
+| `<项目根目录>-Deliveries\ApexRadio-0.1.0-debug_B95FE9A5.apk` | 254,583,135 B | `B95FE9A5…` | 与当前基线逐字节一致，供手机安装 |
+| `<项目根目录>-Deliveries\ApexRadio-0.1.0-debug_430A3B5B.apk` | 254,581,624 B | `430A3B5B…` | 第二轮修复产物，仅供追溯 |
+| `<项目根目录>-Deliveries\ApexRadio-0.1.0-debug_C1C09F1A.apk` | 219,322,984 B | `C1C09F1A…` | 第一轮修复产物，仅供追溯 |
+| `<项目根目录>-Deliveries\ApexRadio-0.1.0-debug_E04DB1E7.apk` | 254,372,305 B | `E04DB1E7…` | 三轮修复前的产物，仅供追溯 |
 
 ## 6. 实机验收记录
 
 环境：Android 模拟器 `emulator-5554`（Android 16 / x86_64 / 1080×2424），非真机；安装 `adb install -r -d` 成功。
 
-### 6.1 第二轮（截图 `D:\ApexRadio\build\shots2\`：01_home、02_dialog、03_after_confirm、04_reenter、05_confirmed、06_after_confirm，含缩略版）
+### 6.1 第二轮（截图 `<项目根目录>\build\shots2\`：01_home、02_dialog、03_after_confirm、04_reenter、05_confirmed、06_after_confirm，含缩略版）
 
 - 首页：倒计时「距 巴林大奖赛 还有 93 天 07 小时」+ 背景照片 + 赛道轮廓 ✓
 - 赛程页：默认落在「下赛季 2027」✓
@@ -105,7 +105,7 @@ gradlew.bat assembleDebug '-Pkotlin.incremental=false' --no-daemon
 ### 6.2 第三轮
 
 - 新包安装后冷启动成功：`adb shell am start` 后 `topResumedActivity=dev.apexradio.apex_radio/.MainActivity`，logcat 无 Flutter 异常（仅有 Impeller 渲染后端与 Dart VM service 两行 INFO）。
-- 首页截图复核：倒计时「距 巴林大奖赛 还有 93 天 06 小时」+ 背景照片 + 巴林赛道轮廓 + 未开始状态标 ✓（`D:\ApexRadio\build\shots3_home.png`）。
+- 首页截图复核：倒计时「距 巴林大奖赛 还有 93 天 06 小时」+ 背景照片 + 巴林赛道轮廓 + 未开始状态标 ✓（`<项目根目录>\build\shots3_home.png`）。
 - 赛季感知取数由 `test/season_aware_official_url_test.dart` 断言覆盖（见第 3.3 节），实测解析结果：`bahrain@2027 → /racing/2027/bahrain`、`jeddah@2027 → /racing/2027/saudi-arabia`、`silverstone@2027 → /racing/2027/great-britain`、`silverstone@2026 → /racing/2026/great-britain`、`albert_park@2019 → /racing/2026/australia`（未登记赛季回退基础页）、未知赛道返回 null。
 
 > ⚠️ 交付提示：本次交付的 APK（`B95FE9A5…`，构建于 2026-12-09 01:45:26）**早于**工作区在 02:07 之后出现的另一次改动（`lib/pages/home_page.dart`、`lib/widgets/race_countdown_card.dart`、`lib/widgets/race_summary_card.dart`、`test/weekend_schedule_test.dart`）。当前源码状态下 `dart analyze lib test` 为 No issues found!、`flutter test` 为 356 项全通过；这四个文件的改动尚未进入任何 APK，若要交付「含该改动」的包，需按第 4 节命令重建。

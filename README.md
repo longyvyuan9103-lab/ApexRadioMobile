@@ -1,105 +1,82 @@
-# Apex Radio 项目交接与运行说明
+# ApexRadio Mobile
 
-更新日期：2026-12-03
+> 把 F1 数据带到手机上：赛程、成绩、车手档案、围场新闻，**没有网络也能翻历年数据**。
 
-## 1. 当前工程
+![首页](docs/screenshots/01-home.png)
 
-- 正式根目录：`D:\ApexRadio`。
-- Flutter 单工程，Android Studio 直接打开根目录；`android/` 是同一工程的 Android 模块。
-- 应用 ID：`dev.apexradio.apex_radio`（开发占位，不是最终发布包名）。
-- 当前版本：`0.1.0+1`。
-- 底部四栏：首页、赛程、排名、TR 工作台。
-- 当前实现包含 F1 赛程、分站详情、成绩、排名、新闻、图片、品牌首屏，以及 F1DB 历年赛季最小模块。
-- 历年成绩页支持英文＋小字中文、紧凑行距和固定车手列；其余数据列可横向滑动。
-- TR 真实播放、音频提取、Sherpa-ONNX ASR 和音视频离线翻译尚未完成，演示页不能当作真实识别结果。
+## 30 秒速览
 
-## 2. 交接包内容
+| 项 | 值 |
+|---|---|
+| 平台 | Android · Flutter 3.50.0 / Dart 3.14.0 |
+| 代码量 | `lib/` **126 个 Dart 文件 · 26,296 行**；`test/` + `integration_test/` **68 个文件 · 12,035 行** |
+| 自动化测试 | **356 个用例全部通过**（`flutter test` 实测记录见 `docs/verification/`） |
+| 数据模块 | **6 个**：jolpica / openf1 / f1official / formula1 官网 / autosport + 本地 **F1DB 离线库** |
+| Release 包 | 106,375,128 字节，正式签名 `CN=Apex Radio`，Pixel_10（Android 16 / API 36）模拟器安装与启动冒烟通过 |
+| 许可证 | MIT |
 
-`ApexRadio-handoff-2026-12-03.zip` 包含：
+## 截图
 
-- Flutter／Dart 源码：`lib/`、`test/`。
-- Android／Gradle 工程：`android/`。
-- 本地赛道和品牌资源：`assets/`。
-- 协作规则、职责、决策和状态：`AGENTS.md`、`DECISIONS.md`、`PROJECT_STATE.md`、`SESSION_HANDOFF.md`。
-- API／展示契约、研究资料、外部 AI 工作边界：`docs/`。
-- 自动化测试、真实运行记录、截图和日志：`test/`、`docs/verification/`。
-- 打包、品牌资源、赛道资料和 F1DB 校验脚本：`tool/`、`poc/f1db/`。
-- 正式 Skills 与历史候选规则：`.kimi-code/`。
+| 赛季与新闻首页 | 分站详情 |
+|---|---|
+| ![首页](docs/screenshots/01-home.png) | ![分站详情](docs/screenshots/02-race-detail.png) |
 
-不包含：`.git`、Flutter／Android SDK、`.tooling/`、`.dart_tool/`、Gradle／IDE／构建缓存、`local.properties`、APK、F1DB 数据库、数据库 ZIP 和其他嵌套 ZIP。上述排除项用于避免本机路径、缓存和大型二进制进入源码交接包，不表示相关功能或证据被删除。
+| 车手 standings | 新闻详情（英文全文 + 逐段中文翻译） |
+|---|---|
+| ![车手排名](docs/screenshots/03-driver-standings.png) | ![新闻详情](docs/screenshots/04-news-article.png) |
 
-## 3. 必读的正式文档
+| 历年赛季（本地 F1DB，断网可查） | TR 工作台（本地文件导入，文件不出本机） |
+|---|---|
+| ![历年赛季](docs/screenshots/05-archive-f1db.png) | ![TR 工作台](docs/screenshots/06-offline-import.png) |
 
-1. `SESSION_HANDOFF.md`：当前状态、实测结果、恢复环境和下一阶段任务。
-2. `PROJECT_STATE.md`：功能、架构、交付、缺口与开发顺序。
-3. `AGENTS.md`：V1.1.4 核心职责、外部顾问、Git 和数据保护边界。
-4. `DECISIONS.md`：D-001 至 D-022 正式技术与协作决策。
-5. `docs/API_CONTRACT.md`：DRAFT v0.6，未冻结。
-6. `docs/verification/f1db/ARCHIVE_UI_2026-12-03.md`：最新 UI 和 Android 验证。
-7. `docs/verification/f1db/ARCHIVE_2026-12-03.md`：历年模块基础验证。
-
-Gemini 仅是账号方便使用时的临时外部视觉与产品设计顾问；Grok 是非正式创意顾问。项目不依赖其持续参与，正式决策不得只保存在外部会话或交接包。
-
-## 4. 已验证环境与命令
-
-实际验证使用 Flutter 3.50.0 stable、Dart 3.14.0、Android Studio bundled JDK 和 Android SDK。源码包不包含这些工具，接收方需自行准备兼容环境。
+## 跑起来
 
 ```bash
 flutter pub get
 flutter analyze
-flutter test -j 1 --timeout=30s
-flutter build apk --debug --target lib/main.dart
+flutter test --timeout=60s
+flutter build apk --release
 ```
 
-Windows 当前工程使用项目专用环境：
+需要 Flutter 3.50.0+ 与 Android SDK。签名构建、离线数据准备与踩过的坑，见
+[docs/INSTALLATION.md](docs/INSTALLATION.md)。
 
-```bash
-export PUB_CACHE="D:\ApexRadio\.tooling\pub-cache"
-export GRADLE_USER_HOME="D:\ApexRadio\.tooling\gradle-home"
-export JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"
-export ANDROID_HOME="C:\Users\Lenovo\AppData\Local\Android\Sdk"
-export ANDROID_SDK_ROOT="$ANDROID_HOME"
-export PATH="D:\ApexRadio\.tooling\sdk\flutter\bin:$PATH"
-```
+## 我是怎么做的（这一节最重要）
 
-这些是本机路径，不是接收方必须照搬的目录。不得把 `.tooling/` 缺失误认为源码不完整。
+**代码主体由 AI 生成。** 本人负责的是：
 
-## 5. 安装与数据准备
+- **产品定义与功能取舍** —— 定底部四栏、定哪些数据值得做、砍掉哪些
+- **数据源选择与口径校对** —— 5 个在线源 + 本地 F1DB 的分工、字段与时间口径对齐
+- **架构与分层约束** —— 规定 `lib/data` → `lib/` → `lib/ui` 的依赖方向与接口契约
+- **验收标准与测试覆盖** —— 每个对外数字都能回到一条测试或一条实测记录
+- **构建与发布验证** —— Release 签名包的指纹、模拟器安装与启动冒烟
 
-当前正式 APK 单独交付：
+协作方式（决策记录、上下文管理、证据化验收、复核机制）沉淀在
+**[ai-delivery-playbook](https://github.com/longyvyuan9103-lab/ai-delivery-playbook)**。
 
-- 文件：`ApexRadio-0.1.0-archive-ui-debug.apk`。
-- 类型：Debug 可安装包，不是 Release 或正式签名发布包。
-- 已在 Android 7.1.1／API 25 x86_64 模拟器安装并实测。
+## 边界与已知限制（主动交代）
 
-安装命令：
+- **未在物理真机验证**，仅 Android 7.1.1 / API 25 与 Android 16 / API 36 模拟器
+- **iOS 未支持**
+- **TR 真实链路未完成**：目前只有本地文件导入与演示项，真实播放、音频提取、
+  离线 ASR、音视频时间轴对齐均未实现；演示数据不能当作真实识别结果
+- 历年赛季依赖本地 F1DB 库，需先按 `docs/INSTALLATION.md` 准备数据
 
-```bash
-adb install --no-streaming -r ApexRadio-0.1.0-archive-ui-debug.apk
-```
+## 仓库里有什么
 
-首次进入“赛程 → 历年赛季”后，点击“准备历年数据”。App 优先复用有效本地副本；没有有效副本时才下载固定官方 F1DB ZIP，校验并解压后只读查询。源码包不包含 74,235,904 字节数据库，也不需要在 `pubspec.yaml` 注册大型 F1DB Asset。
+| 目录 / 文件 | 内容 |
+|---|---|
+| `lib/` | 应用源码（数据层 → 逻辑层 → UI 层） |
+| `test/` `integration_test/` | 自动化测试 |
+| `docs/verification/` | 验证记录：截图、日志、实测输出 |
+| `docs/INSTALLATION.md` | 安装、签名构建、离线数据准备 |
+| `DECISIONS.md` | 正式技术与协作决策记录 |
+| `PROJECT_STATE.md` `SESSION_HANDOFF.md` | 当前状态与交接说明 |
+| `docs/内部交接说明.md` | 原始内部交接文档（面向接手者，非面向访客） |
+| `.kimi-code/skills/` | 项目自带的 AI 协作规则（工程 Skills） |
 
-## 6. 当前验证事实
+## 相关链接
 
-- `flutter analyze`：无问题。
-- `flutter test -j 1 --timeout=30s`：110／110 通过。
-- 正式 `lib/main.dart` Debug 构建成功。
-- API 25 x86_64 模拟器安装成功；真实 F1DB 20 条正赛成绩完成固定车手列横滑复验。
-- 未执行物理真机、现代 Android 多版本、iOS、Release、正式签名或完整独立验收。
-
-## 7. 下一阶段 Flutter 任务（尚未开始）
-
-1. 历年排位赛最小闭环：真实 Q1／Q2／Q3 数据、Mapper／Repository、复用分阶段成绩页和代表赛季实测。
-2. 历年练习赛与冲刺赛：按上游真实类型分别接入，不用正赛记录伪造。
-3. TR 真实链路垂直切片：本地视频播放、音频提取、Sherpa-ONNX 离线 ASR 和时间轴对齐，逐步独立验证。
-
-## 8. 重新生成交接包
-
-在工程根目录执行：
-
-```bash
-python tool/package_project.py
-```
-
-脚本会生成 `deliverables/ApexRadio-handoff-2026-12-03.zip`，检查 ZIP CRC、必需文件和排除项，并输出文件数、大小及 SHA-256。APK 和数据库不会被写入该源码包。
+- 配套官网（真实在线运行）：http://43.136.35.84/wcnw/
+- 协作方法论：https://github.com/longyvyuan9103-lab/ai-delivery-playbook
+- 个人主页：https://github.com/longyvyuan9103-lab

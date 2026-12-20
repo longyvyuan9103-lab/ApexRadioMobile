@@ -33,7 +33,7 @@
 日期：2026-12-02
 
 - 背景：本机最初未找到可用 Flutter SDK；用户随后授权下载安装必要工具，并允许在避免环境冲突的前提下配置 `Path`。
-- 结论：将 Flutter 3.50.0 stable 下载并解压到 `D:\ApexRadio\.tooling\sdk\flutter`，`.tooling/` 加入 Git 忽略；仅向当前用户 `Path` 追加一次 `D:\ApexRadio\.tooling\sdk\flutter\bin`，不修改机器级 `Path`，不执行 `flutter upgrade`。
+- 结论：将 Flutter 3.50.0 stable 下载并解压到 `<项目根目录>\.tooling\sdk\flutter`，`.tooling/` 加入 Git 忽略；仅向当前用户 `Path` 追加一次 `<项目根目录>\.tooling\sdk\flutter\bin`，不修改机器级 `Path`，不执行 `flutter upgrade`。
 - 理由：SDK 与工程共同管理且不纳入版本控制；用户级 `Path` 让新终端可直接使用 Flutter/Dart，同时保留所有旧条目并避免系统级冲突。
 - 影响：已经运行的旧进程可能仍继承旧环境，脚本需要显式刷新进程 `Path`；Pub 和 Gradle 缓存继续放在 `.tooling/`。
 - 验证：官方 ZIP 为 1,868,535,132 字节，SHA-256 为 `35fb843409c80a1c69b64bbae1756bba437222f909622d83540e266e1759aab8`，ZIP 完整性检查通过；实际运行确认 Flutter 3.50.0、Dart 3.14.0、DevTools 2.61.0。刷新环境后的 `where.exe flutter`、`where.exe dart`、`flutter --version` 和 `dart --version` 均成功，用户 `Path` 中目标条目数量为 1。
@@ -355,7 +355,7 @@
   - v2 `ApexRadio_DELIVERY_2026_12_07_v2.zip`：**已被重新打包**，现为 112,991,843 字节 / `9208EF61D18D6BB52C8200A92A9BBE187CAA106DFE195E52B77F93DFB91681DE`，23 条目，
     包内清单自校验 22/22 通过，`testzip()` 通过；包内含第三轮文档与 D-029，但**不含** `ppt/` 目录。
   - D-029 记录的 v2 原始值（112,988,423 字节 / `7429B5E5FCEA47D737FA7931B27B6C1D3D40B74DC213F2F5ADF7FFFEFA269C9F`）
-    **字节已不可恢复**：已在 `ApexRadio_PPT_Project`、`D:\ApexRadio`、`C:\Users\Lenovo\Desktop`、`C:\Users\Lenovo\Downloads`
+    **字节已不可恢复**：已在 `ApexRadio_PPT_Project`、`<项目根目录>`、`<用户桌面>`、`%USERPROFILE%\Downloads`
     四棵目录树内按哈希全盘检索，未找到任何副本。
 - 定性：本次重新打包由**并发会话**在本轮末段完成，不是本轮 PPT 更新的组成部分；本轮**未**主动重打包 v2，
   也**未**删除任何文件以促成该结果。本轮对其采取的处置是：**不再改动 v2**（不重新打包、不删除），
@@ -368,7 +368,7 @@
 
 日期：2026-12-07
 
-- 背景：本轮第三轮（PPT 计数统一 + v3 打包）进行期间，**并发会话**在 `D:\ApexRadio` 上继续推进了
+- 背景：本轮第三轮（PPT 计数统一 + v3 打包）进行期间，**并发会话**在 `<项目根目录>` 上继续推进了
   Release 独立签名与「提醒已触发回报」功能。本轮末段核对时，D 盘工作副本已与本交付包的 `source/` 快照分叉。
 - 分叉事实（实测哈希）：
 
@@ -381,7 +381,7 @@
   | 其余 6 个文件 | — | 与 D 盘逐字节一致 |
 
   D 盘另有**新增**文件 `test/calendar_reminder_fired_test.dart`（5 项用例，21:30:27 新建），
-  `D:\ApexRadio\build\app\outputs\flutter-apk\app-debug.apk` 已由并发会话重建（观测时点 21:26:50 为 254,227,776 B / `3CD32E7FD5838243...`，
+  `<项目根目录>\build\app\outputs\flutter-apk\app-debug.apk` 已由并发会话重建（观测时点 21:26:50 为 254,227,776 B / `3CD32E7FD5838243...`，
   其后又于 21:33 重建为 254,229,966 B / `315893A5458CA61A...`，与并发会话的
   `REVIEW_2026_12_07\REMINDER_FIRED_CARD_2026_12_07.md` 记录一致），与本包交付的
   `6DB8BA870CB0C5D0ED1CF3E187D80EE110E7CEE59F4BE83F375A07978426DBDE` **不同**。
@@ -443,3 +443,385 @@
   对应的决策链条，故本副本由 D-031 直接接续至 D-033，编号跳号在此显式说明。
 - 边界：未改动任何页面内容；未改写 `Static_Version_V2_1\` 基线；未修改 D 盘任何源码；
   未重新构建本包 APK；未执行任何 Git 操作；未生成真实签名密钥。
+
+
+## D-034：PPT 第 6、7 页演讲备注与页面口径对齐，发布 v5 交付归档
+
+日期：2026-12-07
+
+- 背景：复核轮独立核验发现两处「备注与页面口径不一致」：
+  1. 第 6 页备注的工程边界句写「赛程差异比对和日历事件更新已有实现和测试，但还没接入生产流程，
+     **提醒触发时间也不会随赛程变更重算**」，而第 6 页页面工程边界通栏写「赛程差异比对、日历更新与
+     **提醒触发时间重算已有实现和测试**，但尚未接入生产流程」——两者对「提醒触发时间重算是否已实现」
+     的表述相反（复核报告 PPT-09）。核对 `<项目根目录>\lib\data\calendar_service.dart` 的
+     `syncSchedule()` → `_reconcileReminders()`：重算**确实已实现**，并有 8 项测试覆盖
+     （`test/calendar_schedule_resync_test.dart`）；**页面表述正确，备注是 V2.1 基线的过时说法**。
+  2. 第 7 页备注说「当前限制有**两条**要说明原因」，而第 7 页页面有**三张**「当前限制」卡，
+     第三张「赛程变更后的自动提醒：服务层已实现差异比对、日历更新与提醒触发时间重算，但未接入生产流程」
+     在备注里完全没有讲。
+- 决策：经用户确认「两处都改」，在 `03_Work\ro1\build_ro.py` 的 `NOTES_FIX` 中做**定点替换**，
+  **不改写 V2.1 基线演讲稿**。共五处：
+  - P6 口播工程边界句 → 「工程边界：赛程差异比对、日历更新与**提醒触发时间重算已有实现和测试**，
+    但尚未接入生产流程；开机恢复是另一条路径。」
+  - P6 讲解提示 → 补注「提醒触发时间重算**已有实现和测试**，只是还没接入生产流程，别说成完全没做」；
+  - P7 口播「当前限制有两条」→「当前限制有**三条**」；
+  - P7 口播末段 → 补讲第三条限制（赛程变更后的自动提醒）；
+  - P7 讲解提示 → 「优先保留 TR、新闻翻译与赛程变更后自动提醒三条」并补一条「第三条限制要讲准」。
+- 证据：PPTX 13,097,046 B / `65C4268FAE656F20588D705C070522C7E2BF969F3D3D1FE0D3DABBE9D707B478`；
+  PDF 4,484,314 B / `4201816D72AAEB41BD82F0583A990766E90389BDDC361E9E65EBFAF081FDC2D5`。
+  两份 PPTX 的 91 个 OOXML 条目中 **89 个逐字节一致**，唯一差异为 `ppt/notesSlides/notesSlide6.xml` 与
+  `ppt/notesSlides/notesSlide7.xml`；**8/8 张 `slideN.xml` 逐字节一致**。
+  重导出后 **P01–P08 共 8 页 PNG 与第四版逐字节完全相同**（预览图 9 张、逐页对比图 9 张同样未变）——
+  备注不参与页面渲染，页面未变是预期结果而非巧合。
+  `_geocheck.py` → `TOTAL ISSUES: 0`；PDF 逐页文本层（UTF-16BE 解码后）与第四轮**逐页完全相同**，
+  含「217」「75」且无「213」，8 页、`/MediaBox [0 0 960 540]`。
+- PDF 体积变化说明（如实记录）：第五轮 PDF 比第四轮小 36,808 B，**不是内容变化**——逐页 PNG 8/8 逐字节相同、
+  PDF 逐页内容流（8 页）的可见文字与坐标逐字符相同（差异仅为 PDF 内部对象编号偏移）、字体子集集合与 Producer 一致；差异来自 PowerPoint 导出时对相同可见内容的
+  对象流编码与文档元数据（`/CreationDate`、`/ModDate`、`/ID`）。
+- 归档：按「不覆盖既有归档」的约定**另存 v5** `ApexRadio_DELIVERY_2026_12_07_v5.zip`；
+  v1（`3FA22819…`，18:08:33）、v2（`9208EF61…`，21:23:58 被并发会话重新打包）、
+  v3（`AA1784F8…`，22:04:21，内含第三轮 PPT 副本）、v4（`A0A7796E…`，含第四轮 PPT 副本）**均未被覆盖**。
+- 边界：未改动任何页面元素；未改写 `Static_Version_V2_1\` 基线；未修改 D 盘任何源码；
+  未重新构建本包 APK；未执行任何 Git 操作；未生成真实签名密钥。
+
+### D-035 第六轮：交付偏差修正与 v6 归档（2026-12-07 23:3x）
+
+- 背景：交付终审核出三处「牵动已发布归档」的偏差——
+  (1) `_build_delivery.py` 默认只重建当前有效清单、**不**重打归档，重跑后目录与已发布归档**静默失配**
+      且退出码仍为 0、无任何告警；
+  (2) `PDF_REEXPORT_AUDIT.md` 第 3 节表格中 `ApexRadio_DELIVERY_2026_12_07_v4.zip` **键名重复**（拆行残留）；
+  (3) `05-版本信息与校验.md` 第 3 节 PPTX／PDF 表格**仍列第三轮哈希**，缺第五轮当前值。
+- 决策：经用户拍板「重打 v6 修偏差」，处置方式如下——
+  (1) `_build_delivery.py` 新增 `--rebuild-archive TAG`（**在清单重建之后**同步重打归档、已存在归档**拒绝覆盖**、
+      打包后逐条目回验必须零差异），并新增**默认的归档一致性检测**（重建清单后立即与已发布归档逐条目比对，
+      失配即显式列出差异并提示同步重打），以此消除「重建清单却不重打归档」的顺序耦合；
+  (2) 删除 `PDF_REEXPORT_AUDIT.md` 第 3 节的 v4 重复行，并补入 v6 归档行；
+  (3) `05-版本信息与校验.md` 第 3 节表格改为**第五轮当前值**（PPTX 13,097,046 B / `65C4268F…`、
+      PDF 4,484,314 B / `4201816D…`），第三／四轮值改以历史说明保留；交付包 `README.md` 登记 v6 为当前有效归档。
+- 归档：按「不覆盖既有归档」的约定**另存 v6** `ApexRadio_DELIVERY_2026_12_07_v6.zip`；
+  v1（`3FA22819…`）、v2（`9208EF61…`）、v3（`AA1784F8…`）、v4（`A0A7796E…`）、v5（`BF5550E5…`）**均未被覆盖**。
+- 边界：本轮**未改动** `ppt/`（PPTX `65C4268F…`、PDF `4201816D…`）与 `apk/`（`6DB8BA87…`），
+  **未修改 D 盘任何 APP 源码**，未重新构建 APK，未执行任何 Git 操作，未生成真实签名密钥。
+
+### D-036 Kotlin 过期闹钟重登记缺陷修复（2026-12-08 08:5x）
+
+- 背景：`ReminderBridge.rescheduleAll()`（原第 45–64 行）在重建闹钟时只判断 `trigger <= 0`，**不与当前时间比较**。
+  影子副本中触发时刻已过的条目会被重新登记；Android 对触发时刻已过的闹钟会**立即触发**，于是设备重启或时钟／时区变更后，
+  用户会收到一条**已经过期**的提醒。Dart 侧 `calendar_service.dart` 的两条同步路径（`scheduleReminders` 与 `_reconcileReminders`）
+  都已用 `trigger <= now` 把过期项标记为 `expired` 且不排期，Kotlin 侧缺少同口径判断，两侧不一致。
+- 决策：
+  (1) 新增 `android/app/src/main/kotlin/dev/apexradio/apex_radio/ReminderRebuildPolicy.kt`：**不含任何 Android 类型**的纯决策层，
+      负责「已过期／仍需排期／保持不动」的判定与 requestCode 计算，使该逻辑可被纯 JVM 单测覆盖；
+  (2) `ReminderBridge.rescheduleAll()` 改为按该策略分流：未过期 → 重新排期；**已过期 → 取消该 PendingIntent 并从影子副本移除**
+      （不再重登记）；参数无效（无 id 或 `trigger <= 0`）→ 保持不动且不排期；
+  (3) `buildPendingIntent()` 的 requestCode 改由 `ReminderRebuildPolicy.requestCode()` 给出，与 `ApexNotificationReceiver` 使用的
+      `reminderId.hashCode()` 保持同一取值，同一 id 始终覆盖同一闹钟，不产生第二个闹钟。
+- 测试：**新增** `android/app/src/test/kotlin/dev/apexradio/apex_radio/ReminderRebuildPolicyTest.kt`（10 个纯 JVM 用例，覆盖未来／已过期／
+  恰在当前时刻／无 id／无 trigger／负 trigger／分组计划／requestCode 稳定性）；`android/app/build.gradle.kts` 新增
+  `testImplementation("junit:junit:4.12")`。实测 `:app:testDebugUnitTest` → **10 tests / 0 skipped / 0 failures / 0 errors**
+  （证据：`build/app/test-results/testDebugUnitTest/TEST-dev.apexradio.apex_radio.ReminderRebuildPolicyTest.xml`）。
+- 边界：**未修改** `lib/pages/**`、未改核心日历与提醒业务逻辑、未改数据库表结构、未重建 APK、未执行任何 Git 操作、未生成真实签名密钥；
+  **交付包 `DELIVERY_2026_12_07/` 内文件未改动**（含 `source/DECISIONS.md` 快照仍止于 D-035），故 v6 归档 `EE2F91C5…` 与四份清单保持不变。
+- 遗留：影子副本读写与「降级为非精确闹钟」分支**仍未**被单测覆盖（需 Robolectric 或设备级验证，本机 Gradle 缓存无 Robolectric）；
+  `rescheduleAll()` 仍只读影子副本、不读数据库的三级自愈改造（批次 C）未实施。
+
+### D-037：`syncSchedule` 接入生产调用流程，闭合 APP-08（2026-12-08 09:0x）
+
+- 背景：服务层 `CalendarService.syncSchedule()` 与 `_reconcileReminders()` 早已实现并被日历专项测试覆盖，
+  但 `lib/pages/**` 内没有任何生产调用方 —— 赛程改期后系统日历事件与本地闹钟不会自动跟随。
+  第一阶段整改轮因会话级权限拒绝规则 `edit(<项目根目录>\lib\pages/**)` 未能落地，方案记于
+  `patches/pending_calendar_page_production_wiring.md`。
+- 授权与前置：2026-12-08 08:52—08:53，经用户明确授权，备份会话级权限文件
+  `~/.minimax/sessions/mvs_247cd541310f49b0b95bd5ef18c1dc00/permission.json`
+  （备份 `permission.json.bak-2026-12-08-0852`，与原文件逐字节一致）后，
+  **只**移除针对 `<项目根目录>\lib\pages/**` 的那一条 deny 规则；
+  全局 `~/.minimax/permission.json` 未改动（其 `deny` 本就为空，`allow` 已覆盖 `<项目根目录>\**`）。
+  解除后立即做写入探针验证通过。该操作推翻了任务书第八节第 4 条「不解除现有文件权限限制」，
+  由用户当场授权取代。
+- 实施前对原方案补正六处（详见补丁文档「与 2026-12-07 原方案的差异」）：
+  (1) 补 `import '../domain/calendar.dart';`（`sessionFingerprint`/`contentHash` 的真实位置，原方案按样实施会编译失败）；
+  (2) 指纹改用真实 `utcEndMillis`/`hasExplicitEnd`（原方案写死 null/false，结束时间变化不会触发同步）；
+  (3) 指纹只在同步成功后提交（失败不再永久跳过，等下一次赛程变化重试）；
+  (4) 同步进行中到达的新赛程以 `_syncPending` 标记，在本次结束后按当前赛程补跑（不再丢更新）；
+  (5) 空 catch 改为 `on Object catch (_)`（原写法触发 `empty_catches`）；
+  (6) 自动同步失败原因经 `autoSyncError` 透传到日历页展示（不再静默）。
+- 实施内容：
+  - `lib/pages/main_shell.dart`：按需创建共享 `CalendarService`（壳层拥有唯一 store/gateway）、
+    赛程加载完成监听、内容指纹判重、同步编排与失败原因透传、`dispose` 注销监听并关闭 store；
+    另新增顶层可测函数 `scheduleSyncFingerprint()`、`syncScheduleForProduction()` 与 `ScheduleSyncOutcome`。
+  - `lib/pages/schedule_page.dart`：新增 `calendarService`/`autoSyncError` 参数并透传给日历页；
+    并发会话此前加入的「日历与提醒」入口按钮原样保留，未覆盖其改动。
+  - `lib/pages/calendar_page.dart`：新增「检查赛程变更」按钮（key `calendar-check-schedule`）、
+    `_checkScheduleChanges()`、`_describeSync()`（含 failedReminders/retried/conflicts/disappeared），
+    以及自动同步失败的「自动同步未完成」横幅。
+  - `test/calendar_production_wiring_test.dart`（**新增 9 项**）：指纹三项、生产同步入口三项、日历页手动同步三项。
+- 验证：`flutter analyze` → **No issues found**（0 问题）；`flutter test` → **231/231 全绿**
+  （实施前基线 222，新增 9）。
+- 边界与遗留：
+  - **未**修改 `lib/data/**` 业务逻辑、数据库表结构与 Kotlin 提醒实现；未重建 APK；
+    未执行任何 Git 操作；未生成真实签名密钥；
+  - **未**改动 D 盘并发会话的既有改动（`lib/domain/race.dart`、日历入口按钮等），仅在其基础上追加；
+  - PPT 第 6 页工程边界与第 7 页限制卡**仍保持「尚未接入生产流程」**，
+    直到 APK 重建、交付包刷新与 PPT 重新导出完成并验证后才可改口径；
+  - 交付包 `DELIVERY_2026_12_07/` 内文件未改动，故当前有效归档 v6 与四份清单保持不变。
+
+
+### D-038 Kotlin 排期入口拒绝过期触发时刻（2026-12-08 09:0x）
+
+- 背景：`ReminderBridge.scheduleReminders()` 的入参校验只有 `reminderId.isEmpty() || trigger <= 0L`，**不与当前时间比较**。
+  直接经平台通道传入已过去的触发时刻时，会被写入影子副本并向 `AlarmManager` 注册；
+  Android 对触发时刻已过的闹钟会**立即触发**，于是调用方会收到一条**已经过期**的提醒。
+  D-036 已修复同类的重建路径（`rescheduleAll()`），但排期入口是另一条独立路径，缺口仍在。
+- 决策：
+  (1) 在纯决策层 `ReminderRebuildPolicy` 中新增 `ScheduleAction{INVALID, EXPIRED, SCHEDULE}` 与
+      `scheduleAction(reminderId, trigger, now)`，**复用已有的 `isExpired`**，边界与 Dart 侧一致（`trigger <= now` 即过期），
+      不引入任何 Android 类型；
+  (2) `ReminderBridge.scheduleReminders()` 改为按该策略分流：过期 → 返回 `success=false / exact=false /
+      scheduleId=null / error="触发时间已过，未安排提醒。"`，**不注册闹钟、不写影子副本**；
+      参数无效 → 维持原「提醒参数无效。」语义；有效 → 走原有排期路径；
+  (3) 整批请求**共用同一个 `now`**（与 `rescheduleAll()` 一致），避免同一批内判定不一致；
+  (4) **平台层不主动取消同 id 的既有闹钟**：Dart 侧 `_reconcileWithIncoming()` 的过期分支已有
+      `gateway.cancelReminders()` 覆盖该语义，平台层再取消会误删仍然有效的未来闹钟。
+- 测试：`ReminderRebuildPolicyTest.kt` 新增 6 个纯 JVM 用例（未来→SCHEDULE／已过期→EXPIRED／恰在当前时刻→EXPIRED／
+  无 id→INVALID／无 trigger→INVALID／**排期入口与重建入口共用同一边界的交叉校验**），用例总数 10 → 16。
+  实测 `:app:testDebugUnitTest --rerun` → **16 tests / 0 skipped / 0 failures / 0 errors**
+  （证据：`build/app/test-results/testDebugUnitTest/TEST-dev.apexradio.apex_radio.ReminderRebuildPolicyTest.xml`，2026-12-08 09:08:10）。
+  另修改 `integration_test/reminder_native_test.dart`：第二个用例原先**只有 print、没有任何 expect**，
+  名义上验证的「被拒绝」与「不影响其他提醒」两件事实际都未被断言；现改为同一批次内同时提交一个过期请求与一个未来请求，
+  并断言过期项 `success=false / scheduleId=null / error 非空`、未来项 `success=true / scheduleId` 为自身 id。
+  **该集成测试需真机或模拟器，本机未执行，仅完成代码修改。**
+- Dart 侧基线复跑：`flutter analyze` → **No issues found!**（41.0s）；`flutter test` → **+231 All tests passed!**
+- 边界：**未修改** `lib/**` 任何 Dart 代码（`lib/data` 属核心日历与提醒业务逻辑，本轮禁改）；
+  **未修改** `lib/pages/**`；未改数据库表结构；未重建 APK；未执行任何 Git 操作；未生成真实签名密钥；
+  **交付包 `DELIVERY_2026_12_07/` 内文件未改动**，故 v6 归档 `EE2F91C5…` 与四份清单保持不变。
+- 如实披露的遗留：
+  (1) Dart 批量路径 `scheduleReminders()` 与 `_reconcileReminders()` 的过期分支**只更新数据库记录、不调用
+      `gateway.cancelReminders()`**（仅 `_reconcileWithIncoming()` 调用），因此**此前已排期**的同 id 闹钟在这些路径上
+      不会被主动取消；该缺口位于 `lib/data`，属核心业务逻辑，本轮禁改，**仅登记不实施**；
+  (2) 若触发时刻恰好在 Dart 计算 `now` 之后、平台调用之前越过，平台层会拒绝该请求，而 Dart 侧把
+      `success=false` 映射为 `ReminderState.failed`（而非 `expired`），`lastResult` 会记下「触发时间已过，未安排提醒。」；
+      该语义差异需改 `lib/data` 映射才能对齐，本轮未改；
+  (3) 影子副本读写与「降级为非精确闹钟」分支**仍未**被单测覆盖（需 Robolectric 或设备级验证，本机 Gradle 缓存无 Robolectric）；
+  (4) `rescheduleAll()` 仍只读影子副本、不读数据库的三级自愈改造（批次 C）未实施；
+  (5) **交付包内 APK 仍是修复前的构建产物**（`6DB8BA87…`），未重建。
+
+### D-039：APP-08 的 APK 重建与设备端到端验证（2026-12-08 09:2x）
+
+- 背景：D-037 落地了 `syncSchedule` 的生产接入，但当时明确「未重建 APK、未做设备验证」。本条补齐这两项，
+  并把验证口径固定下来。
+- APK 重建：`android\gradlew.bat assembleDebug '-Pkotlin.incremental=false' --no-daemon` → **BUILD SUCCESSFUL**；
+  产物 `<项目根目录>\build\app\outputs\flutter-apk\app-debug.apk`（与 `outputs\apk\debug\app-debug.apk` 逐字节一致）
+  **254,241,556 B / `8D766BB0B6481C397FEE2B5E0F01B01DA0D4C5CA726501E000F377E6E902D79E`**（2026-12-08 09:21:49）。
+  该产物包含本会话的 `lib/pages/**` 生产接入改动。
+  **交付包内 APK 仍是旧件**（254,227,776 B / `6DB8BA87…`），按 **D-031** 的快照约定未追平，
+  与 D-038 遗留项 (5) 的表述一致：交付包要等重新发布归档时才会刷新。
+- 设备端到端：**新增** `integration_test/calendar_production_wiring_e2e_test.dart`，在 **Android 16（API 36.1）x86_64**
+  模拟器上跑真实生产路径：真实 `ApexRadioApp` → 真实 `MainShell` → 用户在赛程页刷新 → 壳层内容指纹判重 →
+  `syncScheduleForProduction` → 真实 `CalendarService` → 真实 MethodChannel → 真实 AlarmManager。
+  赛程源用可切换的假仓库注入「上游改期 2 小时」，其余全部是设备真机行为。
+  实测输出：`E2E_REMINDER_STATE=ReminderState.scheduled`、`E2E_REMINDER_TRIGGER=1799291314955`、
+  `E2E_SYNC_NOTE=新增 0，变更 3，待核实 0，提醒重排 3`；**测试通过（1/1）**。
+  第一次运行失败并暴露了一个真实细节：赛程写在 2026-03（早于设备时钟 2026-12）时，服务正确地把提醒判为
+  「触发时间已过」并标记 expired —— 把测试赛程改成相对设备时钟的将来时刻后通过。
+- 冒烟：生产 APK 安装并启动于同一模拟器，`topResumedActivity=dev.apexradio.apex_radio/.MainActivity`，
+  logcat 无 `FATAL EXCEPTION` / `E/flutter`；界面实测渲染出真实赛程（2026 赛季 第 23 站 阿布扎比大奖赛）。
+- 静态检查：`flutter analyze` → **No issues found**（0 问题）；`flutter test` → **231/231**（集成测试目录不在单测范围内）。
+- 边界：本条**未**改动 `lib/data/**`、未改 Kotlin、未做 Git 操作、未生成真实签名密钥；
+  **未**改动交付包 `DELIVERY_2026_12_07/` 内任何文件（v6 归档 `EE2F91C5…` 与四份清单保持不变）；
+  模拟器已关闭，截图证据留在 `03_Work/`。
+- 遗留：本机模拟器**没有可写的系统日历账户**，因此「赛程改期 → 系统日历事件被重写」这一段仍未在设备上验证
+  （`integration_test/calendar_lifecycle_native_test.dart` 这类原生用例在本机会因「设备上没有可写的系统日历」而 fail）；
+  PPT 第 6、7 页口径仍保持「尚未接入生产流程」。
+
+
+### D-040 「赛段」→「赛事环节」口径统一、APK 重建与并发审查（2026-12-08 09:3x）
+
+- 授权（问卷四项拍板）：(a) **仅重建 APK，交付包与归档不动**；(b) 真实 keystore **保留在本机**；
+  (c) 口径统一**纳入本轮**、全部改动；(d) 多订阅规则三条**照此执行**（批次 B 前置条件已满足）。
+- 口径统一（D 盘，36 处）：`lib/` **22 处**（`lib/pages/**` 20 处、`lib/domain/calendar.dart` 1 处、
+  `lib/data/demo_data.dart` 1 处）、`test/` **13 处**（均为测试标题）、`integration_test/` **1 处**，
+  全部改为「赛事环节」；复扫 `lib/` `test/` `integration_test/` 剩余「赛段」= **0**。
+  - **一处按语义处理**：`lib/data/demo_data.dart` 的无线电示例译文「赛车在最后一个赛段滑动得很厉害。」
+    对应英文 “The car is sliding a lot in the final sector.”（**赛道分段**），故改为「赛车在最后一个分段滑动得很厉害。」，
+    **不**改为「赛事环节」，以免与赛事语义混淆。
+  - **PPT 侧无需改动**：`ApexRadio_Readability_Optimized_V1.pptx` 内部 slide XML 实测「赛段」**0 处**、
+    「赛事环节」**6 处**，PPT 早已是「赛事环节」；本轮改完 APP 后，**APP 与 PPT 口径已一致**。
+- APK 重建（按拍板「仅重建 APK」执行）：`gradlew :app:assembleDebug "-Pkotlin.incremental=false" --no-daemon --offline`
+  → **BUILD SUCCESSFUL**；产物 `<项目根目录>\build\app\outputs\flutter-apk\app-debug.apk`
+  （与 `outputs\apk\debug\app-debug.apk` 逐字节一致）
+  **254,242,200 B / `8EB4D1E70E88119615B32FF9A1B92C32AEBA09806EE359772989A402C4CA8EDC`**（09:28:55）。
+  该产物同时包含：D-036／D-038 的两轮 Kotlin 修复、本轮口径统一的 Dart 改动、以及并发会话 D-037 的 `lib/pages` 生产接入改动。
+- **并发审查**（对侧边栏会话 D-037／D-039 的逐项核对结论）：
+  1. **无冲突**：D-037 的关键符号在本轮批量替换后**全部健在** —— `main_shell.dart` 的 `scheduleSyncFingerprint`／
+     `syncScheduleForProduction`／`ScheduleSyncOutcome`，`calendar_page.dart` 的 `_checkScheduleChanges`／
+     `calendar-check-schedule`／`autoSyncError`／`_describeSync`，`schedule_page.dart` 的 `calendarService` 透传，
+     `test/calendar_production_wiring_test.dart` 与 `integration_test/calendar_production_wiring_e2e_test.dart` 亦在。
+     本轮批量替换**只用精确字符串定点替换**，未覆盖其任何改动。
+  2. **一处哈希失配（已如实登记，不改写历史）**：D-039 记录的 APK `254,241,556 B / 8D766BB0…`（09:21:49）
+     **已被本轮 09:28 的重建取代**，磁盘现值为 `254,242,200 B / 8EB4D1E7…`。
+     D-039 条目按「历史不改写」原则原样保留，**以本条为准**。
+  3. **复核包副本过期（已修）**：侧边栏 09:26:23 更新了 `patches/pending_calendar_page_production_wiring.md`，
+     而 `REVIEW_2026_12_07_PHASE1/` 内的副本仍是 09:00:49 的旧版；已用 `_rebuild_phase1_v6.py` 重新同步
+     （该复核包本就按 D 盘文档重建，与交付包 `source/` 的快照语义不同）。
+  4. **侧边栏的设备级证据（D-039）**：新增 `integration_test/calendar_production_wiring_e2e_test.dart`，
+     在 Android 16（API 36.1）x86_64 模拟器上跑真实生产路径（真实 `ApexRadioApp` → 真实 `MainShell` →
+     用户在赛程页刷新 → 内容指纹判重 → `syncScheduleForProduction` → 真实 `CalendarService` → 真实 MethodChannel → 真实 AlarmManager），
+     实测 **1/1 通过**，`E2E_SYNC_NOTE=新增 0，变更 3，待核实 0，提醒重排 3`；该文件在本轮磁盘上存在且未被本轮改动。
+     **本会话未复跑该设备测试**，此为侧边栏会话的实测记录。
+  5. **交付包内 APK 仍是旧件**（`254,227,776 B / 6DB8BA87…`）：按拍板「交付包与归档不动」+ D-031 快照语义未追平，
+     故 v6 归档 `EE2F91C5…` 与四份清单保持不变；交付包 `source/test/*.dart` 快照内仍含「赛段」（9 处），属打包时点快照，非缺陷。
+- 边界：未修改 `lib/data` 的**业务逻辑**与数据库表结构（`lib/data/demo_data.dart` 仅改示例译文措辞）；
+  未改 Kotlin（除已授权的 D-036／D-038）；未覆盖任何既有 ZIP／PPTX／PDF；未执行 Git 写操作；未生成真实签名密钥；
+  keystore 按拍板保留在本机（仓库外、已 Git ignore）。
+
+### D-041：Dart 侧过期分支取消已排期闹钟（2026-12-08 09:57–10:04）
+
+- 授权：用户本轮末项授权「修 Dart 侧过期分支不取消已排期闹钟的缺口」，范围限定为**只做 cancel 语义补齐**，
+  **不改 Dart 的 failed/expired 状态映射**。
+- **实测修正了先前登记的定位（按事实登记，不改写历史条目）**：D-038 / D-040 的遗留项称缺口在
+  「批量路径 `scheduleReminders()` 与 `_reconcileReminders()` 的过期分支只更新数据库记录、不调用
+  `gateway.cancelReminders()`（仅 `_reconcileWithIncoming()` 调用）」。实读 `<项目根目录>\lib\data\calendar_service.dart`
+  （1642 行）后确认两点：
+  1. **代码中不存在 `_reconcileWithIncoming()` 这一方法**（该名称出自遗留项描述，不是真实符号）；
+  2. **`_reconcileReminders()`（L1192 起）原本就有** `gateway.cancelReminders([reminderId])`（L1244，
+     带 `CalendarPlatformException` 捕获）——它**不是**缺口。
+  **真正缺 cancel 的是另外两条路径**：批量路径 `scheduleReminders()`（L1007-1023）与
+  `reschedulePendingReminders()`（L1116-1125）。其中 `reschedulePendingReminders()` 风险最高：
+  它取的是 `store.reminders(state: scheduled)`，每条记录在平台上都有一个**已武装**的闹钟，
+  触发时刻已过时若不取消，平台会立即补发一条过期提醒。
+- **修复内容**（`lib/data/calendar_service.dart`，1 个新增方法 + 3 处调用）：
+  1. 新增 `CalendarService._cancelExpiredAlarm(String reminderId, {ReminderRecord? record})`：
+     只在该 id 确有待取消的**已排期**提醒时（`record != null && record.state == ReminderState.scheduled`）
+     才调用 `gateway.cancelReminders([reminderId])`；平台拒绝时捕获 `CalendarPlatformException`，
+     记录仍报 expired，下次同步重试（沿用 `_reconcileReminders()` 的既有语义）。
+  2. 批量 `scheduleReminders()` 过期分支：**先读旧记录、再取消、最后 upsert**——upsert 会把状态改成
+     expired，之后再读就看不到 scheduled，守卫会误判为「无需取消」，故顺序不可颠倒。
+  3. `reschedulePendingReminders()` 过期分支：传入已知的 record 直接取消（该路径的记录按定义即 scheduled）。
+  4. `_reconcileReminders()` 过期分支：改为调用同一共用方法，**语义不变**（原本已有 cancel，仅做去重）。
+- **更正（2026-12-08 11:27–11:38，见 D-042／§9.15）**：上句「平台拒绝时捕获 `CalendarPlatformException`，记录仍报 expired，下次同步重试」**与实现不符**——平台拒绝后记录被写为 `expired`，而取消守卫只对 `scheduled` 状态的记录生效，故下一轮同步**不会自动重试**，闹钟可能继续留在平台上。原文按历史不改写原则保留，**以 D-042 为准**。
+- **未改动（如实说明）**：**Dart 的 failed/expired 状态映射未改**——若触发时刻恰好在 Dart 计算 `now` 之后、
+  平台调用之前越过，平台层会拒绝该请求，而 Dart 侧仍把 `success=false` 映射为 `ReminderState.failed`
+  （而非 `expired`）。这属于用户明确划在本轮之外的语义差异，**仍登记为遗留**。另 `reschedulePendingReminders()` 的过期分支沿用 `record.copyWith(...)`，会保留旧 `scheduleId`，而另两条过期分支写 `scheduleId: null`——本轮按授权只补 cancel 语义，未改该映射；
+- **测试（已实际测试）**：
+  - **新增** `test/calendar_reminder_expiry_cancel_test.dart`（**6 例**）：批量路径已排期→过期会取消；
+    无已排期记录时**不**请求取消；已 failed／已 expired 的记录**不**重复取消；平台拒绝取消时记录仍标记 expired；
+    重排路径过期会取消；未来时间的提醒不被取消而是被重新安排。
+  - **修改** `test/support/fake_calendar_platform.dart`：新增 `failCancelReminders` 失败注入
+    （既有替身只会成功，无法断言异常分支）。
+  - `flutter analyze` → **No issues found!**（22.1s）；`flutter test` → **+237: All tests passed!**
+    （231 → 237，本轮净增 6）。
+  - 日历与提醒专项（文件名含 calendar 或 reminder 的 **10** 个测试文件）实测 **95 例**通过。
+  - Kotlin 单测复跑（本轮未改 Kotlin）：`:app:testDebugUnitTest --rerun` → **16 tests / 0 skipped / 0 failures / 0 errors**
+    （证据 `build/app/test-results/testDebugUnitTest/TEST-dev.apexradio.apex_radio.ReminderRebuildPolicyTest.xml`，10:04:12）。
+- **APK 重建**：`gradlew :app:assembleDebug "-Pkotlin.incremental=false" --no-daemon --offline` → **BUILD SUCCESSFUL**（30s）；
+  产物 `<项目根目录>\build\app\outputs\flutter-apk\app-debug.apk`（与 `outputs\apk\debug\app-debug.apk` 逐字节一致）
+  **254,239,684 B / `D01753C2371C03D5E61B58FE28D693788E7E4816DF8C3B56B7FAE9074F86E779`**（10:02:16）。
+  该产物包含：D-036／D-038 的两轮 Kotlin 修复、D-040 的口径统一、D-037 的 `lib/pages` 生产接入、
+  以及本轮 Dart 过期分支 cancel 补齐。
+  **D-040 记录的 `8EB4D1E7…` 已被本轮取代**（10:02:16）；D-040 条目按「历史不改写」原则原样保留，**以本条为准**。
+- **边界**：未改数据库表结构；未改 Kotlin；未改 `lib/pages/**`；未覆盖任何既有 ZIP／PPTX／PDF；
+  未执行 Git 写操作；未生成真实签名密钥；keystore 按拍板保留在本机；
+  **交付包 `DELIVERY_2026_12_07/` 与 v6 归档未改动**（交付包内 APK 仍是 `6DB8BA87…` 旧件；
+  `source/` 快照按 D-031 语义不追平 D 盘）。
+  实测交付包 `source/` 快照与 D 盘的分叉为 **9 个文件**（`DECISIONS.md`、`PROJECT_STATE.md`、`SESSION_HANDOFF.md`、
+  `docs/API_CONTRACT.md`、`docs/INSTALLATION.md`、`lib/data/calendar_service.dart`、
+  `test/calendar_reminder_ownership_test.dart`、`test/calendar_schedule_resync_test.dart`、`test/calendar_service_test.dart`），
+  其中 3 个 test 文件的差异**仅为**「赛段」→「赛事环节」的测试标题改动。
+
+### D-042：过期分支 cancel 语义复核修正（2026-12-08 11:27–11:38）
+
+- 起因：上一轮（D-041／阶段报告 §9.14／终审报告 §8.9）交付后复核，发现三处需要更正的问题。本条为**更正登记**，**不改写 D-041 原文**，只在其后追加更正说明。
+- **更正一（表述与实现不符，最重要）**：D-041 与 §9.14／§8.9 均写「平台拒绝时捕获 `CalendarPlatformException`，记录仍报 expired，下次同步重试」。实读代码确认该表述**不成立**：
+  1. 平台拒绝后，记录仍被 upsert 为 `expired`；
+  2. 三条过期路径的取消守卫都只对 `state == scheduled` 的记录发起取消（`_cancelExpiredAlarm` 首行即判 `state != scheduled` 直接返回），`expired` 记录在下一轮同步**不会**再进入取消分支；
+  3. 因此正确结论是：**平台拒绝后不会自动重试，闹钟可能继续留在平台上**（Android 对过去时刻的闹钟会立即补发一条过期提醒）。
+  已把 `lib/data/calendar_service.dart` 的注释改为如实表述，并**新增第 7 例单测**把该行为钉住（`test/calendar_reminder_expiry_cancel_test.dart`：「平台拒绝取消后后续同步不会再次尝试取消」）。
+  边界说明：**失败的仍然是 cancel 语义，不是状态映射**——状态映射（平台拒绝 → Dart 记 `failed` 而非 `expired`）本轮按授权未改；「拒绝后自动重试」需要改状态映射或引入单独的待取消标记，属另议事项，本轮**未**实施，已在验收标准与终审报告登记为已知限制。
+- **更正二（错别字）**：`PHASE1_ACCEPTANCE_CRITERIA.md`、`docs/API_CONTRACT.md`、终审报告 §8.5 共 4 处「闹钣」改为「闹钟」。
+- **更正三（占位时间）**：D-041／§9.14／§8.9 标题与验收标准中的「10:0x」占位时间改为实测时刻（第十轮工作区间 2026-12-08 09:57–10:04）。
+- **本轮实测（已实际测试）**：
+  - `flutter analyze` → **No issues found! (ran in 12.1s)**（11:35:22–11:35:38）；
+  - `flutter test` → **00:09 +238: All tests passed!**（11:35:38–11:35:57；第十轮为 237，本轮因新增第 7 例净增 1）；
+  - 日历与提醒专项（`test/` 下文件名含 calendar 或 reminder 的 **10** 个测试文件）实测 **96 例**通过（第十轮为 95）；
+  - Kotlin 纯 JVM 单测复跑：**16 tests / 0 skipped / 0 failures / 0 errors**（11:31:38；证据 `build/app/test-results/testDebugUnitTest/TEST-dev.apexradio.apex_radio.ReminderRebuildPolicyTest.xml`）。
+- **APK 重建**：`gradlew :app:assembleDebug "-Pkotlin.incremental=false" --no-daemon --offline` → BUILD SUCCESSFUL；产物 `build/app/outputs/flutter-apk/app-debug.apk`（与 `outputs/apk/debug/app-debug.apk` 逐字节一致）**254,239,359 B / `C0161FE3141EE24364487C9E1C91790327504D0D7C24DD389A7B82091EBE3FDF`**（11:37:42）。**D-041 记录的 `D01753C2…` 已被本轮取代**（注释改动使产物哈希变化），D-041 条目按历史不改写原则原样保留，**以本条为准**。
+- **本轮实际修改的文件**：`lib/data/calendar_service.dart`（**仅注释**，60,465 → 60,619 B / `EA4BE26F87473606BF5479E65902E959D55D8F927840225ADC24C0E20EF7F5FE`）、`test/calendar_reminder_expiry_cancel_test.dart`（新增第 7 例，6,966 B / `697D2639C1753EF999E327636ED116843340DB377DB4C8B860274747F9863714`）、本决策日志与四份文档。
+- **边界**：未改业务逻辑与状态映射；未改数据库表结构；未改 Kotlin；未改 `lib/pages/**`；未覆盖任何既有 ZIP／PPTX／PDF；未执行 Git 写操作；未生成真实签名密钥；**交付包 `DELIVERY_2026_12_07/` 与 v6 归档仍未改动**（交付包内 APK 仍为 `6DB8BA87…` 旧件；`source/` 快照按 D-031 语义不追平 D 盘）。
+### D-043：PPT 侧口径同步（赛程变更后的提醒重排已接入生产流程）与 v7 归档（2026-12-08）
+
+- 起因：用户核查 PPT 后指出「ppt 呢，内容形式是否更新修复了」。实测确认 **PPT 形式早已修好**（`_geocheck.py` → `TOTAL ISSUES: 0`；8 页共 250 个可编辑文本框 / 120 形状 / 23 图片对象，1920×1080，PPTX 完全可编辑；PDF 逐页 PNG 与交付副本 8/8 哈希相同），但**内容仍是 2026-12-07 22:31 的第五轮状态**，存在 3 处被 D-037／D-039 推翻的实质失准。
+- **用户拍板（ask_user）**：① PPT 本轮**只修口径并重导出 PDF／PNG**，数字保持 **217／75**，顺带把 P6「Kotlin 原生模块文件（5 个）」改为 6 个；② 交付包与归档**一并刷新并另存 v7 归档**，v6 原样保留。
+- **改动落在生成脚本上**（未直接编辑 PPTX，保证可复现）：
+  - `Readability_Optimized_V1/build_scripts/pages_r3.py`：P6「Kotlin 原生模块文件（5 个）」→（6 个），`files` 列表新增 `ReminderRebuildPolicy.kt`（D-036 的纯决策层，目录现有 6 个 .kt）；P6 工程边界通栏改为「赛程差异比对、日历更新与提醒触发时间重算已接入赛程页与启动流程，模拟器端到端验证通过；开机恢复是独立路径。」
+  - `Readability_Optimized_V1/build_scripts/pages_r4.py`：P7「当前限制」第三张卡正文改为「已接入赛程页与启动流程并通过端到端验证；取消被平台拒绝时闹钟可能残留」
+  - `Readability_Optimized_V1/build_scripts/build_ro.py`：`NOTES_FIX[6]`／`NOTES_FIX[7]` 共 6 处备注定点替换。
+- **一处如实登记（重要）**：上一版 `NOTES_FIX[6]` 中「- 「赛程变更后的提醒重排尚未接入生产流程」要主动说，不要等老师问。」这条替换串**漏了基线里的粗体标记 `**`**（基线原文为 `- **「赛程变更后的提醒重排尚未接入生产流程」要主动说**，不要等老师问。`），导致 `str.replace` **静默失效**、备注一直保留着被推翻的说法且**无任何报错**。本轮改为可命中的串，并补做**替换命中断言**：逐条检查 `NOTES_FIX` 的 old 串是否真在 `PPT_FINAL_SPEECH.md` 中出现（实测 6 处告警全部是链式替换的前序产物，其余全部命中）。
+- **本轮实测（已实际测试）**：
+  - 重建 PPTX → **13,097,182 B / `48F128328EB121706515DF70748ACAC9CE42F0D5C23C68A27F117AA46DA28327`**（251 个文本对象，较上一版 +1）。
+  - PowerPoint COM 重导出 PDF → **4,483,359 B / `A5AB71097B069FCE9F97261576805E9ADBE817A11B55CCAECD1CD52EE4B9404C`**；8 页 PNG 1920×1080；`_geocheck.py` → **TOTAL ISSUES: 0**；预览图 9 张、对比图 9 张已重新生成。
+  - **逐页等价性**：8 页 PNG 中仅 **P06／P07** 变化，其余 6 页（P01–P05、P08）与上一版**逐字节完全相同**（SHA-256 比对 6/6 一致）。
+  - 回读新 PPTX 的 `slide6/7.xml` 与 `notesSlide6/7.xml` 文本层：3 处页面改动 + 6 处备注改动**全部到位**；P7 数据卡保持 217／75。
+  - 交付包有效清单 **42 条 / PPT 目录有效清单 77 条**，各 **0 不一致、0 孤儿文件**；**v7 归档 43 条目、`testzip()` 通过、包内清单 42/42 自校验、与交付目录逐文件零差异**；**v6 哈希未变**（`EE2F91C5…`）。
+- **P7 第三张卡的残余限制如实写明**：正文含「取消被平台拒绝时闹钟可能残留」，对应 D-042 更正后的已知限制（平台拒绝取消后记录被写为 `expired`，取消守卫只对 `scheduled` 生效，故不会自动重试）。该子句是在原授权「改为已接入口径」范围内为避免与「当前限制」小节自相矛盾而补充，登记在此以便复核。
+- **边界**：未改 D 盘任何 Dart／Kotlin 代码；未重建 APK；未改交付包 `source/` 与 `apk/`（按 D-031 快照语义，P7 数据卡保持 217／75，交付包内部仍自洽）；未覆盖 v1～v6 任一归档；未改写 `Static_Version_V2_1/` 备注基线；未执行 Git 写操作；未生成真实签名密钥。
+- **决策日志**：本条。
+
+### D-044：订阅重复添加防护、订阅结果反馈与已结束赛事拦截（2026-12-08 13:40-14:40）
+
+- **起因（用户原话）**：「用户在把整个赛季加入日历后要做一下预防，现在的app及时全部赛季加入日历了仍然可以重复多次去添加而且添加没有任何反馈和提示，根本不知道是否真的加入了日历，而且大奖赛都结束还要加入日历干啥」。拆成三个缺陷：① 同一范围可重复添加、无防护；② 添加后没有任何反馈，不知道是否真的写入；③ 已结束的赛事仍可加入日历。
+- **授权**：本轮会话中 `<项目根目录>\lib\pages/**` 的 deny 规则已被解除（用户批准），并明确授权修改核心日历业务逻辑 `lib/data/calendar_service.dart`。用户同时拍板本轮四项：P7 残余子句保留、交付包**现在追平** source/ 与 APK、出真机验证清单、`build_ro.py` **现在加**命中断言。
+- **改动一：服务层（`lib/data/calendar_service.dart`）**
+  - `SubscriptionOutcome` 新增 4 个字段：`wasExisting`、`skippedPastTitles`、`failedCalendarTitles`、`failedReminderTitles`。
+  - 新增异常 `SubscriptionScopeFinishedException`（含 `scopeLabel` / `skippedTitles`），toString 为「所选范围的赛事环节都已开始或已结束，无需订阅。」
+  - `subscribe()`：**在 `upsertSubscription` 之前**构建 snapshots 并按 `_now()` 过滤已开始的环节；全空则抛 `SubscriptionScopeFinishedException`，**不留空订阅记录**。
+  - `_scopeSnapshots()` 改为返回 record `({List<SessionSnapshot> kept, List<SessionSnapshot> skipped})`。
+  - `_outcomeMessage()` 改为用户口径，并**补上 `calendar.failed` / `reminders.failed` 的计数与赛事环节名**（原实现完全没有汇报 failed，全失败时看起来像成功）。
+  - 新增公开 API：`activeSubscriptionIds({required String season})`、`subscriptionIdFor({scope, season, race, session})`、静态 `_scopeLabel(scope, race, session)`。
+  - `wasExisting` 语义：`existing != null && existing.cancelledAtMillis == null`（**已取消的不算已有订阅**）。
+- **改动二：页面层（`lib/pages/calendar_subscribe_sheet.dart`、`lib/pages/calendar_page.dart`）**
+  - 订阅面板新增 `_activeSubscriptionIds` 状态 + `_loadActiveSubscriptions()` + `_isSubscribed()` + `_scopeTile()`；`_buildScope()` 改用 `_scopeTile`，**已订阅范围显示「已订阅」徽标、不可点**，副标题「已订阅：如需修改请到「管理订阅」页。」；`_ChoiceTile` 的 `onTap` 改为可空 + 新增 `badge` 字段 + 锁定图标。
+  - `calendar_page.dart` 的 `_openFlow` 增加 `SubscriptionScopeFinishedException` 分支；新增 `_showSubscribeResult()`（弹「订阅结果」对话框，明说系统日历写入数／新增更新／跳过／冲突／失败点名、本地提醒安排数／过期数／失败点名、已跳过已开始或已结束的环节数，按钮「知道了」+「管理订阅」）与 `_showFinishedScopeDialog()`（「无需订阅」对话框）。
+- **拦截位置的设计决定（重要）**：重复订阅的拦截放在「**服务层提供判定 + 页面层执行阻断**」，`subscribe()` 本身**保持幂等/可重试**——既有 3 个用例依赖「失败项可重试」「权限恢复后可再次写入」。因此**未采用服务层硬抛异常**，以免打断既有恢复链路；服务层抛异常的只有「范围全部已结束」这一种全新语义。
+- **已结束赛事的处理口径**：`syncSchedule` 走 `buildSnapshots`，**不受影响**；「过期提醒」路径仍由赛程同步与开机重排产生，本轮过滤只作用于**订阅入口**。
+- **测试（已实际测试）**
+  - 新增 `test/calendar_subscription_guard_test.dart`（**7 例**）：已订阅编号可查、再次订阅标记为更新、取消后不再算已订阅、已开始的环节不写入日历也不排提醒、全范围已结束拒绝订阅且不留空订阅、已结束单场赛事被拒、日历写入失败点名失败环节。
+  - 既有 `test/calendar_service_test.dart` 的「已过期赛事不会再次提醒」**按新口径改写**：改为 expect 抛 `SubscriptionScopeFinishedException` + `platform.scheduled` 为空 + `store.reminders()` 为空，并在注释中说明「过期提醒」路径仍由赛程同步与开机重排产生（**保留其保护意图，不删用例**）。
+  - `flutter analyze` → **No issues found!**（11.6s）；`flutter test` → **00:08 +245: All tests passed!**（238 → 245，净增 7）。
+  - 日历与提醒专项（`test/` 下文件名含 calendar 或 reminder 的 **11** 个文件）→ **103 例**通过。
+- **APK 重建**：`gradlew :app:assembleDebug "-Pkotlin.incremental=false" --no-daemon --offline` → BUILD SUCCESSFUL（31s）；产物 **254,250,828 B / `3214F002ECD88DFDCBF093F3B0C3039FF5586FB9E4C3854AC5BA66DF6440AE02`**（2026-12-08 14:36:33），**已含本轮新代码**。
+- **集成用例口径的查实（本轮实测核对，重要）**：`integration_test/` 现为 **5 个文件共 10 条用例**（calendar_lifecycle_native 3、calendar_native 3、calendar_production_wiring_e2e 1、reminder_fired_native 1、reminder_native 2）。逐条核对设备执行记录后：
+  - 上一轮记录「API 36 执行 8 条 + API 25 复跑 2 条」**指的是当时那 8 条**（calendar_native 3 + calendar_lifecycle_native 3 + reminder_native 2），其中 API 25 因**无可写日历账户**只复跑了 2 条；
+  - 另有 **reminder_fired_native 1 条**在 Android 16（API 36）模拟器上实跑（`REVIEW_2026_12_07/REMINDER_FIRED_CARD_2026_12_07.md` 第 5 节，连续 5 次结果一致，状态 `scheduled → fired`、重复回报幂等）；
+  - 另有 **calendar_production_wiring_e2e 1 条**由 D-039 在 Android 16（API 36.1）模拟器跑通（1/1 通过，`E2E_SYNC_NOTE=新增 0，变更 3，待核实 0，提醒重排 3`）。
+  - 故当前可证口径为：**用例 10 条、累计执行 12 次（API 36 执行 10 条 + API 25 复跑 2 条）**，**全部在模拟器执行，无任何一条在物理真机上跑过**；且 `reminder_native_test.dart` 第二条在 2026-12-08 补强断言后**未在设备上复跑**（D-036 记录）。PPT P7 与交付文档按此口径书写，不沿用旧的「8 条 / 10 次」。
+- **PPT 侧（本轮）**
+  - `build_ro.py` 新增 **NOTES_FIX 命中断言**：逐条校验 old 串是否真命中基线备注（**区分链式替换**——链式产物由前序 new 生成，同样计入命中），未命中即 `sys.exit(2)` 中止构建；另加**陈旧措辞守卫**（第 6／7 页不得再出现「尚未接入生产流程」）与 `old == new` 无效替换检测。写入路径改为复用**已校验的** `prepared` 文本，保证「校验过的」与「写进 PPT 的」是同一份。
+  - **负向验证已实跑**：故意把一条 old 串改成不存在的串 → 构建以退出码 1 中止并打印「NOTES_FIX 命中校验失败，构建中止。」；改回后构建正常通过。
+  - `pages_r4.py` P7 数据卡由 217／75／0／8-10 改为 **245／103／0／10-12**，测试验证清单同步改为「集成用例 10 条、累计执行 12 次」「Android 16（API 36）执行 10 条」等；`NOTES_FIX[7]` 的计数替换由 217／75 改为 245／103。
+  - 重建产物：PPTX **13,097,355 B / `3ED704E7A5A080CB0525FD0E0ECDE017479373A0EF0956C85CCE4F39DBDF467D`**；PDF **4,484,111 B / `84C583DD7DB25B22000B3D351AB2813EE67CA490BD4991B6A7E881D98939FBB4`**；`_geocheck.py` → **TOTAL ISSUES: 0**；8 页 PNG 与预览图／对比图已重新生成。
+  - **逐页等价性**：与上一版（v7 对应件）91 个 OOXML 条目中 **89 个逐字节一致**，唯一差异为 `ppt/slides/slide7.xml` 与 `ppt/notesSlides/notesSlide7.xml`——**只有第 7 页变化**。
+- **交付包（本轮追平）**：`source/` 快照刷新（含本轮新代码、新测试、新文档与新 DECISIONS）、`apk/` 换入新 APK `3214F002…`、PPT 副本同步为上述新件、两份文档改「第八轮」、两份清单重算，并**另打** `ApexRadio_DELIVERY_2026_12_07_v8.zip`（v1～v7 一律不覆盖）。详见 `PHASE1_BASELINE_FIX_REPORT.md` §9.17。
+- **边界**：未改数据库表结构；未改 Kotlin；未做 Git 写操作；未生成真实签名密钥；未覆盖原始 PPTX／V2.1 基准／v1～v7 任一归档；`Static_Version_V2_1/PPT_FINAL_SPEECH.md` 基线未改写；**物理真机仍未验证**（本轮出清单，由用户在自己的手机上逐条执行）。
+- **决策日志**：本条。
+
+### D-045：补齐巴林赛道轮廓资产与 2027 赛季巴林站点位映射（2026-12-08 21:55-22:40）
+
+- **起因**：实机发现切到「下赛季」后，首页大奖赛周末卡片与赛程页分站卡片的赛道轮廓位置显示「赛道轮廓暂不可用」占位文案。
+- **根因（两层）**：
+  1. **资产缺失**：`assets/circuits/` 只有 23 个赛道 json，没有 `bahrain.json`；
+  2. **映射缺失**：`lib/data/f1official/official_circuit_map.dart` 的 `officialCircuitId('bahrain', {track})` 在 track 不含 `kuala lumpur` 时返回**空串**（2027 赛季在巴林举办，与 2026 赛季改在雪邦举办的特殊分支混在一起，无法区分）。
+  → `CircuitOutline._load()` 先查 `circuitFactsFor(circuitId)`，查不到直接返回空列表，于是落到占位文案。
+- **改动落在四处**：
+  - `assets/circuits/bahrain.json`：**新增**，与上游 `bacinger/f1-circuits` 仓库 commit `fda4a2f74728fa033c81ba8d3b628966a4a095d2` 的 `circuits/bh-2002.geojson` **逐字节一致**（2,918 B / SHA-256 `6BAC0F8F1F870FAEDB0CDA06F04F6DE3E98445D5B27F32C351BDDDAE105C3864`）。**口径已抽样验证**：同目录既有的 `sepang.json` 与上游 `my-1999.geojson` 同样逐字节一致（3,174 B、哈希相同），且 `sources.json` 登记的 sha256 就是上游原文件字节的 sha256，故巴林条目照同一口径登记。
+  - `assets/circuits/sources.json`：**新增** `bahrain` 条目（source URL 与 sha256 与既有条目同格式），既有 23 条一字未改。
+  - `lib/data/f1official/official_circuit_map.dart`：bahrain 分支改为 track 含 `kuala lumpur` 仍返回 `sepang`，**否则返回 `bahrain`**（2026 赛季的雪邦特例不回归）。
+  - `lib/data/circuit_catalog.dart`：**新增** `'bahrain'` 赛道事实（lengthKm 5.412 / laps 57 / raceDistanceKm 308.238 / officialUrl `/en/racing/2027/bahrain`），并在注释里登记取值口径。
+  - `lib/data/circuit_images.dart`：**新增** `'bahrain'` → 2027 赛季 Sakhir 细图 URL（`HEAD` 实测 **200**）。
+- **数值口径（重要，不得含糊）**：2027 赛季官方页的 `scheduledLapCount` 与 `scheduledDistance` 均为 **null**（2026-12-08 实读 `www.formula1.com/en/racing/2027/bahrain` 的页面 JSON），即官方**尚未公布** 2027 巴林站的圈数与正赛距离；因此「57 圈 / 308.238 km / 5.412 km」取自**最近一次在该赛道举行的比赛**——2025 巴林大奖赛官方页的同名字段（同站、同赛道、同一布局，`startSeason` 2011），并在代码注释中写明这一例外。**没有用长度 × 圈数推算**，与该表「正赛距离逐字照抄官方页、故意不做乘法」的口径一致。
+- **测试（已实际测试）**：`test/official_circuit_map_test.dart` **新增 7 例**（bahrain→bahrain、kuala lumpur→sepang、无 track 时的默认、已知 slug 不受 track 影响、未知 slug 仍返回空串、目录事实与轮廓路径、轮廓资产可被解析且是一条足够长的 LineString）；`test/circuit_outline_test.dart` **新增 1 例**（bahrain 渲染真实轮廓，不再出现占位文案）。
+- **实测结果**：`dart analyze lib test` → **No issues found!**；`flutter test` → **00:13 +322: All tests passed!**（314 → 322，净增 8，用例数只增不减）。
+- **APK**：`gradlew :app:assembleDebug "-Pkotlin.incremental=false" --no-daemon --offline` → BUILD SUCCESSFUL（41s）；产物 **254,372,305 B / `E04DB1E7DF9CCA45C63D270E597DA49E0FEB7D2F45BC2FB775909E7E5C01A4CA`**；已安装到 `emulator-5554`（Pixel_10 / API 36）。
+- **实机验证**：首页大奖赛周末卡片的语义标签为「真实赛道轮廓，非官方示意图 / 第1站 巴林大奖赛」；赛程页「下赛季」列表第 1 站巴林显示真实轮廓，占位文案在该站消失。
+- **同时发现并如实登记（不在本轮修复范围）**：`_circuitIdsBySlug` 的键是**应用内部赛道 id**（albert_park / shanghai / suzuka …），而官方源传入的是**赛事页路径 slug**（australia / japan / china …），两者只有 `miami`、`monaco` 与本轮修好的 `bahrain` 三个 slug 恰好同名。实机滚动 2027 全季实测：仅第 1 站（巴林）、第 6 站（迈阿密）与第 8 站（蒙纳哥）显示真实轮廓，其余 21 站显示占位文案。**2026 赛季不受影响**（Jolpica 源直接给出应用内部 id）。按本轮授权边界「只修巴林，其它未登记赛道只在报告中列出」，此处仅登记，不扩大改动范围。
+- **边界**：未改数据库表结构；未改 Kotlin；未改业务逻辑；未删除或改写既有 23 个赛道文件与 `sources.json` 既有条目；未执行 Git 写操作；未生成真实签名密钥；未覆盖任何既有交付物。
+- **决策日志**：本条。

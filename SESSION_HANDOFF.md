@@ -17,7 +17,7 @@
 
 ## 工程与 Git
 
-- 工程：`D:\ApexRadio`。
+- 工程：`<项目根目录>`。
 - 分支：`main`，尚无提交；未执行提交、推送或历史重写。
 - 正式 Flutter 文件、验证证据和项目文档当前均未跟踪；不得覆盖其他 Agent 的未提交工作。
 - 应用标识 `dev.apexradio.apex_radio` 仅为开发占位，显示名为 `Apex Radio`。
@@ -69,14 +69,14 @@
 
 ## 自动化与交付
 
-- `flutter analyze`：No issues found（2026-12-07 实跑，71.4s）。
-- `flutter test`：**217／217** 通过，其中日历与提醒专项 **75** 项。
+- `flutter analyze`：No issues found（**2026-12-08 13:5x 实跑，11.6 s**；此前 2026-12-07 实跑 71.4 s）。
+- `flutter test`：**245／245** 通过，其中日历与提醒专项 **103** 项（**2026-12-08 13:5x 实跑**；此前记录的 217／217、75 项为更早时点值）。
 - **构建命令（2026-12-07 21:49 再次更正）**：旧版本写「本机 `flutter build apk --debug` 必然失败」，该结论已被**干净克隆**对照实测证伪——干净克隆中 `flutter build apk --debug`（exit 0，89.1 s）与 `flutter build apk --release`（exit 0，225.6 s）**都成功**，Release 产物签名指纹 `ca465bd0…` 与 `docs/INSTALLATION.md` §5.4 记录值一致。真实原因是工作副本 `build/` 的陈旧构建状态（3.75 GB，仅清 `build\<模块>\kotlin` 无效）。绕开顺序：干净工作树 → 移走整个 `build/` → 兜底 `cd android && gradlew.bat assembleDebug '-Pkotlin.incremental=false' --no-daemon`（`-P` 参数必须加引号）。
 - 最终流式安装异常耗时后取消；`adb install --no-streaming -r` 返回 Success。
 - 当前 APK（构建产物）：`build/app/outputs/flutter-apk/app-debug.apk`。
-- 字节：254,227,776（APP-01 修复轮重建）。
-- SHA-256：`6DB8BA870CB0C5D0ED1CF3E187D80EE110E7CEE59F4BE83F375A07978426DBDE`。
-- 交付副本 `DELIVERY_2026_12_07\apk\ApexRadio-0.1.0-p0-1-debug.apk` 与构建产物逐字节一致（2026-12-07 22:00 复核实测 254,227,776 字节 / `6DB8BA87…`）。
+- 字节：**254,250,828**（**2026-12-08 14:36 按第十三轮源码重建**）。
+- SHA-256：**`3214F002ECD88DFDCBF093F3B0C3039FF5586FB9E4C3854AC5BA66DF6440AE02`**（此前记录的 254,227,776 / `6DB8BA87…` 为 APP-01 修复轮旧值）。
+- 交付副本 `DELIVERY_2026_12_07\apk\ApexRadio-0.1.0-p0-1-debug.apk` 与构建产物**逐字节一致**（**第十三轮已追平**，见 v8 归档）。
 - **该构建产物已于 2026-12-07 21:43 被并发会话重建为 219,133,643 字节**：只带 x86_64 `libflutter.so`，缺 `lib/arm64-v8a/libflutter.so` 与 `lib/armeabi-v7a/libflutter.so`，ARM 真机无法启动，**不可对外交付**。
 - `deliverables/` 目录已随交付清理，其中历史 APK 不再存在于磁盘，仅保留体积记录供追溯。
 - Gemini ZIP 未修改：`ApexRadio-Gemini-Handoff.zip`，SHA-256 `b1f443cb85b8b5785e897e3dc6a86593b4b2dc8a78ccc8427ed21b829665da01`；它是历年模块前的历史快照，不是项目资料的唯一存储位置。
@@ -95,12 +95,12 @@
 
 ```bash
 cd /d/ApexRadio
-export PUB_CACHE="D:\ApexRadio\.tooling\pub-cache"
-export GRADLE_USER_HOME="D:\ApexRadio\.tooling\gradle-home"
+export PUB_CACHE="<项目根目录>\.tooling\pub-cache"
+export GRADLE_USER_HOME="<项目根目录>\.tooling\gradle-home"
 export JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"
-export ANDROID_HOME="C:\Users\Lenovo\AppData\Local\Android\Sdk"
+export ANDROID_HOME="%LOCALAPPDATA%\Android\Sdk"
 export ANDROID_SDK_ROOT="$ANDROID_HOME"
-export PATH="D:\ApexRadio\.tooling\sdk\flutter\bin:$PATH"
+export PATH="<项目根目录>\.tooling\sdk\flutter\bin:$PATH"
 flutter analyze
 env 'PROGRAMFILES(X86)=C:\Program Files (x86)' flutter test -j 1 --timeout=30s
 # Debug APK：干净工作树里 flutter build apk --debug 可直接成功；工作副本 build/ 陈旧时用 Gradle 直连构建（见下方说明）

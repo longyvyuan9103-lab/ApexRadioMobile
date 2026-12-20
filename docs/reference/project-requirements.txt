@@ -34,7 +34,7 @@
 
 在：
 
-`D:\ApexRadio\docs\research`
+`<项目根目录>\docs\research`
 
 建立技术研究目录。
 

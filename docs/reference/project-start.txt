@@ -13,11 +13,11 @@
 
 候选目录：
 
-`D:\ApexRadio\.kimi-code\candidates\apex-radio-v1.1.2-five-party`
+`<项目根目录>\.kimi-code\candidates\apex-radio-v1.1.2-five-party`
 
 新版本目录：
 
-`D:\ApexRadio\.kimi-code\candidates\apex-radio-v1.1.3-five-party`
+`<项目根目录>\.kimi-code\candidates\apex-radio-v1.1.3-five-party`
 
 不得覆盖 V1.1.1 和 V1.1.2。
 
@@ -149,11 +149,11 @@ GPT 是独立审查者，而不是每个任务的审批者。
 
 例如：
 
-`D:\ApexRadio-codex-task\`
+`<项目根目录>-codex-task\`
 
 但必须满足：
 
-- 与 `D:\ApexRadio` 的 Git 仓库关联。
+- 与 `<项目根目录>` 的 Git 仓库关联。
 - 使用授权的独立分支。
 - 不得成为另一个独立正式工程。
 - 不得未经授权合并、推送或修改 Git 历史。
@@ -187,7 +187,7 @@ GPT 是独立审查者，而不是每个任务的审批者。
 
 V1.1.3 完成自审并通过基础校验后：
 
-1. 重新检查 `D:\ApexRadio` 当前状态。
+1. 重新检查 `<项目根目录>` 当前状态。
 2. 确认根目录不存在需要保留的旧版 `AGENTS.md`。
 3. 确认 `.kimi-code\skills` 当前状态。
 4. 将 V1.1.3 的 AGENTS 和 Skills 安装到正式工程。
@@ -203,7 +203,7 @@ V1.1.3 完成自审并通过基础校验后：
 
 正式工程目录：
 
-`D:\ApexRadio`
+`<项目根目录>`
 
 目前已知：
 
@@ -247,7 +247,7 @@ git status --short --branch
 
 在确认目录状态后，在：
 
-`D:\ApexRadio`
+`<项目根目录>`
 
 建立正式 Flutter 工程。
 

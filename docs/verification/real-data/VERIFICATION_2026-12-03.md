@@ -5,7 +5,7 @@
 
 ## 1. 最终自动化与构建
 
-在 `D:\ApexRadio` 使用项目 Flutter SDK 和项目缓存执行：
+在 `<项目根目录>` 使用项目 Flutter SDK 和项目缓存执行：
 
 ```bash
 dart format lib test

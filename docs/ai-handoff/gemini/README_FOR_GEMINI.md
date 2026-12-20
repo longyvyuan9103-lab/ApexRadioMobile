@@ -1,7 +1,7 @@
 # Apex Radio — Gemini 交接资料包
 
 制作日期：2026-12-03  
-对应工程：`D:\ApexRadio`  
+对应工程：`<项目根目录>`  
 应用版本：`0.1.0+1`  
 Git 基线：`main`，`No commits yet on main`；本资料包没有可对应的 Git Commit。
 

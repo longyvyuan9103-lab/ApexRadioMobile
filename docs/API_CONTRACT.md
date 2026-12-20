@@ -1,11 +1,11 @@
 # Apex Radio API、展示与本地导入契约
 
-状态：DRAFT v0.6，未冻结  
-更新日期：2026-12-03
+状态：DRAFT v0.7，未冻结  
+更新日期：2026-12-07
 
 ## 1. 范围
 
-本文件定义当前 Jolpica、OpenF1、F1DB 历年只读查询、Formula 1 新闻与远程媒体、Domain 边界、设备端新闻翻译、双时区、缓存和本地视频导入语义。它不是 App 可写数据库契约，也不覆盖实时遥测、天气、视频播放、音频提取或 Sherpa-ONNX。冻结及后续不兼容变更必须按项目契约变更流程单独授权。
+本文件定义当前 Jolpica、OpenF1、F1DB 历年只读查询、Formula 1 新闻与远程媒体、Domain 边界、设备端新闻翻译、双时区、缓存、本地视频导入语义和本地提醒平台通道语义。它不是 App 可写数据库契约，也不覆盖实时遥测、天气、视频播放、音频提取或 Sherpa-ONNX。冻结及后续不兼容变更必须按项目契约变更流程单独授权。
 
 ## 2. 外部数据源
 
@@ -140,9 +140,32 @@
 - 取消保留列表，重复来源替换，失败不添加；当前仅内存保存。
 - “已选择 · 等待音频处理”不表示播放、解码、音频提取、ASR 或翻译完成。
 
-## 7. 当前验证证据
+## 7. 本地提醒平台通道契约
 
-- 最新静态分析无问题，110／110 自动化测试通过；正式 `lib/main.dart` Debug 构建成功。固定车手列的窄屏 Widget 测试验证横向滑动前后车手横坐标不变、车队列明显移动。
+平台通道名称固定，Dart 与原生两侧必须一致：
+
+| 通道 | 方向 | 方法 |
+|---|---|---|
+| `dev.apexradio.apex_radio/calendar` | Dart → 原生 | `listCalendars`、`createEvents`、`updateEvents`、`deleteEvents`、`readEvents`、`findEventByUri` |
+| `dev.apexradio.apex_radio/permissions` | Dart → 原生 | `checkPermissions`、`requestCalendarPermission`、`requestNotificationPermission`、`requestExactAlarmPermission`、`canScheduleExactAlarms`、`openAppSettings` |
+| `dev.apexradio.apex_radio/reminders` | Dart → 原生 | `scheduleReminders`、`cancelReminders` |
+| `dev.apexradio.apex_radio/reminders` | 原生 → Dart | `onReminderFired` |
+
+本地导入通道 `dev.apexradio.apex_radio/f1db_poc` 不属于本文范围。
+
+- `onReminderFired` 的参数为 `{"reminderId": "<提醒 id>"}`。原生侧在 `NotificationManager.notify(...)` 之后调用；通知 id 仍是 `reminderId.hashCode()`，同 id 覆盖不重复通知的既有语义不变。
+- 原生侧回报是尽力而为：回报失败只写日志，不得让通知本身失败，也不得让原生侧抛出异常。
+- Dart 侧由 `CalendarService.markReminderFired(reminderId)` 处理：仅当记录存在且 `state == scheduled` 时写为 `fired`，同时写入 `lastAttemptMillis`、`updatedAtMillis` 和 `lastResult`；记录不存在或已处于 `fired`／`cancelled`／`expired`／`failed` 时不产生任何写入，重复回报幂等。
+- 该转换对应 `docs/delivery/phase1-remediation-2026-12-07/REMINDER_SELF_HEALING_DESIGN.md` 第 4.2 节状态机中的 `scheduled ──触发──> fired`；`fired` 记录不再被 `reschedulePendingReminders()` 当作过期项改写。
+- 边界：回报依赖 Flutter 引擎存活。引擎未运行时回报被丢弃，记录保持 `scheduled`；该缺口属于自愈设计范围，本轮不实现。
+
+## 8. 当前验证证据
+
+- 最新静态分析无问题，**343／343** 自动化测试通过（**2026-12-09 实跑**），其中日历与提醒专项（**2026-12-09 按 `test/` 下 11 个 `calendar_*.dart` 测试文件实测**）**103 项**、订阅与权限专项（**2026-12-09 按 `test/` 下 3 个 `subscribe_*.dart` 测试文件实测**）**16 项**（两项均含在 343 之内，不重复相加；此前记录的 96／95／80 项为更早时点值）；正式 `lib/main.dart` Debug 构建成功。固定车手列的窄屏 Widget 测试验证横向滑动前后车手横坐标不变、车队列明显移动。
+- 过期提醒的已排期闹钟会被主动取消：批量排期与重排两条过期分支均调用 `gateway.cancelReminders()`，并新增 7 例单测（`test/calendar_reminder_expiry_cancel_test.dart`）。
+- 已知限制：平台拒绝取消时记录被写为 `expired`，取消守卫只对 `scheduled` 状态的记录生效，因此下一轮同步**不会**自动重试，闹钟可能继续留在平台上；本轮未改状态映射。
+- 提醒触发回报链路有自动化证据：原生 `onReminderFired` 回报后 `reminder` 记录由 `scheduled` 变为 `fired`，同一提醒重复回报只写入一次，已触发的提醒不再被 `reschedulePendingReminders()` 标为 `expired`（`test/calendar_reminder_fired_test.dart`，5 项）。
+- 该链路另有真机证据：在 Android 16（API 36，x86_64 模拟器）上运行 `integration_test/reminder_fired_native_test.dart`，由真实精确闹钟触发广播接收器，记录变为 `fired`；同一提醒再次真实触发时记录未被改写、写入次数不变（连续 4 次运行结果一致）。
 - 历年模块基础证据以 `docs/verification/f1db/ARCHIVE_2026-12-03.md` 为准；本轮双语与固定列的 Android 证据以 `docs/verification/f1db/ARCHIVE_UI_2026-12-03.md` 为准。
 - 其余覆盖 DTO 映射、分阶段成绩、真实官方 HTML 样本、新闻分页去重、逐段翻译及失败恢复、车队当前阵容、23 条赛道参数、图片写真、懒加载、240 阈值、窄屏、缓存和双时区。
 - 真实 ML Kit 已验证输出与失败边界，但通用长句翻译质量仍未通过。历年其他赛段、全库审计、物理真机、现代 Android 多版本、Release、实时赛会状态、天气与重要阶段独立复核不得由上述测试外推。

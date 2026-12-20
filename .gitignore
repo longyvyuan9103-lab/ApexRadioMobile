@@ -83,3 +83,6 @@ app.*.map.json
 *.jks
 *.keystore
 
+
+# Handoff delivery archives (duplicates of tracked markdown)
+/docs/handoff/*.zip

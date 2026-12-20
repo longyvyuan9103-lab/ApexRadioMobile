@@ -5,7 +5,7 @@
 ## 1. 工作区性质
 
 - 当前 Codex 工作区：`E:\Apex Radio`
-- 原始正式工程：`D:\ApexRadio`
+- 原始正式工程：`<项目根目录>`
 - 本次工作从原工程复制到独立工作区后继续，未修改原始正式工程。
 - 工作开始前的源码备份：`E:\Apex Radio\_backups\source-snapshot-2026-12-04`
 

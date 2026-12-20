@@ -35,7 +35,7 @@ Gemini 阅读该资料包后，应当能够理解：
 
 正式工程目录：
 
-D:\ApexRadio
+<项目根目录>
 
 先检查：
 
@@ -74,7 +74,7 @@ D:\ApexRadio
 
 在工程中创建独立目录：
 
-D:\ApexRadio\docs\ai-handoff\gemini\
+<项目根目录>\docs\ai-handoff\gemini\
 
 至少包含以下文件。
 
@@ -413,7 +413,7 @@ docs/ai-handoff/gemini/screenshots/
 
 如果某段源码对理解页面确实必要，可以单独复制经过检查的相关文件，并在资料包中说明用途。
 
-不要直接把整个 D:\ApexRadio 工程打包。
+不要直接把整个 <项目根目录> 工程打包。
 
 不要把 `.git`、构建缓存、依赖缓存和无关文件放入 ZIP。
 
@@ -442,11 +442,11 @@ docs/ai-handoff/gemini/screenshots/
 
 请将完整资料整理到：
 
-D:\ApexRadio\docs\ai-handoff\gemini\
+<项目根目录>\docs\ai-handoff\gemini\
 
 然后在：
 
-D:\ApexRadio\
+<项目根目录>\
 
 下生成压缩包：
 
@@ -482,7 +482,7 @@ ApexRadio-Gemini-Handoff-SHA256.txt
 ## 接下来怎么做
 
 1. 把上面的任务书交给 Kimi Work。
-2. 让它在 `D:\ApexRadio` 中实际检查工程并生成 ZIP。
+2. 让它在 `<项目根目录>` 中实际检查工程并生成 ZIP。
 3. 它完成后，把**交付报告和 ZIP 文件**给我；如果附件额度不方便，可以先把目录清单、各文件内容和 SHA-256 报告贴过来。
 4. 我会先独立检查资料包是否准确、完整，尤其核对品牌决策、页面状态和技术路线。
 

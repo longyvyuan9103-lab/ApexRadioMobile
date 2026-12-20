@@ -9,9 +9,9 @@
 
 | 项目 | 版本 / 路径 |
 |---|---|
-| Flutter SDK | 3.50.0 stable（Dart 3.14.0），位于 `D:\ApexRadio\.tooling\sdk\flutter` |
-| JDK | `D:\jdk21`（Android Gradle Plugin 9.3.1 / Kotlin 2.4.20 需要 JDK 17 以上） |
-| Android SDK | `C:\Users\Lenovo\AppData\Local\Android\Sdk` |
+| Flutter SDK | 3.50.0 stable（Dart 3.14.0），位于 `<项目根目录>\.tooling\sdk\flutter` |
+| JDK | `%JAVA_HOME%`（Android Gradle Plugin 9.3.1 / Kotlin 2.4.20 需要 JDK 17 以上） |
+| Android SDK | `%LOCALAPPDATA%\Android\Sdk` |
 | Gradle / AGP / Kotlin | 9.5.0 / 9.3.1 / 2.4.20 |
 | minSdk / targetSdk / compileSdk | 24 / 36 / 36 |
 | 包名 / 版本 | `dev.apexradio.apex_radio` / `0.1.0+1` |
@@ -19,9 +19,9 @@
 环境变量（PowerShell）：
 
 ```powershell
-$env:ANDROID_SDK_ROOT = 'C:\Users\Lenovo\AppData\Local\Android\Sdk'
-$env:JAVA_HOME = 'D:\jdk21'
-$env:PATH = 'D:\ApexRadio\.tooling\sdk\flutter\bin;' + $env:PATH
+$env:ANDROID_SDK_ROOT = '%LOCALAPPDATA%\Android\Sdk'
+$env:JAVA_HOME = '%JAVA_HOME%'
+$env:PATH = '<项目根目录>\.tooling\sdk\flutter\bin;' + $env:PATH
 ```
 
 不要执行 `flutter upgrade`：工程锁定在上述 SDK 上，升级会改变依赖解析结果。
@@ -29,13 +29,13 @@ $env:PATH = 'D:\ApexRadio\.tooling\sdk\flutter\bin;' + $env:PATH
 ## 2. 依赖与静态检查
 
 ```powershell
-Set-Location 'D:\ApexRadio'
+Set-Location '<项目根目录>'
 flutter pub get
 flutter analyze
 flutter test
 ```
 
-当前基线（2026-12-07 实跑）：`flutter analyze` 无问题（`No issues found! (ran in 50.7s)`）；`flutter test` **222／222** 通过（`00:11 +222: All tests passed!`）。第一阶段整改轮记录为 217／217，其中日历与提醒专项 **75** 项（计数含专项，不重复相加）。工程此后仍在并行改动，测试数以每次实跑输出为准。
+当前基线（**2026-12-09 实跑**）：`flutter analyze` 无问题（`No issues found! (ran in 11.6s)`）；`flutter test` **356／356** 通过（`00:14 +356: All tests passed!`），其中日历与提醒专项 **103** 项（按 `test/` 下 **11** 个 `calendar_*.dart` 测试文件实测）、订阅与权限专项 **16** 项（按 `test/` 下 **3** 个 `subscribe_*.dart` 测试文件实测），两项均含在 356 之内，不重复相加。此前记录为 245／245（2026-12-08 13:5x 实跑）、238／238（2026-12-08 11:35 实跑）、231／231（09:0x）、222／222（2026-12-07）、217／217（第一阶段整改轮）——**均为更早时点值**，工程此后仍在并行改动，测试数以每次实跑输出为准。
 
 ## 3. 构建 Debug APK
 
@@ -51,7 +51,7 @@ flutter test
 ```
 Execution failed for task ':google_mlkit_commons:compileDebugKotlin'
    > java.lang.Exception: Could not close incremental caches in
-     D:\ApexRadio\build\google_mlkit_commons\kotlin\compileDebugKotlin\cacheable\caches-jvm\jvm\kotlin:
+     <项目根目录>\build\google_mlkit_commons\kotlin\compileDebugKotlin\cacheable\caches-jvm\jvm\kotlin:
      class-fq-name-to-source.tab, source-to-classes.tab, internal-name-to-source.tab
 （同样失败于 ':url_launcher_android:compileDebugKotlin' 与 ':android_file_picker:compileDebugKotlin'）
 BUILD FAILED in 1m 32s
@@ -66,10 +66,10 @@ BUILD FAILED in 1m 32s
 1. **用干净工作树**（干净克隆或新检出），一条命令即可：
 
 ```powershell
-$env:ANDROID_SDK_ROOT = 'C:\Users\Lenovo\AppData\Local\Android\Sdk'
-$env:JAVA_HOME = 'D:\jdk21'
-$env:PATH = 'D:\ApexRadio\.tooling\sdk\flutter\bin;' + $env:PATH
-Set-Location 'D:\ApexRadio'
+$env:ANDROID_SDK_ROOT = '%LOCALAPPDATA%\Android\Sdk'
+$env:JAVA_HOME = '%JAVA_HOME%'
+$env:PATH = '<项目根目录>\.tooling\sdk\flutter\bin;' + $env:PATH
+Set-Location '<项目根目录>'
 flutter pub get
 flutter build apk --debug
 ```
@@ -80,14 +80,14 @@ flutter build apk --debug
 3. **兜底：关闭 Kotlin 增量编译**（工作副本 `build/` 仍报错时使用）：
 
 ```powershell
-Set-Location 'D:\ApexRadio\android'
+Set-Location '<项目根目录>\android'
 .\gradlew.bat assembleDebug '-Pkotlin.incremental=false' --no-daemon
 ```
 
 注意：`-Pkotlin.incremental=false` 必须整体加引号，否则 PowerShell 会把它解析成任务名
 `.incremental=false` 而报任务不存在。
 
-产物：`D:\ApexRadio\build\app\outputs\flutter-apk\app-debug.apk`。
+产物：`<项目根目录>\build\app\outputs\flutter-apk\app-debug.apk`。
 
 **单 ABI 产物不可对外交付**：Flutter 的 `--target-platform` 一次只覆盖一个 ABI，
 但 `merged_native_libs` 里仍会保留全部 ABI 的目录，于是只有被指定的 ABI 带 `libflutter.so`。
@@ -105,8 +105,8 @@ Set-Location 'D:\ApexRadio\android'
 ## 4. 安装与启动
 
 ```powershell
-$adb = 'C:\Users\Lenovo\AppData\Local\Android\Sdk\platform-tools\adb.exe'
-& $adb install -r -t 'D:\ApexRadio\build\app\outputs\flutter-apk\app-debug.apk'
+$adb = '%LOCALAPPDATA%\Android\Sdk\platform-tools\adb.exe'
+& $adb install -r -t '<项目根目录>\build\app\outputs\flutter-apk\app-debug.apk'
 & $adb shell monkey -p dev.apexradio.apex_radio -c android.intent.category.LAUNCHER 1
 & $adb exec-out screencap -p > shot.png
 ```
@@ -131,7 +131,7 @@ debug buildType 的签名配置未改动，`flutter run --debug` 与 `gradlew as
 密钥必须生成在**仓库之外**，且不得进入仓库、交付包、日志或截图：
 
 ```powershell
-$env:JAVA_HOME = 'D:\jdk21'
+$env:JAVA_HOME = '%JAVA_HOME%'
 New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\.apexradio\keystore" | Out-Null
 & "$env:JAVA_HOME\bin\keytool.exe" -genkeypair -v `
   -keystore "$env:USERPROFILE\.apexradio\keystore\release.jks" `
@@ -148,7 +148,7 @@ New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\.apexradio\keystore"
 复制模板并填入四个字段：
 
 ```powershell
-Copy-Item 'D:\ApexRadio\android\key.properties.example' 'D:\ApexRadio\android\key.properties'
+Copy-Item '<项目根目录>\android\key.properties.example' '<项目根目录>\android\key.properties'
 ```
 
 ```properties
@@ -169,14 +169,14 @@ keyPassword=<keystore 内 key 的口令>
 `tree-shaken, reducing it from 1645184 to 12648 bytes (99.2% reduction)`），
 产物比下面的 gradlew 路线小 548,215 字节，**优先用它**。
 
-本机网络还需要两个环境变量：`C:\Users\Lenovo\.gradle\gradle.properties` 里配置的代理
+本机网络还需要两个环境变量：`%USERPROFILE%\.gradle\gradle.properties` 里配置的代理
 `127.0.0.1:7897` 当前不可用，Flutter 引擎产物从 `storage.googleapis.com` 拉取会 TLS 握手失败，
 因此改用可达的镜像并绕过代理。
 
 ```powershell
-$env:ANDROID_SDK_ROOT = 'C:\Users\Lenovo\AppData\Local\Android\Sdk'
-$env:JAVA_HOME = 'D:\jdk21'
-$env:PATH = 'D:\ApexRadio\.tooling\sdk\flutter\bin;' + $env:PATH
+$env:ANDROID_SDK_ROOT = '%LOCALAPPDATA%\Android\Sdk'
+$env:JAVA_HOME = '%JAVA_HOME%'
+$env:PATH = '<项目根目录>\.tooling\sdk\flutter\bin;' + $env:PATH
 $env:FLUTTER_STORAGE_BASE_URL = 'https://mirrors.cloud.tencent.com/flutter'
 $env:JAVA_TOOL_OPTIONS = '-Dhttp.nonProxyHosts=* -Dhttps.nonProxyHosts=*'
 
@@ -194,11 +194,11 @@ flutter build apk --release
 # 报「程序包 dev.flutter.plugins.integration_test 不存在」——
 # 因为 Flutter 只在非 release 变体把 dev 依赖插件加进 classpath（PluginHandler.kt）。
 # 工作副本上这一步会在 Kotlin 增量缓存处失败，但注册表已经写好，可以继续第 2 步。
-Set-Location 'D:\ApexRadio'
+Set-Location '<项目根目录>'
 flutter build apk --release
 
 # 第 2 步：用 gradlew 真正打包，绕开 Kotlin 增量缓存。
-Set-Location 'D:\ApexRadio\android'
+Set-Location '<项目根目录>\android'
 .\gradlew.bat assembleRelease '-Pkotlin.incremental=false' --no-daemon `
   '-Dhttp.nonProxyHosts=*' '-Dhttps.nonProxyHosts=*'
 ```
@@ -224,7 +224,7 @@ Set-Location 'D:\ApexRadio\android'
 
 - `flutter build apk --release` 路线：`<工程根>\build\app\outputs\flutter-apk\app-release.apk`
   （干净克隆实测 105,222,895 B，SHA-256 `06E0C87FAC9F458A6353029F51E86158DA5CA89CC15D1B9FAD5AF42C18DC202B`）
-- `gradlew assembleRelease` 路线：`D:\ApexRadio\build\app\outputs\apk\release\app-release.apk`
+- `gradlew assembleRelease` 路线：`<项目根目录>\build\app\outputs\apk\release\app-release.apk`
   （工作副本实测 105,771,107 B，SHA-256 `86752D745BF7BE69DC62E449C22698C309290F005852A9206E50B1DA228D6C43`）
 
 两条路线产物的签名证书指纹完全一致（见第 5.4 节）。
@@ -232,8 +232,8 @@ Set-Location 'D:\ApexRadio\android'
 ### 5.4 校验签名
 
 ```powershell
-& 'C:\Users\Lenovo\AppData\Local\Android\Sdk\build-tools\36.0.0\apksigner.bat' verify --print-certs `
-  'D:\ApexRadio\build\app\outputs\apk\release\app-release.apk'
+& '%LOCALAPPDATA%\Android\Sdk\build-tools\36.0.0\apksigner.bat' verify --print-certs `
+  '<项目根目录>\build\app\outputs\apk\release\app-release.apk'
 ```
 
 本机 2026-12-07 实测输出（release 证书）：
@@ -298,7 +298,7 @@ release 包不含 `kernel_blob.bin`（release 走 AOT 编译），体积约为 d
 |---|---|---|
 | 干净克隆 `flutter build apk --debug` | 219,160,027 B | 三个 ABI 的 `libflutter.so` 齐全，可交付 |
 | 工作副本 `build\app\outputs\flutter-apk\app-debug.apk`（21:43） | 219,133,643 B | 单 ABI 包，缺 arm64-v8a / armeabi-v7a 的 `libflutter.so`，**不可交付**（见第 3 节） |
-| 交付包 `DELIVERY_2026_12_07\apk\ApexRadio-0.1.0-p0-1-debug.apk` | 254,227,776 B | 538 个条目、三 ABI 齐全的正式交付件 |
+| 交付包 `DELIVERY_2026_12_07\apk\ApexRadio-0.1.0-p0-1-debug.apk` | **254,250,828 B**（`3214F002…`，2026-12-08 第十三轮重建并追平） | 三 ABI 齐全的正式交付件 |
 
 （`03_Work\review_unzip` 里还留着一个 254,227,021 B 的旧副本，同样是 538 个条目、
 `lib/arm64-v8a/libflutter.so` 38,075,368 B。）
@@ -306,7 +306,7 @@ release 包不含 `kernel_blob.bin`（release 走 AOT 编译），体积约为 d
 ## 6. Skills 安装映射
 
 `AGENTS.md` 第 8 节要求安装前先检查目标状态，发现非预期文件时不得覆盖或删除。
-当前正式 Skill 目录为 `D:\ApexRadio\.kimi-code\skills\`，已安装：
+当前正式 Skill 目录为 `<项目根目录>\.kimi-code\skills\`，已安装：
 
 | 正式目录 | 用途 |
 |---|---|
@@ -334,17 +334,17 @@ release 包不含 `kernel_blob.bin`（release 走 AOT 编译），体积约为 d
   该结论已被干净克隆实测证伪：干净克隆中 `flutter build apk --debug` 与 `--release` **都成功**。
   失败只发生在工作副本 `build/` 的陈旧状态上；清空 `build\<模块>\kotlin` 缓存无效，
   要绕开需清掉整个 `build/` 或改用干净工作树。构建流程见第 3 节与第 5.3 节。
-- 本机 `C:\Users\Lenovo\.gradle\gradle.properties` 配置的代理 `127.0.0.1:7897` 当前不可用；
+- 本机 `%USERPROFILE%\.gradle\gradle.properties` 配置的代理 `127.0.0.1:7897` 当前不可用；
   拉取 Flutter 引擎产物需要 `FLUTTER_STORAGE_BASE_URL` 指向可达镜像，并用
   `-Dhttp.nonProxyHosts=*` / `-Dhttps.nonProxyHosts=*` 绕过该代理。
 
 ## 8. 干净克隆复现记录（2026-12-07）
 
-为确认 Release 签名配置与产物可复现，在 `D:\ApexRadio` 之外另建了一份干净克隆并重跑构建。
+为确认 Release 签名配置与产物可复现，在 `<项目根目录>` 之外另建了一份干净克隆并重跑构建。
 
 ### 8.1 克隆的构造
 
-1. `git clone --no-hardlinks --local D:\ApexRadio <克隆目录>`（真克隆，保留 `.git` 历史）；
+1. `git clone --no-hardlinks --local <项目根目录> <克隆目录>`（真克隆，保留 `.git` 历史）；
 2. `git -C <源> diff HEAD --binary` 生成 66,455 B 补丁并 `git apply`；
 3. 复制 40 个未跟踪且未被忽略的文件；
 4. 补回被忽略但构建必需的文件：`android/gradlew`、`android/gradlew.bat`、
@@ -389,7 +389,7 @@ release 包不含 `kernel_blob.bin`（release 走 AOT 编译），体积约为 d
 | Git 全历史 / 全对象 | `git cat-file --batch-all-objects` 扫描所有 blob | 命中 **0**：口令从未进入任何提交 |
 | PPT 工作区（含 `03_Work` 暂存区、交付目录、审查包） | 同法逐字节扫描 2,181 个文件 | 命中 **0** |
 | 三个交付 ZIP（v1 / v2 / v3） | 解压后逐条目扫描（19 / 23 / 43 条目） | 命中 **0** |
-| 全盘 keystore 文件分布 | 按 `*.jks` / `*.keystore` / `key.properties` 遍历 `C:\Users\Lenovo` 与 `D:\`（670,198 个文件，排除系统缓存目录） | release keystore **仅 1 份**（仓库之外）；另有 Android SDK 自带的 `~\.android\debug.keystore`（与本任务无关） |
+| 全盘 keystore 文件分布 | 按 `*.jks` / `*.keystore` / `key.properties` 遍历 `%USERPROFILE%` 与 `D:\`（670,198 个文件，排除系统缓存目录） | release keystore **仅 1 份**（仓库之外）；另有 Android SDK 自带的 `~\.android\debug.keystore`（与本任务无关） |
 
 同时核对：交付目录与三个交付 ZIP 内**均不含** `key.properties`、`*.jks`、`*.keystore`；
 真实 release keystore 全盘只有一份，位于仓库之外的 `$env:USERPROFILE\.apexradio\keystore\release.jks`。

@@ -2,7 +2,7 @@
 
 日期：2026-12-07（第一阶段整改）  
 状态：**方案已完善，未实施**（本轮禁止修改 `lib/pages/**`）  
-配套：`D:\ApexRadio\patches\pending_calendar_page_production_wiring.md`（本轮新建的完整可实施补丁）
+配套：`<项目根目录>\patches\pending_calendar_page_production_wiring.md`（本轮新建的完整可实施补丁）
 
 ## 〇、真实页面与调用链（本轮实读确认）
 
