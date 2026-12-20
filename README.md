@@ -12,7 +12,8 @@
 | 代码量 | `lib/` **126 个 Dart 文件 · 26,296 行**；`test/` + `integration_test/` **68 个文件 · 12,035 行** |
 | 自动化测试 | **356 个用例全部通过**（`flutter test` 实测记录见 `docs/verification/`） |
 | 数据模块 | **6 个**：jolpica / openf1 / f1official / formula1 官网 / autosport + 本地 **F1DB 离线库** |
-| Release 包 | 106,375,128 字节，正式签名 `CN=Apex Radio`，Pixel_10（Android 16 / API 36）模拟器安装与启动冒烟通过 |
+| Release 包 | 106,833,900 字节，正式签名 `CN=Apex Radio`，安装包见 [Releases v1.0.0](https://github.com/longyvyuan9103-lab/ApexRadioMobile/releases/tag/v1.0.0) |
+| 校验与冒烟 | 安装包 SHA-256 `0EEDEF27…B9F8`、签名证书 SHA-256 `ca465bd0…e03`；Pixel_10（Android 16 / API 36）模拟器安装与启动冒烟在**此前同签名构建**上通过，本次重建仅重跑自动化测试（356 通过） |
 | 许可证 | MIT |
 
 ## 截图
