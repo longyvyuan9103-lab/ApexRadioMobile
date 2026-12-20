@@ -18,6 +18,7 @@ import '../widgets/weekend_live_section.dart';
 import '../theme/apex_spacing.dart';
 import 'news_page.dart';
 import 'race_detail_page.dart';
+import 'translation_settings_page.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({
@@ -189,6 +190,16 @@ class HomePage extends StatelessWidget {
     );
   }
 
+  /// Opens the settings of the translation, when the page has them.
+  ///
+  /// A reader who cannot use the public service brings one of their own,
+  /// so the failure of a card leads to the place where that is set.
+  VoidCallback? _translationSettingsEntry(BuildContext context) {
+    final settings = translationSettings;
+    if (settings == null) return null;
+    return () => openTranslationSettings(context, settings);
+  }
+
   Future<void> _refresh() async {
     await Future.wait<void>([controller.refresh(), newsController.refresh()]);
   }
@@ -258,8 +269,18 @@ class HomePage extends StatelessWidget {
               child: NewsCard(
                 article: article,
                 translation: localizationController.translationFor(article),
-                onTap: () => openNewsArticle(context, article),
+                onTap: () => openNewsArticle(
+                  context,
+                  article,
+                  translator: localizationController.translator,
+                  onOpenTranslationSettings: _translationSettingsEntry(
+                    context,
+                  ),
+                ),
                 onRetryTranslation: () => localizationController.retry(article),
+                onOpenTranslationSettings: _translationSettingsEntry(
+                  context,
+                ),
               ),
             );
           },

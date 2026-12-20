@@ -43,6 +43,12 @@ class NewsLocalizationController extends ChangeNotifier {
   final NewsController _newsController;
   final NewsTranslator _translator;
   final bool _ownsTranslator;
+
+  /// The engine that translates the list copy.
+  ///
+  /// Detail pages use the same engine, so the reader gets the same channel
+  /// everywhere: the network first, the engine of the device as fallback.
+  NewsTranslator get translator => _translator;
   final _states = <String, _TranslationState>{};
   final _queue = <NewsArticle>[];
   final _queuedIds = <String>{};
@@ -92,6 +98,9 @@ class NewsLocalizationController extends ChangeNotifier {
 
   /// Why the network was not used, when it was not used.
   String? get networkFailure => _onlineTranslator?.networkFailure;
+
+  /// Why the service of the network did not answer with a translation.
+  String? get serviceFailure => _onlineTranslator?.serviceFailure;
 
   void _scheduleTranslations() {
     if (_disposed) return;

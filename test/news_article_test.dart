@@ -168,12 +168,14 @@ void main() {
   });
 
   testWidgets('翻译失败保留正文并显示可重试错误', (tester) async {
+    var openedSettings = false;
     await tester.pumpWidget(
       MaterialApp(
         home: NewsArticlePage(
           article: article,
           articleRepository: _FakeArticleRepository(),
           translator: _FakeTranslator(fail: true),
+          onOpenTranslationSettings: () => openedSettings = true,
         ),
       ),
     );
@@ -183,6 +185,20 @@ void main() {
     expect(find.byKey(const Key('news-translation-error')), findsOneWidget);
     expect(find.byKey(const Key('news-translate-retry')), findsOneWidget);
     expect(find.textContaining('预写'), findsNothing);
+
+    // The failure leads to the settings of the translation, so a reader
+    // who cannot use the public service can bring one of their own.
+    expect(
+      find.byKey(const Key('news-translation-settings-button')),
+      findsOneWidget,
+    );
+    await tester.ensureVisible(
+      find.byKey(const Key('news-translation-settings-button')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('news-translation-settings-button')));
+    await tester.pump();
+    expect(openedSettings, isTrue);
   });
 }
 

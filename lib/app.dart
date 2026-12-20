@@ -118,25 +118,37 @@ class _ApexRadioAppState extends State<ApexRadioApp> {
           child: child ?? const SizedBox.shrink(),
         );
         return ApexBackdrop(
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              Column(
+          child: AnimatedBuilder(
+            animation: _networkStatus,
+            builder: (context, _) {
+              // The room of the red sign is only reserved while the sign is
+              // there. While the network is fine the sign is invisible, and
+              // the room it would take is empty space above the header of
+              // every page.
+              final stripRoom = _networkStatus.isOffline
+                  ? networkStatusStripHeight
+                  : 0.0;
+              return Stack(
+                fit: StackFit.expand,
                 children: [
-                  SizedBox(height: media.padding.top + 28),
-                  Expanded(child: content),
+                  Column(
+                    children: [
+                      SizedBox(height: media.padding.top + stripRoom),
+                      Expanded(child: content),
+                    ],
+                  ),
+                  Positioned(
+                    top: media.padding.top,
+                    left: 0,
+                    right: 0,
+                    child: NetworkStatusStrip(
+                      service: _networkStatus,
+                      onCheckNetwork: _checkNetwork,
+                    ),
+                  ),
                 ],
-              ),
-              Positioned(
-                top: media.padding.top,
-                left: 0,
-                right: 0,
-                child: NetworkStatusStrip(
-                  service: _networkStatus,
-                  onCheckNetwork: _checkNetwork,
-                ),
-              ),
-            ],
+              );
+            },
           ),
         );
       },

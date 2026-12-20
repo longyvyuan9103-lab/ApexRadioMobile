@@ -1,5 +1,6 @@
 import 'package:apex_radio/data/circuit_catalog.dart';
 import 'package:apex_radio/data/race_header_images.dart';
+import 'package:apex_radio/theme/apex_theme.dart';
 import 'package:apex_radio/widgets/apex_backdrop.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,7 +16,7 @@ void main() {
     final news = FakeNewsRepository();
     await pumpApp(tester, raceRepository: races, newsRepository: news);
     final theme = Theme.of(tester.element(find.byType(Scaffold).first));
-    expect(theme.colorScheme.primary, const Color(0xFF35D6CE));
+    expect(theme.colorScheme.primary, ApexColors.primary);
     expect(theme.scaffoldBackgroundColor, Colors.transparent);
     expect(find.byType(ApexBackdrop), findsOneWidget);
     expect(races.callCount, 1);

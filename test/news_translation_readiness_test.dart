@@ -43,6 +43,17 @@ void main() {
     expect(translator.prepareCount, 1);
     expect(localization.hasFailures, isTrue);
     expect(localization.preparationFailure, isNotNull);
+    expect(
+      localization.preparationFailure,
+      NewsTranslationMessages.modelUnavailable,
+    );
+    // The wording names the real cause. It must not send a reader whose
+    // connection works to check the network again.
+    expect(NewsTranslationMessages.modelUnavailable, contains('翻译服务'));
+    expect(
+      NewsTranslationMessages.modelUnavailable,
+      isNot(contains('请联网后重试')),
+    );
 
     final translation = localization.translationFor(
       controller.articles.first,
@@ -94,7 +105,7 @@ class _UnpreparedTranslator implements NewsTranslator {
     if (ready) return;
     throw const NewsTranslationException(
       NewsTranslationFailure.modelUnavailable,
-      '翻译模型未下载完成，请联网后重试。',
+      NewsTranslationMessages.modelUnavailable,
     );
   }
 

@@ -140,7 +140,6 @@ class _AppScrollViewState extends State<AppScrollView> {
     final onRefresh = widget.onRefresh;
     if (onRefresh != null) {
       scrollView = AppRefreshIndicator(
-        controller: _controller,
         onRefresh: onRefresh,
         child: scrollView,
       );

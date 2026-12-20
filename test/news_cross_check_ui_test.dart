@@ -1,6 +1,8 @@
 import 'package:apex_radio/data/news_controller.dart';
 import 'package:apex_radio/data/news_localization_controller.dart';
 import 'package:apex_radio/data/news_repository.dart';
+import 'package:apex_radio/data/news_translator.dart';
+import 'package:apex_radio/data/translation_settings.dart';
 import 'package:apex_radio/domain/news_article.dart';
 import 'package:apex_radio/pages/news_page.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -37,11 +39,13 @@ void main() {
     WidgetTester tester,
     List<NewsArticle> articles, {
     NewsController? controller,
+    NewsTranslator? translator,
+    TranslationSettingsController? translationSettings,
   }) async {
     final news = controller ?? NewsController(_FakeNewsRepository(articles));
     final localization = NewsLocalizationController(
       news,
-      translator: FakeNewsTranslator(),
+      translator: translator ?? FakeNewsTranslator(),
     );
     addTearDown(localization.dispose);
     await news.load();
@@ -50,6 +54,7 @@ void main() {
         home: NewsPage(
           controller: news,
           localizationController: localization,
+          translationSettings: translationSettings,
         ),
       ),
     );
@@ -103,7 +108,69 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Verstappen wins the Grand Prix'), findsOneWidget);
+
+    // A translation that did not happen tells the reason on the card and
+    // leads to the settings of the translation. The card is checked at
+    // the width of a phone, so the copy cannot overflow.
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final settings = TranslationSettingsController(
+      store: InMemoryTranslationSettingsStore(),
+    );
+    addTearDown(settings.dispose);
+
+    await pumpNews(
+      tester,
+      [
+        article(
+          id: 'f1-1',
+          title: 'Verstappen wins the Grand Prix',
+          crossChecked: true,
+        ),
+      ],
+      translator: _FailingTranslator(),
+      translationSettings: settings,
+    );
+
+    expect(
+      find.byKey(const Key('news-card-translation-failed-f1-1')),
+      findsOneWidget,
+    );
+    expect(find.textContaining('缺少翻译服务'), findsOneWidget);
+    expect(
+      find.byKey(const Key('news-card-translation-settings-f1-1')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const Key('news-card-translation-retry-f1-1')),
+      findsOneWidget,
+    );
   });
+}
+
+/// The engine that cannot translate, so the card shows the reason.
+class _FailingTranslator implements NewsTranslator {
+  @override
+  Future<void> prepare() async {
+    throw const NewsTranslationException(
+      NewsTranslationFailure.modelUnavailable,
+      NewsTranslationMessages.modelUnavailable,
+    );
+  }
+
+  @override
+  Future<String> translate(String text) async {
+    throw const NewsTranslationException(
+      NewsTranslationFailure.modelUnavailable,
+      NewsTranslationMessages.modelUnavailable,
+    );
+  }
+
+  @override
+  void close() {}
 }
 
 /// A source that answers with a fixed list of articles.

@@ -6,6 +6,7 @@ import '../data/news_article_repository.dart';
 import '../data/news_controller.dart';
 import '../data/news_localization_controller.dart';
 import '../data/news_translator.dart';
+import '../data/online_first_translator.dart';
 import '../domain/news_article.dart';
 import '../domain/news_article_content.dart';
 import '../theme/apex_spacing.dart';
@@ -21,6 +22,7 @@ class NewsCard extends StatelessWidget {
     required this.onTap,
     this.translation,
     this.onRetryTranslation,
+    this.onOpenTranslationSettings,
   });
 
   final NewsArticle article;
@@ -29,6 +31,10 @@ class NewsCard extends StatelessWidget {
 
   /// Asks the engine for the Chinese copy of this article again.
   final VoidCallback? onRetryTranslation;
+
+  /// Opens the settings of the translation, so a reader who cannot use
+  /// the public service can bring one of their own.
+  final VoidCallback? onOpenTranslationSettings;
 
   @override
   Widget build(BuildContext context) {
@@ -181,39 +187,70 @@ class NewsCard extends StatelessWidget {
                   ],
                   if (translation?.failed == true) ...[
                     const SizedBox(height: 8),
-                    Row(
+                    Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(
-                          Icons.translate_rounded,
-                          size: 13,
-                          color: scheme.onSurfaceVariant,
-                        ),
-                        const SizedBox(width: 5),
-                        Expanded(
-                          child: Text(
-                            translation?.failureMessage ??
-                                '中文译文暂不可用，已保留英文原文。',
-                            key: Key('news-card-translation-failed-${article.id}'),
-                            style: Theme.of(context)
-                                .textTheme
-                                .labelSmall
-                                ?.copyWith(color: scheme.onSurfaceVariant),
-                          ),
-                        ),
-                        if (onRetryTranslation != null)
-                          TextButton(
-                            key: Key('news-card-translation-retry-${article.id}'),
-                            onPressed: onRetryTranslation,
-                            style: TextButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: ApexSpacing.gap8,
-                              ),
-                              minimumSize: const Size(0, 28),
-                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Icon(
+                              Icons.translate_rounded,
+                              size: 13,
+                              color: scheme.onSurfaceVariant,
                             ),
-                            child: const Text('重试'),
-                          ),
+                            const SizedBox(width: 5),
+                            Expanded(
+                              child: Text(
+                                translation?.failureMessage ??
+                                    '中文译文暂不可用，已保留英文原文。',
+                                key: Key(
+                                  'news-card-translation-failed-${article.id}',
+                                ),
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .labelSmall
+                                    ?.copyWith(color: scheme.onSurfaceVariant),
+                              ),
+                            ),
+                          ],
+                        ),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            if (onOpenTranslationSettings != null)
+                              TextButton(
+                                key: Key(
+                                  'news-card-translation-settings-${article.id}',
+                                ),
+                                onPressed: onOpenTranslationSettings,
+                                style: TextButton.styleFrom(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: ApexSpacing.gap8,
+                                  ),
+                                  minimumSize: const Size(0, 28),
+                                  tapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                ),
+                                child: const Text('翻译设置'),
+                              ),
+                            if (onRetryTranslation != null)
+                              TextButton(
+                                key: Key(
+                                  'news-card-translation-retry-${article.id}',
+                                ),
+                                onPressed: onRetryTranslation,
+                                style: TextButton.styleFrom(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: ApexSpacing.gap8,
+                                  ),
+                                  minimumSize: const Size(0, 28),
+                                  tapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                ),
+                                child: const Text('重试'),
+                              ),
+                          ],
+                        ),
                       ],
                     ),
                   ],
@@ -291,9 +328,20 @@ class NewsLoadMoreIndicator extends StatelessWidget {
   }
 }
 
-void openNewsArticle(BuildContext context, NewsArticle article) {
+void openNewsArticle(
+  BuildContext context,
+  NewsArticle article, {
+  NewsTranslator? translator,
+  VoidCallback? onOpenTranslationSettings,
+}) {
   Navigator.of(context).push(
-    MaterialPageRoute<void>(builder: (_) => NewsArticlePage(article: article)),
+    MaterialPageRoute<void>(
+      builder: (_) => NewsArticlePage(
+        article: article,
+        translator: translator,
+        onOpenTranslationSettings: onOpenTranslationSettings,
+      ),
+    ),
   );
 }
 
@@ -304,12 +352,16 @@ class NewsArticlePage extends StatefulWidget {
     this.articleRepository,
     this.translator,
     this.autoTranslate = true,
+    this.onOpenTranslationSettings,
   });
 
   final NewsArticle article;
   final NewsArticleRepository? articleRepository;
   final NewsTranslator? translator;
   final bool autoTranslate;
+
+  /// Opens the settings of the translation from the error of the page.
+  final VoidCallback? onOpenTranslationSettings;
 
   @override
   State<NewsArticlePage> createState() => _NewsArticlePageState();
@@ -347,6 +399,20 @@ class _NewsArticlePageState extends State<NewsArticlePage> {
     if (_showTranslations && !_translationAttempted) _translateContent();
   }
 
+  /// Says which engine produced the Chinese copy.
+  ///
+  /// The list and the detail page share one engine, so the reader is told
+  /// whether the network or the device did the work.
+  String get _translationNotice {
+    final translator = _translator;
+    if (translator is OnlineFirstNewsTranslator) {
+      return translator.isOffline
+          ? '设备端离线机翻 · 当前无网络，仅供理解，英文原文为准'
+          : '联网翻译 · 失败自动回落设备端离线机翻，仅供理解，英文原文为准';
+    }
+    return '机器翻译 · 仅供理解，英文原文为准';
+  }
+
   Future<void> _translateContent() async {
     final run = ++_translationRun;
     _translationAttempted = true;
@@ -363,6 +429,9 @@ class _NewsArticlePageState extends State<NewsArticlePage> {
         final title = await _translator.translate(content.title);
         if (!mounted || run != _translationRun) return;
         setState(() => _titleTranslation = title);
+      } on NewsTranslationException catch (error) {
+        if (!mounted || run != _translationRun) return;
+        setState(() => _translationError = error.message);
       } on Object {
         if (!mounted || run != _translationRun) return;
         setState(() => _translationError = '标题暂未能翻译，正文将继续尝试。');
@@ -378,6 +447,12 @@ class _NewsArticlePageState extends State<NewsArticlePage> {
             _paragraphTranslations[index] = translated;
             _paragraphErrors.remove(index);
           });
+        } on NewsTranslationException catch (error) {
+          if (!mounted || run != _translationRun) return;
+          setState(() {
+            _paragraphErrors.add(index);
+            _translationError = error.message;
+          });
         } on Object {
           if (!mounted || run != _translationRun) return;
           setState(() {
@@ -389,11 +464,18 @@ class _NewsArticlePageState extends State<NewsArticlePage> {
       if (mounted && run == _translationRun) {
         setState(() => _translating = false);
       }
+    } on NewsTranslationException catch (error) {
+      if (mounted && run == _translationRun) {
+        setState(() {
+          _translating = false;
+          _translationError = error.message;
+        });
+      }
     } on Object {
       if (mounted && run == _translationRun) {
         setState(() {
           _translating = false;
-          _translationError = '翻译模型下载或翻译未完成，请检查网络后重试。英文原文仍可阅读。';
+          _translationError = '翻译未完成，请稍后重试。英文原文仍可阅读。';
         });
       }
     }
@@ -564,7 +646,7 @@ class _NewsArticlePageState extends State<NewsArticlePage> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  '机器翻译 · 仅供理解，英文原文为准',
+                  _translationNotice,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
@@ -601,10 +683,25 @@ class _NewsArticlePageState extends State<NewsArticlePage> {
       if (_translationError != null)
         Padding(
           padding: const EdgeInsets.only(top: ApexSpacing.gap12),
-          child: Text(
-            _translationError!,
-            key: const Key('news-translation-error'),
-            style: TextStyle(color: Theme.of(context).colorScheme.error),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                _translationError!,
+                key: const Key('news-translation-error'),
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+              if (widget.onOpenTranslationSettings != null)
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton.icon(
+                    key: const Key('news-translation-settings-button'),
+                    onPressed: widget.onOpenTranslationSettings,
+                    icon: const Icon(Icons.tune_rounded, size: 18),
+                    label: const Text('翻译设置'),
+                  ),
+                ),
+            ],
           ),
         ),
       const SizedBox(height: 18),

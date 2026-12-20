@@ -4,6 +4,9 @@ import '../data/network_status.dart';
 import '../theme/apex_spacing.dart';
 import '../theme/apex_theme.dart';
 
+/// The room the red sign takes above every page.
+const networkStatusStripHeight = 28.0;
+
 /// The red bar that says the device is offline.
 ///
 /// It sits above every page of the application, so the reader knows that
@@ -28,7 +31,7 @@ class NetworkStatusStrip extends StatelessWidget {
         if (!service.isOffline) return const SizedBox.shrink();
         return Container(
           key: const Key('network-offline-strip'),
-          height: 28,
+          height: networkStatusStripHeight,
           width: double.infinity,
           color: ApexColors.danger,
           padding: const EdgeInsets.symmetric(horizontal: ApexSpacing.gap12),
