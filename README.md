@@ -30,6 +30,12 @@
 |---|---|
 | ![历年赛季](docs/screenshots/05-archive-f1db.png) | ![TR 工作台](docs/screenshots/06-offline-import.png) |
 
+> 上表为模拟器侧截图。**真机侧**（Android 真机 + 鸿蒙 4.2 真机，2026-12-06 拍摄）截图见 `docs/screenshots/real-device/`，核对记录见 [docs/verification/real-device/README.md](docs/verification/real-device/README.md)。
+
+| 真机首页 | 真机历年赛季（本地 F1DB，断网可查） |
+|---|---|
+| ![真机首页](docs/screenshots/real-device/01-home.jpg) | ![真机历年赛季](docs/screenshots/real-device/17-archive-2023-season.jpg) |
+
 ## 跑起来
 
 ```bash
@@ -69,7 +75,8 @@ flutter build apk --release
 |---|---|
 | `lib/` | 应用源码（数据层 → 逻辑层 → UI 层） |
 | `test/` `integration_test/` | 自动化测试 |
-| `docs/verification/` | 验证记录：截图、日志、实测输出 |
+| `docs/screenshots/` | 对外展示截图（模拟器侧 + 真机侧） |
+| `docs/verification/` | 验证记录：日志、实测输出；真机记录见 `docs/verification/real-device/` |
 | `docs/INSTALLATION.md` | 安装、签名构建、离线数据准备 |
 | `DECISIONS.md` | 正式技术与协作决策记录 |
 | `PROJECT_STATE.md` `SESSION_HANDOFF.md` | 当前状态与交接说明 |
