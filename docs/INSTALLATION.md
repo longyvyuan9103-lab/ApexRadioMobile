@@ -327,7 +327,7 @@ release 包不含 `kernel_blob.bin`（release 走 AOT 编译），体积约为 d
 ## 7. 已知环境限制
 
 - 本机未安装 LibreOffice，跨渲染器比对只能以 Windows PowerPoint 为准。
-- Release 签名配置已与 Debug 彻底分离（见第 5 节）：`android/key.properties` 缺失时 Release 构建会显式失败，不再回退到调试签名。**Release APK 已在本机构建成功并通过签名校验**（实测记录见 5.6 节），但**未做真机安装与运行验证**；物理真机、不同 Android 版本与国产系统同样未验证。
+- Release 签名配置已与 Debug 彻底分离（见第 5 节）：`android/key.properties` 缺失时 Release 构建会显式失败，不再回退到调试签名。**Release APK 已在本机构建成功并通过签名校验**（实测记录见 5.6 节），并已在 **Android 真机与鸿蒙 4.2 真机**上完成安装、启动、主要页面浏览与 F1DB 离线历年数据查询（记录见 `docs/verification/real-device/`）；**未逐台登记机型与系统小版本**，不同 Android 版本与国产系统的其它分支仍未验证。
 - 新闻翻译使用 ML Kit 设备端离线翻译，模型需首次联网下载；下载失败时译文不产出。
 - 模拟器 API 36 已联网可用；API 25 无可写日历账户。
 - **（2026-12-07 21:49 更正）** 旧版本写「`flutter build apk --release` 与 `--debug` 一样受 Kotlin 增量缓存影响必然失败」，
