@@ -13,7 +13,7 @@
 | 自动化测试 | **356 个用例全部通过**（`flutter test` 实测记录见 `docs/verification/`） |
 | 数据模块 | **6 个**：jolpica / openf1 / f1official / formula1 官网 / autosport + 本地 **F1DB 离线库** |
 | Release 包 | 106,833,900 字节，正式签名 `CN=Apex Radio`，安装包见 [Releases v1.0.0](https://github.com/longyvyuan9103-lab/ApexRadioMobile/releases/tag/v1.0.0) |
-| 校验与冒烟 | 安装包 SHA-256 `0EEDEF27…B9F8`、签名证书 SHA-256 `ca465bd0…e03`；**真机验证**：Android 真机 + 鸿蒙 4.2 真机各一台，安装、启动、主要页面、离线历年数据均已实机核对（记录见 `docs/verification/real-device/`）；模拟器侧保留 Android 7.1.1 / API 25 与 Android 16 / API 36 两档；本次重建仅重跑了自动化测试（356 通过） |
+| 校验与冒烟 | 安装包 SHA-256 `0EEDEF27…B9F8`、签名证书 SHA-256 `ca465bd0…e03`；**真机验证**：Android 真机 + 鸿蒙 4.2 真机各一台，安装、启动、主要页面、离线历年数据，以及精确闹钟 / 通知系统弹窗交互（人工核对、无截图）均已实机核对（记录见 `docs/verification/real-device/`）；模拟器侧保留 Android 7.1.1 / API 25 与 Android 16 / API 36 两档；本次重建仅重跑了自动化测试（356 通过） |
 | 许可证 | MIT |
 
 ## 截图
@@ -63,7 +63,7 @@ flutter build apk --release
 
 ## 边界与已知限制（主动交代）
 
-- **已在物理真机验证**：Android 真机与鸿蒙 4.2 真机各一台，完成**安装、启动、主要页面浏览**与 **F1DB 离线历年数据查询**（模拟器侧仍保留 Android 7.1.1 / API 25 与 Android 16 / API 36 两档验证）
+- **已在物理真机验证**：Android 真机与鸿蒙 4.2 真机各一台，完成**安装、启动、主要页面浏览**、**F1DB 离线历年数据查询**，以及**精确闹钟 / 通知系统弹窗交互**（人工核对，**无截图留存**）（模拟器侧仍保留 Android 7.1.1 / API 25 与 Android 16 / API 36 两档验证）
 - **iOS 未支持**
 - **TR 真实链路未完成**：目前只有本地文件导入与演示项，真实播放、音频提取、
   离线 ASR、音视频时间轴对齐均未实现；演示数据不能当作真实识别结果
